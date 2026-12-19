@@ -170,6 +170,10 @@ form#add:not(.closed){background:radial-gradient(90% 30% at 88% 0,rgba(110,190,1
 .stp[aria-pressed=true]{color:var(--acc);border-color:var(--accL,var(--acc));background:var(--accT,transparent)}
 .irow .sn{flex:1;min-width:0;overflow-wrap:anywhere}
 .irow .x{min-width:40px;padding:0 8px;border:0;color:var(--mut)}
+.stk{position:sticky;z-index:2;background:var(--bg)}
+.acts.stk{bottom:-14px;margin:0;padding:10px 0 14px}
+.dtop.stk{top:-14px;margin:-14px -14px 0;padding:14px}
+@media(prefers-color-scheme:dark){.stk{background:#101514}}
 </style>
 </head>
 <body>
@@ -466,10 +470,12 @@ function openEdit(id){
 function openStaples(){
   const on=new Map(Object.values(items).filter(r=>!r.x).map(r=>[r.n.toLowerCase(),r]));
   const rows=[...Object.values(hist).filter(e=>e.p&&!e.x),...CATALOG.filter(e=>e.st&&!hist[e.n.toLowerCase()])].filter(e=>!view||!e.s.length||e.s.some(p=>p[0]===view)).sort((a,b)=>nat(a.n,b.n))
-    .map(e=>{const o=on.get(e.n.toLowerCase())||null;return{n:e.n,q:e.q||'',c:!o,on:o}});
+    .map(e=>{const o=on.get(e.n.toLowerCase())||null;return{n:e.n,q:e.q||'',c:!o,on:o,g:e.c||''}});
+  const GO=['Produce','Dairy','Meat','Seafood','Deli','Bakery','Frozen','Pantry','Canned goods','Breakfast','Snacks','Beverages','Household','Personal care'],gi=g=>{const i=GO.indexOf(g);return i<0?99:i};
+  rows.sort((a,b)=>gi(a.g)-gi(b.g)||nat(a.g,b.g)||nat(a.n,b.n));
   const out=h('div'),add=h('button',{type:'button',class:'pill'},'Add'),all=h('button',{type:'button',class:'ghost'},'Select none');
   const draw=()=>{const n=rows.filter(r=>r.c).length;add.textContent=n?'Add '+n+(n===1?' item':' items'):'Add';add.disabled=!n;all.textContent=n?'Select none':'Select all';all.hidden=!rows.length;
-    out.replaceChildren(...(rows.length?rows.flatMap(r=>[h('div',{class:'irow'},
+    out.replaceChildren(...(rows.length?rows.flatMap((r,i)=>[i&&rows[i-1].g===r.g?null:h('div',{class:'grp'},r.g||'No group'),h('div',{class:'irow'},
       h('input',{type:'checkbox',checked:r.c,'aria-label':'Include '+r.n,onchange:e=>{r.c=e.target.checked;draw()}}),
       h('input',{class:'iq',value:r.q,maxlength:20,placeholder:'Qty','aria-label':'Quantity of '+r.n,oninput:e=>r.q=e.target.value}),
       h('span',{class:'sn'},r.n),
@@ -479,7 +485,7 @@ function openStaples(){
   add.onclick=()=>{const ids=rows.filter(r=>r.c).map(r=>addItem(r.n,{q:r.q.trim(),add:true})).filter(Boolean);$('#dlg').close();if(ids.length)showToast(ids,true)};
   all.onclick=()=>{const v=!rows.every(r=>!r.c);rows.forEach(r=>r.c=!v);draw()};
   draw();
-  dlgShow(h('div',{class:'dtop'},h('span',{},'Staples'+(view?' at '+view:'')),h('button',{type:'button',class:'x','aria-label':'Close',onclick:()=>$('#dlg').close()},'\u2715')),out,h('div',{class:'acts'},all,add));
+  dlgShow(h('div',{class:'dtop stk'},h('span',{},'Staples'+(view?' at '+view:'')),h('button',{type:'button',class:'x','aria-label':'Close',onclick:()=>$('#dlg').close()},'\u2715')),out,h('div',{class:'acts stk'},all,add));
 }
 function openSettings(){
   const d=$('#dlg');
@@ -537,7 +543,7 @@ function showToast(ids,quiet){
   toast.hidden=false;tt=setTimeout(()=>toast.hidden=true,5000);
 }
 const CATALOG=(c=>Object.entries(c).flatMap(([g,l])=>l.split(',').map(n=>({n,c:g,q:'',b:'',s:[],k:1}))))({'Produce':'Apples,Bananas,Oranges,Lemons,Limes,Grapes,Strawberries,Blueberries,Raspberries,Blackberries,Pears,Peaches,Plums,Nectarines,Cherries,Watermelon,Cantaloupe,Honeydew,Pineapple,Mango,Avocados,Kiwi,Grapefruit,Clementines,Pomegranate,Lettuce,Romaine,Iceberg lettuce,Spinach,Baby spinach,Kale,Arugula,Spring mix,Cabbage,Broccoli,Cauliflower,Carrots,Celery,Cucumbers,Tomatoes,Cherry tomatoes,Bell peppers,Jalapenos,Zucchini,Yellow squash,Butternut squash,Eggplant,Mushrooms,Onions,Red onions,Green onions,Shallots,Garlic,Ginger,Potatoes,Sweet potatoes,Russet potatoes,Corn on the cob,Green beans,Asparagus,Brussels sprouts,Beets,Radishes,Leeks,Cilantro,Parsley,Basil,Mint,Dill,Rosemary,Thyme,Salad kit,Coleslaw mix','Dairy':'Milk,Whole milk,2% milk,Skim milk,Oat milk,Almond milk,Half and half,Heavy cream,Butter,Margarine,Eggs,Cheddar cheese,Shredded cheese,Mozzarella,Parmesan,Swiss cheese,Provolone,American cheese,Cream cheese,Cottage cheese,Ricotta,Feta,Goat cheese,Sour cream,Greek yogurt,Yogurt,Whipped cream,Buttermilk,Coffee creamer','Meat':'Chicken breasts,Chicken thighs,Chicken wings,Whole chicken,Ground chicken,Ground beef,Ground turkey,Steak,Ribeye,Sirloin,Pork chops,Pork tenderloin,Bacon,Sausage,Italian sausage,Hot dogs,Ribs,Chuck roast,Stew meat,Lamb','Seafood':'Salmon,Shrimp,Tilapia,Cod,Tuna steaks,Scallops,Crab,Lobster tails,Mussels,Catfish','Deli':'Sliced turkey,Sliced ham,Roast beef,Salami,Pepperoni,Sliced cheese,Hummus,Rotisserie chicken,Olives,Prosciutto,Potato salad','Bakery':'Bread,Whole wheat bread,Sourdough,Bagels,English muffins,Hamburger buns,Hot dog buns,Dinner rolls,Tortillas,Pita,Naan,Croissants,Muffins,Donuts,Cake','Frozen':'Frozen pizza,Ice cream,Frozen vegetables,Frozen broccoli,Frozen peas,Frozen corn,Frozen fruit,Frozen berries,Frozen waffles,French fries,Tater tots,Chicken nuggets,Fish sticks,Frozen burritos,Popsicles,Frozen meals,Frozen shrimp,Ice,Pie crust,Frozen dumplings','Pantry':'Rice,Brown rice,Pasta,Spaghetti,Penne,Macaroni,Egg noodles,Flour,Sugar,Brown sugar,Powdered sugar,Baking soda,Baking powder,Vanilla extract,Cocoa powder,Chocolate chips,Yeast,Cornstarch,Salt,Pepper,Olive oil,Vegetable oil,Canola oil,Coconut oil,Cooking spray,Vinegar,Balsamic vinegar,Apple cider vinegar,Soy sauce,Hot sauce,Ketchup,Mustard,Mayonnaise,Barbecue sauce,Salsa,Pasta sauce,Marinara,Pizza sauce,Salad dressing,Ranch dressing,Peanut butter,Jelly,Honey,Maple syrup,Breadcrumbs,Quinoa,Couscous,Oats,Lentils,Dried beans,Chicken broth,Beef broth,Vegetable broth,Taco seasoning,Garlic powder,Onion powder,Paprika,Cumin,Chili powder,Cinnamon,Oregano,Italian seasoning,Bay leaves,Almonds,Walnuts,Pecans,Raisins,Dried fruit','Canned goods':'Canned tomatoes,Diced tomatoes,Tomato paste,Tomato sauce,Black beans,Kidney beans,Chickpeas,Pinto beans,Refried beans,Canned corn,Canned green beans,Canned tuna,Canned chicken,Canned soup,Coconut milk,Pumpkin puree,Canned peaches,Applesauce,Pickles','Breakfast':'Cereal,Oatmeal,Instant oatmeal,Granola,Pancake mix,Pancake syrup,Pop-Tarts,Breakfast bars','Snacks':'Chips,Tortilla chips,Pretzels,Popcorn,Crackers,Cookies,Candy,Chocolate,Trail mix,Fruit snacks,Peanuts,Beef jerky,Rice cakes,Pudding,Gummies,Granola bars','Beverages':'Coffee,Ground coffee,Coffee pods,Tea,Orange juice,Apple juice,Cranberry juice,Lemonade,Soda,Sparkling water,Water,Bottled water,Sports drink,Energy drink,Wine,Beer,Kombucha','Household':'Paper towels,Toilet paper,Tissues,Napkins,Paper plates,Dish soap,Dishwasher pods,Laundry detergent,Fabric softener,Dryer sheets,Bleach,All-purpose cleaner,Glass cleaner,Sponges,Trash bags,Aluminum foil,Plastic wrap,Parchment paper,Zip bags,Sandwich bags,Light bulbs,Batteries,Candles,Disinfectant wipes,Pet food,Cat litter','Personal care':'Shampoo,Conditioner,Body wash,Bar soap,Hand soap,Deodorant,Toothpaste,Toothbrushes,Mouthwash,Floss,Razors,Shaving cream,Lotion,Sunscreen,Cotton swabs,Cotton balls,Band-Aids,Diapers,Baby wipes'});
-const STAPLES=new Set('milk,eggs,bread,butter,bananas,apples,onions,garlic,potatoes,chicken breasts,ground beef,cheddar cheese,yogurt,rice,pasta,olive oil,coffee,cereal,toilet paper,paper towels,dish soap,laundry detergent'.split(','));
+const STAPLES=new Set('milk,eggs,butter,cheddar cheese,shredded cheese,yogurt,greek yogurt,sour cream,cream cheese,half and half,bananas,apples,oranges,grapes,strawberries,blueberries,lemons,avocados,lettuce,spinach,carrots,celery,cucumbers,tomatoes,bell peppers,broccoli,onions,garlic,potatoes,sweet potatoes,mushrooms,chicken breasts,chicken thighs,ground beef,bacon,sausage,hot dogs,salmon,shrimp,sliced turkey,sliced ham,bread,bagels,tortillas,hamburger buns,frozen vegetables,frozen pizza,ice cream,french fries,chicken nuggets,rice,pasta,flour,sugar,olive oil,vegetable oil,salt,pepper,ketchup,mustard,mayonnaise,peanut butter,jelly,honey,pasta sauce,salsa,chicken broth,soy sauce,canned tomatoes,black beans,canned tuna,canned soup,cereal,oatmeal,granola bars,pancake syrup,chips,crackers,cookies,popcorn,coffee,tea,orange juice,sparkling water,toilet paper,paper towels,tissues,napkins,dish soap,dishwasher pods,laundry detergent,trash bags,aluminum foil,zip bags,sponges,all-purpose cleaner,shampoo,conditioner,body wash,hand soap,toothpaste,deodorant'.split(','));
 const CATMAP=new Map(CATALOG.map(e=>[e.n.toLowerCase(),e]));
 CATALOG.forEach(e=>{if(STAPLES.has(e.n.toLowerCase()))e.st=1});
 function suggest(){

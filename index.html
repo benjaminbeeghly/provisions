@@ -515,8 +515,8 @@ function openStaples(){
   const draw=()=>{const n=rows.filter(r=>r.c).length;add.textContent=n?'Add '+n+(n===1?' item':' items'):'Add';add.disabled=!n;add.hidden=!rows.length;all.textContent=n?'Select none':'Select all';all.hidden=!rows.length;
     out.replaceChildren(...(rows.length?rows.flatMap((r,i)=>[i&&rows[i-1].g===r.g?null:h('div',{class:'grp'},r.g||'No group'),h('div',{class:'irow'},
       h('input',{type:'checkbox',checked:r.c,'aria-label':'Include '+r.n,onchange:e=>{r.c=e.target.checked;draw()}}),
-      (()=>{const f=qfield(r.q,'Quantity of '+r.n,v=>r.q=v);f.el.classList.add('iq');return f.el})(),
       h('button',{type:'button',class:'sn lnk','aria-label':'Edit '+r.n,onclick:e=>{e.stopPropagation();openEdit(null,hist[r.n.toLowerCase()]||CATMAP.get(r.n.toLowerCase())||{n:r.n})}},r.n),
+      (()=>{const f=qfield(r.q,'Quantity of '+r.n,v=>r.q=v);f.el.classList.add('iq');return f.el})(),
       h('button',{type:'button',class:'x ghost','aria-label':'Remove '+r.n+' from staples',onclick:()=>{setStaple(r.n,0);rows.splice(rows.indexOf(r),1);draw()}},'\u2715')),
       r.on?h('div',{class:'hint'},r.on.d?'In your cart; will be added back':r.on.q?'On your list: '+r.on.q+'. Quantity will be added.':'Already on your list'):null]).filter(Boolean)
       :[]))};
@@ -636,8 +636,8 @@ function openLibrary(pick){
 function ingRows(rows,onchange,hints){
   return rows.flatMap(r=>[h('div',{class:'irow'},
     h('input',{type:'checkbox',checked:r.c,'aria-label':'Include '+r.n,onchange:e=>{r.c=e.target.checked;onchange()}}),
-    (()=>{const f=qfield(r.q,'Quantity',v=>r.q=v);f.el.classList.add('iq');return f.el})(),
-    h('input',{value:r.n,maxlength:80,'aria-label':'Item',oninput:e=>r.n=e.target.value})),
+    h('input',{value:r.n,maxlength:80,'aria-label':'Item',oninput:e=>r.n=e.target.value}),
+    (()=>{const f=qfield(r.q,'Quantity',v=>r.q=v);f.el.classList.add('iq');return f.el})()),
     hints&&r.on?h('div',{class:'hint'},r.on.d?'In your cart; will be added back':r.on.q?'On your list: '+r.on.q+'. Quantity will be added.':'Already on your list'):null]).filter(Boolean);
 }
 function openRecipe(rec,pick){

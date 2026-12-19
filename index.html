@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Shared Groceries</title>
+<meta name="theme-color" content="#2f5d3a">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#f6f5ef;--fg:#1d211c;--mut:#667064;--card:#fff;--acc:#2f5d3a;--onacc:#fff;--line:#dcdacd;--chip:#e7ecdf}
+@media(prefers-color-scheme:dark){:root{--bg:#141713;--fg:#e8ebe4;--mut:#9aa496;--card:#1e231c;--acc:#8fc79b;--onacc:#10200f;--line:#313829;--chip:#2a3226}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.35 system-ui,sans-serif;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;background:var(--bg);padding:max(12px,env(safe-area-inset-top)) 16px 8px;border-bottom:1px solid var(--line);z-index:2}
+.top{display:flex;align-items:center;gap:8px}
+h1{font-size:20px;margin:0}
+#dot{width:8px;height:8px;border-radius:50%;background:var(--mut);margin-right:auto;flex:none}
+.top .ghost{min-height:40px}
+#dot.on{background:#3aa655}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;min-width:44px;padding:0 12px;border-radius:10px}
+.pill{background:var(--acc);color:var(--onacc);font-weight:600}
+.ghost{border:1px solid var(--line)}
+#subrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;color:var(--mut);font-size:14px}
+#sort{min-height:36px;min-width:0;font-size:14px;color:var(--mut);border:0;padding:0 4px}
+.cc{min-height:30px;padding:0 10px;font-size:14px;margin:0}
+.cc.on{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+.tline{border:0;border-top:1px solid var(--line);margin:12px 0 0}
+.tdiv{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:40px;margin:0 0 4px;padding:0;background:none;border:0;color:var(--mut);font-size:13px}
+.tdiv .ch{color:var(--mut)}
+.grp{font-size:13px;font-weight:600;color:var(--mut);margin:14px 4px 2px;letter-spacing:.02em}
+#chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px}
+#chips button{background:var(--chip);white-space:nowrap;min-height:36px;border-radius:18px}
+#chips button.sel{background:var(--acc);color:var(--onacc);font-weight:600}
+main{padding:8px 12px}
+.item{touch-action:pan-y;position:relative;display:flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin:6px 0}
+.item.done{opacity:.6}
+.item.done .nm{text-decoration:line-through}
+.tick{width:44px;align-self:stretch;color:var(--mut);display:grid;place-items:center}
+.tick svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tick:last-child{width:46px;margin-right:2px}
+.body{flex:1;min-width:0;text-align:left;padding:8px 4px 8px 14px;min-height:52px}
+.nm{font-weight:600;overflow-wrap:anywhere}
+.meta{color:var(--mut);font-size:14px;overflow-wrap:anywhere}
+.aisle{background:var(--acc);color:var(--onacc);border-radius:8px;padding:2px 8px;font-size:13px;font-weight:600;margin-right:12px;white-space:nowrap}
+.item img{width:44px;height:44px;object-fit:cover;border-radius:8px;margin-right:8px}
+#empty{text-align:center;color:var(--mut);padding:40px 0}
+#clear{display:block;margin:12px auto}
+form#add{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
+input,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:44px;width:100%;min-width:0}
+textarea{resize:none;max-height:120px;display:block}
+form#add textarea{flex:1}
+form#add.closed{bottom:calc(84px + env(safe-area-inset-bottom));background:none;border:0;padding:0 12px;pointer-events:none}
+form#add.closed #line,form#add.closed #sug{display:none}
+form#add.closed #toast{pointer-events:auto}
+form#add:not(.closed){top:0;bottom:0;align-content:flex-start;align-items:flex-start;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;border:0;z-index:5}
+form#add:not(.closed) #line{order:0}form#add:not(.closed) #xadd{order:1}form#add:not(.closed) #sug{order:2}form#add:not(.closed) #toast{order:3}
+#xadd{min-width:44px;min-height:44px;font-size:18px;color:var(--mut);background:none;border:0;padding:0}
+form#add.closed #xadd{display:none}
+#fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;background:var(--acc);color:var(--bg);font-size:32px;line-height:1;border:0;box-shadow:0 2px 8px rgba(0,0,0,.4);display:grid;place-items:center;padding:0}
+#fab[hidden]{display:none}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--fg);width:min(92vw,460px);padding:14px;max-height:90vh;overflow:auto}
+.irow{display:flex;gap:6px;align-items:center;margin:6px 0}
+.irow input[type=checkbox]{width:26px;height:26px;min-height:26px;flex:none;margin:0 6px 0 2px;accent-color:var(--acc)}
+.irow .iq{width:112px;flex:none}
+dialog::backdrop{background:#0008}
+dialog label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
+.srow{display:flex;gap:6px;margin:6px 0}
+.col{display:grid;gap:6px;margin:6px 0}
+.col:empty{display:none}
+.lf{display:flex!important;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 12px;min-height:44px;margin:0 0 6px!important;font-size:16px!important;color:var(--mut)!important}
+.col .lf{margin:0!important}
+.lf span{flex:none;min-width:52px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46%}
+.lf input{border:0;background:none;padding:10px 0;min-height:42px;color:var(--fg)}
+.pk{margin-bottom:6px}
+.pkh{display:flex;width:100%;align-items:center;gap:8px;text-align:left;min-height:44px}
+.pkn{color:var(--mut);flex:none;min-width:52px}
+.pkv{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pkp{border:1px solid var(--line);border-radius:10px;margin-top:4px;padding:6px;background:var(--card)}
+.pkl{max-height:168px;overflow:auto;margin-top:6px}
+.pko{display:flex;width:100%;align-items:center;justify-content:space-between;text-align:left;min-height:44px;padding:0 12px;border-radius:8px}
+.pko.on{background:var(--acc);color:var(--onacc);font-weight:600}
+.ms{margin-bottom:10px}
+.msl{max-height:26vh;overflow:auto}
+.mrow{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 4px 0 8px;border-bottom:1px solid var(--line)}
+.mrow button{min-height:40px;color:var(--bad,#e5766b)}
+.mrow .ai{width:76px;min-height:40px;flex:none;margin:0}
+.mrow .x{font-size:14px;min-width:0;padding:0 10px}
+.mn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.mc{color:var(--mut);font-size:13px}
+.r1{display:flex;gap:6px;margin-bottom:6px}
+.r1 input:first-child{flex:3}
+.r1 input:last-child{flex:1.3}
+.chip.on{background:var(--acc);color:var(--onacc)}
+.chip.on button+button{color:var(--onacc)}
+.plus{min-width:36px}
+.sr{align-items:center}
+dialog input{margin:0}
+dialog form>input{margin-bottom:6px}
+.srow .x{flex:none}
+.acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.acts .sp{flex:1}
+.danger{color:#c0392b}
+.rec{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px;margin:6px 0;min-height:52px}
+.rec .s{color:var(--mut);font-size:14px}
+.dtop{display:flex;align-items:center;justify-content:space-between;margin:-4px -4px 2px 2px;color:var(--mut);font-size:14px}
+.x{min-width:44px;min-height:44px;font-size:18px;color:var(--mut);background:none;border:0}
+.dh{font-weight:700;font-size:18px;margin:0 0 8px}
+#pick{padding:0 10px}
+.hint{color:var(--mut);font-size:13px;margin:6px 0}
+[hidden]{display:none!important}
+form#add{flex-wrap:wrap}
+#sug,#toast{flex:0 0 100%}
+#sug .r{display:flex;gap:4px;margin-bottom:4px}
+#sug .r button{background:var(--card);border:1px solid var(--line);min-height:44px}
+#sug .r .m{flex:1;display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:4px 12px}
+#sug .sn{font-weight:600}
+#sug .sm,#sug .hint{color:var(--mut);font-size:13px;margin:0 0 4px}
+#toast{display:flex;align-items:center;gap:4px;background:var(--fg);color:var(--bg);border-radius:12px;padding:0 4px 0 14px;min-height:44px}
+#toast span{flex:1}
+#toast button{color:inherit;font-weight:600;text-decoration:underline}
+.sc{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}
+.chip{display:inline-flex;background:var(--chip);border-radius:18px}
+.chip button{background:none;min-height:36px;min-width:36px;padding:0 10px}
+.chip button+button{padding:0 10px 0 0;min-width:0;color:var(--mut)}
+.step{display:flex;gap:8px;align-items:center}
+.step input{text-align:center}
+.badge{border:1px dashed var(--mut);color:var(--mut);border-radius:8px;padding:0 10px;font-size:13px;margin-right:2px;white-space:nowrap;min-height:40px;min-width:44px}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1>Groceries</h1><span id="dot" role="img" aria-label="Offline"></span><button class="ghost" id="recipe" type="button">Recipes</button><button class="ghost" id="share" type="button">Share</button><button class="ghost" id="settings" type="button" aria-label="Settings">⚙</button></div>
+  <div id="chips" role="tablist" aria-label="Store filter"></div>
+  <div id="subrow"><span id="sub"></span><button class="ghost" id="sort" type="button"></button></div>
+</header>
+<button id="fab" type="button" aria-label="Add item">+</button>
+<main><div id="list"></div><button class="ghost" id="clear" type="button" hidden>Clear cart</button></main>
+<form id="add" class="closed"><div id="sug" hidden></div><div id="toast" hidden role="status"></div><textarea id="line" rows="1" placeholder="Add an item (press Enter)" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" aria-label="Add item"></textarea><button id="xadd" type="button" aria-label="Close">✕</button></form>
+<datalist id="stores"></datalist><datalist id="aisles"></datalist><datalist id="cats"></datalist>
+<dialog id="dlg"></dialog>
+<script>
+const $=s=>document.querySelector(s);
+const h=(t,a={},...k)=>{const e=document.createElement(t);for(const[n,v]of Object.entries(a)){if(n==='class')e.className=v;else if(n.startsWith('on'))e.addEventListener(n.slice(2),v);else if(v!==false&&v!=null)e.setAttribute(n,v===true?'':v)}for(const c of k.flat())if(c!=null&&c!==false)e.append(c);return e};
+const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+
+// ---- list key (the secret in the link) ----
+let key=(location.hash.match(/k=([a-z0-9]{16,})/)||[])[1]||LS('gl-key');
+if(!key){key=[...crypto.getRandomValues(new Uint8Array(22))].map(x=>(x%36).toString(36)).join('')}
+LS('gl-key',key);try{history.replaceState(null,'','#k='+key)}catch(e){}
+const BASE='https://ntfy.sh/glist-'+key;
+
+// ---- data ----
+let items=LS('gl-items')||{},view='';
+const WEEK=7*864e5;
+for(const id in items){if(items[id].x&&items[id].m<Date.now()-WEEK){delete items[id]}}
+const save=()=>LS('gl-items',items);
+const cl=(v,n)=>String(v==null?'':v).slice(0,n);
+function clean(r){
+  if(!r||typeof r.i!=='string'||!/^[a-z0-9]{4,20}$/.test(r.i)||typeof r.m!=='number'||!isFinite(r.m))return null;
+  return{i:r.i,t:r.t==='h'||r.t==='s'||r.t==='g'||r.t==='a'||r.t==='r'?r.t:undefined,n:cl(r.n,80),d:r.d?1:0,m:r.m,x:r.x?1:0,q:cl(r.q,20),b:cl(r.b,40),c:cl(r.c,24).trim(),
+    s:(Array.isArray(r.s)?r.s:[]).slice(0,6).map(p=>[cl(p&&p[0],30),cl(p&&p[1],20)]).filter(p=>p[0]),
+    l:r.t==='r'?fitIng((Array.isArray(r.l)?r.l:[]).map(p=>[cl(p&&p[0],80).trim(),cl(p&&p[1],20).trim()]).filter(p=>p[0])):undefined};
+}
+// a recipe must fit in one sync message (about 3 KB of ingredients)
+function fitIng(l){const e=new TextEncoder(),o=[];let n=2;for(const p of l){n+=e.encode(JSON.stringify(p)).length+1;if(n>3000||o.length>=60)break;o.push(p)}return o}
+function toRecs(s){try{const v=JSON.parse(s);return(Array.isArray(v)?v:[v]).map(clean).filter(Boolean)}catch(e){return[]}}
+// remembered details per item name, for autocomplete
+// history entries (t:'h') and hidden stores (t:'s') sync as records too; x:1 means forgotten / hidden
+let hist=LS('gl-hist')||{},hs=LS('gl-hs')||{},gr=LS('gl-gr')||{},am=LS('gl-am')||{};
+const low=x=>String(x==null?'':x).trim().toLowerCase();
+// first-run starter stores and groups (old timestamp, so any real edit or removal wins when synced)
+if(!LS('gl-seed')){
+  for(const n of['Giant','Target',"MOM's"])if(!hs[n.toLowerCase()])hs[n.toLowerCase()]={n,m:1,x:0};
+  for(const n of['Produce','Dairy','Meat','Seafood','Deli','Bakery','Frozen','Pantry','Canned goods','Breakfast','Snacks','Beverages','Household','Personal care'])if(!gr[n.toLowerCase()])gr[n.toLowerCase()]={n,m:1,x:0};
+  LS('gl-hs',hs);LS('gl-gr',gr);LS('gl-seed',1)}
+const H=s=>{let a=5381,b=52711;for(const c of s){a=(a*33^c.charCodeAt(0))>>>0;b=(b*31+c.charCodeAt(0))>>>0}return a.toString(36)+b.toString(36)};
+let rc=LS('gl-rc')||{};
+{const old=LS('gl-rec');if(Array.isArray(old)){for(const r of old)rc['r'+r.id]={i:'r'+r.id,n:r.name,ing:r.ing,m:r.m||Date.now(),x:0};LS('gl-rc',rc);LS('gl-rec',null)}
+ const cut=Date.now()-60*864e5;for(const k in rc)if(rc[k].x&&rc[k].m<cut)delete rc[k]}
+const rrec=e=>({i:e.i,t:'r',n:e.n,l:e.ing.map(x=>[x.n,x.q||'']),m:e.m,x:e.x?1:0,q:'',b:'',s:[],d:0});
+const hrec=e=>({i:'h'+H(e.n.toLowerCase()),t:'h',n:e.n,q:e.q||'',b:e.b||'',c:e.c||'',s:e.s||[],m:e.m,x:e.x?1:0,d:0});
+const akey=(s,g)=>String(s).trim().toLowerCase()+'|'+String(g).trim().toLowerCase();
+const arec=e=>({i:'a'+H(akey(e.s,e.g)),t:'a',n:e.s,c:e.g,b:e.a,q:'',s:[],m:e.m,x:e.x?1:0,d:0});
+const mapAisle=(s,g)=>{const e=g&&s?am[akey(s,g)]:null;return e&&!e.x?e.a:''};
+const effAisle=(r,p)=>p[1]||mapAisle(p[0],r.c);
+function setAisleMap(s,g,a){const k=akey(s,g),o=am[k];am[k]={s,g,a,m:Math.max(Date.now(),(o?o.m:0)+1),x:a?0:1};LS('gl-am',am);pub([arec(am[k])]).then(setStatus)}
+function learn(r){if(!r||!r.c)return;for(const[st,ai]of r.s)if(st&&ai&&mapAisle(st,r.c)!==ai)setAisleMap(st,r.c,ai)}
+const grec=e=>({i:'g'+H(e.n.toLowerCase()),t:'g',n:e.n,q:'',b:'',c:'',s:[],m:e.m,x:e.x?1:0,d:0});
+const srec=e=>({i:'s'+H(e.n.toLowerCase()),t:'s',n:e.n,q:'',b:'',s:[],m:e.m,x:e.x?1:0,d:0});
+const isHidden=n=>{const e=hs[n.toLowerCase()];return!!(e&&e.x)};
+function remember(r){const k=r.n.toLowerCase();if(!k)return;const o=hist[k];if(!o||r.m>=o.m)hist[k]={n:r.n,q:r.q,b:r.b,c:r.c||'',s:r.s,m:r.m}}
+function forgetItem(n){const k=n.toLowerCase(),o=hist[k]||{n,q:'',b:'',s:[],m:0};hist[k]={...o,m:Math.max(Date.now(),o.m+1),x:1};saveHist();pub([hrec(hist[k])]).then(setStatus)}
+function setStore(n,x){const k=n.toLowerCase(),o=hs[k];hs[k]={n,m:Math.max(Date.now(),(o?o.m:0)+1),x};LS('gl-hs',hs);pub([srec(hs[k])]).then(setStatus)}
+function forgetStore(n){setStore(n,1)}
+function setGroup(n,x){const k=n.toLowerCase(),o=gr[k];gr[k]={n,m:Math.max(Date.now(),(o?o.m:0)+1),x};LS('gl-gr',gr);pub([grec(gr[k])]).then(setStatus)}
+function dropGroup(n){setGroup(n,1);const ch=[];for(const e of Object.values(hist))if(low(e.c)===low(n)){e.c='';e.m=Math.max(Date.now(),e.m+1);ch.push(hrec(e))}
+  if(ch.length){saveHist();pub(ch).then(setStatus)}}
+function unhide(s){for(const p of s)if(isHidden(p[0]))setStore(p[0],0)}
+function saveHist(){const ks=Object.keys(hist);if(ks.length>600)ks.sort((a,b)=>hist[a].m-hist[b].m).slice(0,ks.length-600).forEach(k=>delete hist[k]);LS('gl-hist',hist)}
+function allRecs(){return[...Object.values(items),...Object.values(hist).sort((a,b)=>b.m-a.m).slice(0,300).map(hrec),...Object.values(hs).map(srec),...Object.values(gr).map(grec),...Object.values(am).map(arec),...Object.values(rc).map(rrec)]}
+function merge(recs){let ch=false;for(const r of recs){
+  if(r.t==='h'){const k=r.n.toLowerCase(),o=hist[k];if(k&&(!o||r.m>o.m)){hist[k]={n:r.n,q:r.q,b:r.b,c:r.c||'',s:r.s,m:r.m,x:r.x};ch=true}}
+  else if(r.t==='r'){const o=rc[r.i];if(r.n&&(!o||r.m>o.m)){rc[r.i]={i:r.i,n:r.n,ing:(r.l||[]).map(p=>({n:p[0],q:p[1]})),m:r.m,x:r.x};LS('gl-rc',rc);ch=true}}
+  else if(r.t==='a'){const k=akey(r.n,r.c),o=am[k];if(r.n&&r.c&&(!o||r.m>o.m)){am[k]={s:r.n,g:r.c,a:r.b,m:r.m,x:r.x};LS('gl-am',am);ch=true}}
+  else if(r.t==='g'){const k=r.n.toLowerCase(),o=gr[k];if(k&&(!o||r.m>o.m)){gr[k]={n:r.n,m:r.m,x:r.x};LS('gl-gr',gr);ch=true}}
+  else if(r.t==='s'){const k=r.n.toLowerCase(),o=hs[k];if(k&&(!o||r.m>o.m)){hs[k]={n:r.n,m:r.m,x:r.x};LS('gl-hs',hs);ch=true}}
+  else{const o=items[r.i];if(!o||r.m>o.m){items[r.i]=r;remember(r);ch=true}}}
+  if(ch){save();saveHist()}return ch}
+for(const r of Object.values(items))remember(r);
+
+// ---- parsing: "Ground beef 2 lb (Brand) @Wegmans/Meat @Costco/12" ----
+function parse(line){
+  let s=' '+line+' ',b='',st=[];
+  s=s.replace(/\(([^)]*)\)/,(_,x)=>{b=x.trim();return' '});
+  s=s.replace(/\s@(\S+)/g,(_,x)=>{const[a,...r]=x.split('/');st.push([a.replace(/_/g,' '),r.join('/').replace(/_/g,' ')]);return' '});
+  let q='';const ms=[...s.matchAll(/(?:^|\s)(x\d+|\d+(?:\.\d+)?(?:\s*(?:lbs?|oz|kg|g|l|ml|ct|pk|pack|dozen|doz|gal|qt|pt|cups?|tbsp|tsp|cans?|bags?|box|boxes|bunch|loaf|jars?|bottles?))?)(?=\s|$)/gi)];
+  if(ms.length){const m=ms[ms.length-1];q=m[1].replace(/^x/i,'×').replace(/\s+/g,' ');s=s.slice(0,m.index)+' '+s.slice(m.index+m[0].length)}
+  const n=s.replace(/\s+/g,' ').trim()||line.trim();
+  return{n,q,b,s:st.filter(p=>p[0])};
+}
+const canon=n=>{const l=n.toLowerCase();for(const r of Object.values(items))for(const p of r.s)if(p[0].toLowerCase()===l)return p[0];return n};
+const newId=()=>[...crypto.getRandomValues(new Uint8Array(8))].map(x=>(x%36).toString(36)).join('');
+
+// ---- recipe import: turn pasted ingredient lines into {n, q} ----
+const FR={'½':' 1/2','¼':' 1/4','¾':' 3/4','⅓':' 1/3','⅔':' 2/3','⅛':' 1/8','⅜':' 3/8','⅝':' 5/8','⅞':' 7/8'};
+const UNITS={cups:'cups',cup:'cup',c:'cup',tablespoons:'tbsp',tablespoon:'tbsp',tbsps:'tbsp',tbsp:'tbsp',tbs:'tbsp',teaspoons:'tsp',teaspoon:'tsp',tsps:'tsp',tsp:'tsp',ounces:'oz',ounce:'oz',oz:'oz',pounds:'lb',pound:'lb',lbs:'lb',lb:'lb',grams:'g',gram:'g',g:'g',kg:'kg',ml:'ml',liters:'L',liter:'L',l:'L',cloves:'cloves',clove:'clove',cans:'cans',can:'can',packages:'pkg',package:'pkg',pkg:'pkg',sticks:'sticks',stick:'stick',slices:'slices',slice:'slice',pinch:'pinch',dash:'dash',bunch:'bunch',bunches:'bunches',heads:'heads',head:'head',pieces:'pieces',piece:'piece',quarts:'qt',quart:'qt',pints:'pt',pint:'pt',gallons:'gal',gallon:'gal',bags:'bags',bag:'bag',jars:'jars',jar:'jar',bottles:'bottles',bottle:'bottle',boxes:'boxes',box:'box',sprigs:'sprigs',sprig:'sprig',stalks:'stalks',stalk:'stalk'};
+function parseIng(raw){
+  const s=String(raw).replace(/[½¼¾⅓⅔⅛⅜⅝⅞]/g,c=>FR[c]).replace(/^[\s•·▢☐□*\-–—✓]+/,'').replace(/\s+/g,' ').trim();
+  if(!s)return null;
+  const m=s.match(/^((?:\d+ )?\d+\/\d+|\d+(?:\.\d+)?)(?:\s*(?:-|–|to)\s*((?:\d+ )?\d+\/\d+|\d+(?:\.\d+)?))?\s*/i);
+  let q='',rest=s,size='';
+  if(m){q=m[1]+(m[2]?'-'+m[2]:'');rest=s.slice(m[0].length);
+    const pr=rest.match(/^\(([^)]*)\)\s*/);if(pr){size=pr[1].trim();rest=rest.slice(pr[0].length)}
+    const um=rest.match(/^([a-zA-Z]+)\.?(?:\s+|$)/);
+    if(um&&UNITS[um[1].toLowerCase()]){q+=' '+UNITS[um[1].toLowerCase()];rest=rest.slice(um[0].length)}}
+  rest=rest.replace(/^of\s+/i,'').replace(/\s*\([^)]*\)/g,'').split(',')[0]
+    .replace(/\b(to taste|for (serving|garnish|topping|dusting|frying|greasing)|optional|divided)\b.*$/i,'').replace(/[\s.;:]+$/,'').trim();
+  if(!rest)return null;
+  return{n:cl(rest+(size?' ('+size+')':''),80),q:cl(q,20)};
+}
+const STOP=/^(instructions?|directions?|method|steps?|preparation|notes?|nutrition|equipment|reviews?|comments?)\b/i;
+const NOISE=/^((\d+x\s*)+|(us customary|metric)(\s+(us customary|metric))?|print|save|share|pin|rate|jump to recipe|add to shopping list)$/i;
+const META=/^(servings?|yields?|prep|cook|total|makes|serves|calories|author|course|cuisine)\b/i;
+const isHead=t=>/^ingredients?\b/i.test(t)&&t.length<40&&!/^ingredients? (list|for)\b/i.test(t)||/^ingredients?$/i.test(t);
+function ingBlock(lines){
+  const out=[];
+  for(let i=0;i<lines.length;i++){
+    const t=lines[i].trim();if(!t||NOISE.test(t)||META.test(t))continue;
+    if(STOP.test(t))break;
+    if(isHead(t)||/:$/.test(t)||/^for the\b/i.test(t)||t.length>80||/[.!?]$/.test(t))continue;
+    let r=parseIng(t);
+    if(!r&&/^[\d½¼¾⅓⅔⅛]/.test(t)){const nx=(lines[i+1]||'').trim();
+      if(nx&&!/^[\d½¼¾⅓⅔⅛]/.test(nx)&&!STOP.test(nx)){r=parseIng(t+' '+nx);i++}}
+    if(r)out.push(r);
+  }
+  return out;
+}
+function ingLines(text){
+  const lines=String(text).slice(0,200000).split('\n').map(l=>l.trim()).filter(Boolean);
+  const NUTR=/^(fat|total fat|carbs?|carbohydrates?|protein|sodium|sugars?|fiber|cholesterol|calories|saturated fat|show full nutrition)/i;
+  const TIME=/^(mins?|minutes?|hrs?|hours?|photos?|ratings?|reviews?|servings?|calories|kcal)\b/i;
+  const strong=lines.map((t,i)=>{
+    if(!t||t.length>80||/[.!?]$/.test(t))return false;
+    const f=t.replace(/[½¼¾⅓⅔⅛⅜⅝⅞]/g,c=>FR[c]);
+    const m=f.match(/^((?:\d+ )?\d+\/\d+|\d+(?:\.\d+)?)(?:\s*(?:-|–|to)\s*((?:\d+ )?\d+\/\d+|\d+(?:\.\d+)?))?\s*(\([^)]*\)\s*)?([a-zA-Z]+)?/i);
+    if(!m||!m[4])return false;
+    const w=m[4].toLowerCase();
+    return !!UNITS[w]&&!TIME.test(w)&&!NUTR.test(lines[i+1]||'');
+  });
+  const idx=[];strong.forEach((v,i)=>{if(v)idx.push(i)});
+  if(idx.length>=2){
+    let best=[],cur=[idx[0]];
+    for(let k=1;k<idx.length;k++){
+      if(idx[k]-idx[k-1]<=4)cur.push(idx[k]);else{if(cur.length>best.length)best=cur;cur=[idx[k]]}
+    }
+    if(cur.length>best.length)best=cur;
+    if(best.length>=2){
+      let a=best[0],b=best[best.length-1];
+      while(a>0&&/^[\d½¼¾⅓⅔⅛]/.test(lines[a-1])&&!TIME.test(lines[a-1].replace(/^[\d.\/\s]+/,'')))a--;
+      let e=b+1,extra=0;
+      while(e<lines.length&&extra<3){const t=lines[e];
+        if(!t){e++;continue}
+        if(STOP.test(t))break;
+        if(t.length>60||/[.!?]$/.test(t)||/^(nutrition|instructions?|directions?)/i.test(t))break;
+        b=e;e++;extra++;
+        if(/^[\d½¼¾⅓⅔⅛]/.test(t))extra=0;
+      }
+      const out=ingBlock(lines.slice(a,b+1));
+      if(out.length>=2)return out;
+    }
+  }
+  const heads=[];lines.forEach((l,i)=>{if(isHead(l))heads.push(i)});
+  if(!heads.length)return ingBlock(lines);
+  const score=bl=>bl.filter(r=>r.q).length;
+  let best=[];for(const i of heads){const bl=ingBlock(lines.slice(i+1));if(score(bl)>score(best))best=bl}
+  const f=best.findIndex(r=>r.q);best.forEach((r,i)=>{if(f>0&&i<f)r.lead=true});
+  return best;
+}
+
+// ---- sync (ntfy) ----
+let online=false;
+function setStatus(v){online=v;const d=$('#dot');d.classList.toggle('on',v);d.setAttribute('aria-label',v?'Synced':'Offline')}
+async function pub(recs){
+  try{const out=[];let cur=[];const enc=new TextEncoder();
+    for(const r of recs){const t=[...cur,r];if(cur.length&&enc.encode(JSON.stringify(t)).length>3500){out.push(cur);cur=[r]}else cur=t}
+    if(cur.length)out.push(cur);
+    for(const c of out){const x=await fetch(BASE,{method:'POST',body:JSON.stringify(c)});if(!x.ok)return false}
+    return true}catch(e){return false}
+}
+async function sync(){
+  try{const r=await fetch(BASE+'/json?poll=1&since=all');if(!r.ok)throw 0;const rs=[];
+    for(const l of(await r.text()).split('\n')){if(!l.trim())continue;try{const m=JSON.parse(l);if(m.event==='message')rs.push(...toRecs(m.message))}catch(e){}}
+    const remote={};for(const x of rs)if(!(remote[x.i]>=x.m))remote[x.i]=x.m;
+    if(merge(rs))render();
+    const need=allRecs().filter(x=>!(remote[x.i]>=x.m));
+    setStatus(need.length?await pub(need):true)}catch(e){setStatus(false)}
+}
+let es;
+function live(){
+  if(es)es.close();
+  try{es=new EventSource(BASE+'/sse?since=all')}catch(e){return}
+  es.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.event==='message'&&merge(toRecs(m.message)))render()}catch(x){}};
+  es.onopen=()=>setStatus(true);es.onerror=()=>setStatus(false);
+}
+function edit(id,fn){const r=items[id];fn(r);r.m=Math.max(Date.now(),r.m+1);unhide(r.s);remember(r);saveHist();save();render();pub([r]).then(setStatus)}
+
+// ---- view ----
+let rq;const render=()=>{cancelAnimationFrame(rq);rq=requestAnimationFrame(draw)};
+const nat=(a,b)=>a.localeCompare(b,undefined,{numeric:true,sensitivity:'base'});
+let sortMode=LS('gl-sort')||'az',showDone=false;
+const effMode=()=>sortMode==='store'&&view?'az':sortMode;
+function draw(){
+  const all=Object.values(items).filter(r=>!r.x);
+  const stores=[...new Set(all.flatMap(r=>r.s.map(p=>p[0])))].sort(nat);
+  if(view&&!stores.includes(view))view='';
+  $('#stores').replaceChildren(...knownStores().map(s=>h('option',{value:s})));
+  $('#cats').replaceChildren(...knownCats().map(c=>h('option',{value:c})));
+  $('#aisles').replaceChildren(...[...new Set(all.flatMap(r=>r.s.map(p=>p[1]).filter(Boolean)))].sort(nat).map(s=>h('option',{value:s})));
+  $('#chips').replaceChildren(...['',...stores].map(s=>h('button',{type:'button',class:s===view?'sel':'',role:'tab','aria-selected':s===view,onclick:()=>{view=s;draw()}},s||'All')));
+  const aisleOf=r=>{const p=r.s.find(p=>p[0]===view);return p?effAisle(r,p):''};
+  const vis=all.filter(r=>!view||r.s.some(p=>p[0]===view)||!r.s.length);
+  const mode=effMode();
+  const cmap=new Map(usedCats().map(c=>[c.toLowerCase(),c])),cat=r=>{const c=(r.c||'').trim();return c?cmap.get(c.toLowerCase())||c:''};
+  const sk=r=>{const p=view?r.s.find(p=>p[0]===view):r.s[0];return{st:view||!p?'':p[0],ai:p?effAisle(r,p):''}};
+  const cmpE=(x,y)=>(!!y-!!x)||nat(x,y);
+  vis.sort((a,b)=>{if(a.d-b.d)return a.d-b.d;
+    if(mode==='cat'){const c=cmpE(cat(a),cat(b));if(c)return c;return nat(a.n,b.n)}
+    if(mode!=='az'){const x=sk(a),y=sk(b),c=cmpE(x.st,y.st)||(mode==='aisle'?cmpE(x.ai,y.ai):0);if(c)return c}
+    return nat(a.n,b.n)});
+  const gl=r=>{if(r.d||mode==='az')return;if(mode==='cat')return cat(r)||'No group';const k=sk(r);
+    if(mode==='store')return k.st||'No store';
+    return view?(k.ai||'No aisle'):(k.st?k.st+' · '+(k.ai||'No aisle'):'No store')};
+  $('#sort').textContent='Sort: '+({az:'A–Z',aisle:'Aisle',store:'Store',cat:'Group'})[mode]+' ▾';
+  const left=vis.filter(r=>!r.d).length;
+  $('#sub').textContent=vis.length?left+' to get'+(vis.length-left?' · '+(vis.length-left)+' in cart':''):'';
+  $('#clear').hidden=!(showDone&&vis.some(r=>r.d));
+  $('#list').replaceChildren(...(vis.length?vis.flatMap((r,ix)=>{
+    const G=gl(r),hd=r.d?(ix&&vis[ix-1].d?null:h('div',{},h('hr',{class:'tline'}),h('button',{class:'tdiv',type:'button','aria-expanded':String(showDone),onclick:()=>{showDone=!showDone;draw()}},h('span',{},'In cart · '+vis.filter(x=>x.d).length),h('span',{class:'ch'},showDone?'▴':'▾')))):(G!==(ix?gl(vis[ix-1]):null)&&G!==undefined?h('div',{class:'grp'},G):null);const el=(()=>{
+    const a=view&&mode!=='aisle'?aisleOf(r):'';
+    const meta=(view?[r.q,r.b,mode==='cat'?'':cat(r)]:[r.q,r.s.map(p=>p[0]).join(' / ')]).filter(Boolean).join(' · ');
+    return h('div',{class:'item'+(r.d?' done':''),'data-i':r.i},
+      h('button',{class:'body',type:'button','aria-label':(r.d?'Unmark ':'Tick off ')+r.n,onclick:()=>edit(r.i,x=>x.d=x.d?0:1)},h('div',{class:'nm'},r.n),meta&&h('div',{class:'meta'},meta)),
+      a&&h('span',{class:'aisle'},a),
+      view&&!a&&!r.d&&h('button',{type:'button',class:'badge','aria-label':'Set aisle for '+r.n,onclick:()=>openEdit(r.i)},'aisle?'),
+      ib('Details for '+r.n,'M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4',()=>openEdit(r.i)),
+      ib('Delete '+r.n,'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v6M14 11v6',()=>delItem(r.i)));
+  })();return r.d&&!showDone?(hd?[hd]:[]):hd?[hd,el]:[el]}):[h('div',{id:'empty'},'Nothing yet. Add an item below.')]));
+}
+const ib=(label,path,fn)=>{const b=h('button',{class:'tick',type:'button','aria-label':label,onclick:fn});b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg>';return b};
+function delItem(id){const it=items[id];if(!it)return;const nm=it.n;edit(id,x=>x.x=1);clearTimeout(tt);
+  toast.replaceChildren(h('span',{},'Deleted '+nm),h('button',{type:'button',onclick:()=>{edit(id,x=>x.x=0);toast.hidden=true}},'Undo'));toast.hidden=false;tt=setTimeout(()=>toast.hidden=true,6000)}
+function usedCats(){const m=new Map();const add=c=>{c=(c||'').trim();if(!c)return;const k=c.toLowerCase(),o=m.get(k);if(!o||(o[0]!==o[0].toUpperCase()&&c[0]===c[0].toUpperCase()))m.set(k,c)};
+  for(const r of Object.values(items))if(!r.x)add(r.c);for(const e of Object.values(gr))if(!e.x)add(e.n);return[...m.values()].sort(nat)}
+const knownCats=usedCats;
+function knownStores(){const s=new Map();const add=(p,live)=>{const k=p[0].toLowerCase();if(k&&!s.has(k)&&(live||!isHidden(k)))s.set(k,p[0])};
+  for(const r of Object.values(items))r.s.forEach(p=>add(p,!r.x));for(const e of Object.values(hist))if(!e.x)e.s.forEach(p=>add(p,false));for(const e of Object.values(hs))if(!e.x)add([e.n],false);return[...s.values()].sort(nat)}
+const lf=(t,inp)=>h('label',{class:'lf'},h('span',{},t),inp);
+function picker(label,list,sel,tog,after,reg){
+  let open=false;const head=h('button',{type:'button',class:'ghost pkh','aria-expanded':'false'}),
+    q=h('input',{type:'search',placeholder:'Search','aria-label':'Search '+label.toLowerCase(),oninput:()=>paint()}),ls=h('div',{class:'pkl'}),
+    panel=h('div',{class:'pkp',hidden:true},q,ls),el=h('div',{class:'pk'},head,panel);
+  function paint(){const names=list(),sl=names.filter(sel),t=low(q.value),f=names.filter(n=>n.toLowerCase().includes(t));
+    head.setAttribute('aria-expanded',String(open));panel.hidden=!open;
+    head.replaceChildren(h('span',{class:'pkn'},label),h('span',{class:'pkv'},sl.length?sl.join(', '):'None'),h('span',{class:'pkc'},open?'▴':'▾'));
+    ls.replaceChildren(...(f.length?f.map(n=>h('button',{type:'button',class:'pko'+(sel(n)?' on':''),'aria-pressed':sel(n),onclick:()=>{tog(n);paint();after&&after()}},h('span',{},n),h('span',{},sel(n)?'✓':''))):[h('div',{class:'hint'},names.length?'No match.':'Nothing yet. Add some in Settings.')]))}
+  const me={el,paint,close(){if(open){open=false;paint()}}};
+  head.onclick=()=>{const was=open;reg.forEach(p=>p.close());open=!was;paint()};
+  reg.push(me);paint();return me}
+function openEdit(id){
+  const r=items[id],d=$('#dlg');let rows=r.s.map(p=>[...p]),grp=r.c||'';const reg=[];
+  const nm=h('input',{value:r.n,maxlength:80,required:true,placeholder:'Item','aria-label':'Item'}),q=h('input',{value:r.q,maxlength:20,placeholder:'Qty','aria-label':'Quantity or weight'}),b=h('input',{value:r.b,maxlength:40,placeholder:'Brand','aria-label':'Brand'});
+  let again=false;const ar=h('div',{class:'col'});
+  const fill=()=>{for(const p of rows)if(p[0].trim()&&(!p[1]||p[2]==='a')){const a=mapAisle(p[0],grp);if(a){p[1]=a;p[2]='a'}else if(p[2]==='a'){p[1]='';p[2]=''}}};
+  const da=()=>{const named=rows.filter(p=>p[0].trim());ar.replaceChildren(...named.map(p=>lf(named.length>1?'Aisle · '+p[0].trim():'Aisle',h('input',{list:'aisles',placeholder:'Aisle or section',value:p[1],maxlength:20,'aria-label':'Aisle or section'+(named.length>1?' at '+p[0].trim():''),oninput:e=>{p[1]=e.target.value;p[2]=''}}))))};
+  const ix=n=>rows.findIndex(p=>low(p[0])===low(n));
+  const sp=picker('Store',()=>{const k=knownStores();for(const p of rows)if(p[0].trim()&&!k.some(x=>low(x)===low(p[0])))k.push(p[0]);return k.sort(nat)},n=>ix(n)>=0,n=>{const k=ix(n);if(k>=0)rows.splice(k,1);else rows.push([n,''])},()=>{fill();da()},reg);
+  const gp=picker('Group',knownCats,n=>low(grp)===low(n),n=>{grp=low(grp)===low(n)?'':n},()=>{fill();da()},reg);
+  fill();da();
+  d.replaceChildren(h('form',{onsubmit:e=>{e.preventDefault();
+      edit(id,x=>{x.n=nm.value.trim()||x.n;x.q=q.value.trim();x.b=b.value.trim();x.c=grp.trim();x.s=rows.filter(p=>p[0].trim()).map(p=>[canon(p[0].trim()),p[1].trim()])});learn(items[id]);d.close();if(again){again=false;line.value='';openAdd()}}},
+    h('div',{class:'dtop'},h('span',{},'Item details'),h('button',{type:'button',class:'x','aria-label':'Close without saving',onclick:()=>d.close()},'✕')),
+    h('div',{class:'r1'},nm,q),sp.el,gp.el,ar,lf('Brand',b),
+    h('div',{class:'acts'},h('button',{type:'submit',class:'pill',style:'flex:1',onclick:()=>{again=true}},'Save & add another'))));
+  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+  d.setAttribute('tabindex','-1');d.showModal();d.focus();
+}
+function openSettings(){
+  const d=$('#dlg');
+  const sect=(title,names,count,add,del)=>{const box=h('div',{class:'ms'}),ls=h('div',{class:'msl'}),inp=h('input',{placeholder:'New '+title.toLowerCase().replace(/s$/,''),maxlength:30,'aria-label':'New '+title.toLowerCase().replace(/s$/,'')});
+    const paint=()=>ls.replaceChildren(...(names().length?names().map(n=>{const c=count(n);return h('div',{class:'mrow'},h('span',{class:'mn'},n),
+      c?h('span',{class:'mc'},c+(c===1?' item':' items')):h('button',{type:'button',class:'x ghost','aria-label':'Remove '+n,onclick:()=>{del(n);paint();render()}},'Remove'))}):[h('div',{class:'hint'},'None yet.')]));
+    const go=()=>{const v=inp.value.trim();if(!v)return;add(v);inp.value='';paint();render()};
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}});
+    box.replaceChildren(h('label',{},title),h('div',{class:'srow'},inp,h('button',{type:'button',class:'ghost',onclick:go},'Add')),ls);paint();return box};
+  const nS=n=>Object.values(items).filter(r=>!r.x&&r.s.some(p=>low(p[0])===low(n))).length,nG=n=>Object.values(items).filter(r=>!r.x&&low(r.c)===low(n)).length;
+  d.replaceChildren(h('div',{},
+    sect('Stores',knownStores,nS,v=>setStore(knownStores().find(x=>low(x)===low(v))||v,0),v=>forgetStore(v)),
+    sect('Groups',usedCats,nG,v=>setGroup(usedCats().find(x=>low(x)===low(v))||v,0),v=>dropGroup(v)),
+    (()=>{const box=h('div',{class:'ms'}),ls=h('div',{class:'msl'});
+      const paint=()=>{const es=Object.values(am).filter(e=>!e.x).sort((a,b)=>nat(a.s,b.s)||nat(a.g,b.g));
+        ls.replaceChildren(...(es.length?es.map(e=>h('div',{class:'mrow'},h('span',{class:'mn'},e.s+' · '+e.g),
+          h('input',{class:'ai',value:e.a,maxlength:20,'aria-label':'Aisle for '+e.g+' at '+e.s,onchange:ev=>{setAisleMap(e.s,e.g,ev.target.value.trim());paint();render()}}),
+          h('button',{type:'button',class:'x ghost','aria-label':'Remove aisle for '+e.g+' at '+e.s,onclick:()=>{setAisleMap(e.s,e.g,'');paint();render()}},'Remove'))):[h('div',{class:'hint'},'Learned when you give an item a store, a group and an aisle.')]))};
+      box.replaceChildren(h('label',{},'Aisle by group and store'),ls);paint();return box})(),
+    h('div',{class:'acts'},h('span',{class:'sp'}),h('button',{type:'button',class:'pill',onclick:()=>d.close()},'Done'))));
+  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+  d.setAttribute('tabindex','-1');d.showModal();d.focus();
+}
+
+// ---- events ----
+// add: plain names; remembered details are filled in; several at once with commas or new lines
+const line=$('#line'),sug=$('#sug'),toast=$('#toast');let tt;
+const PL=new Set(['cup','can','clove','stick','slice','head','piece','bag','jar','bottle','box','sprig','stalk']);
+function fmtN(x){const w=Math.floor(x+1e-9),f=x-w;
+  for(const[v,t]of[[0,''],[1/8,'1/8'],[1/4,'1/4'],[1/3,'1/3'],[3/8,'3/8'],[1/2,'1/2'],[5/8,'5/8'],[2/3,'2/3'],[3/4,'3/4'],[7/8,'7/8'],[1,'+']])
+    if(Math.abs(f-v)<0.02)return t==='+'?String(w+1):t?(w?w+' '+t:t):String(w);
+  return String(+x.toFixed(2))}
+function pNum(q){const m=String(q).trim().match(/^(?:(\d+) )?(\d+)\/(\d+)\s*([a-zA-Z]*)$|^(\d+(?:\.\d+)?)\s*([a-zA-Z]*)$/);if(!m)return null;
+  return m[5]!=null?{v:+m[5],u:m[6]}:{v:(+m[1]||0)+m[2]/m[3],u:m[4]}}
+function addQty(a,b){a=(a||'').trim();b=(b||'').trim();if(!a)return b;if(!b)return a;
+  const x=pNum(a),y=pNum(b),base=u=>u.toLowerCase().replace(/s$/,'');
+  if(x&&y&&base(x.u)===base(y.u)){const t=x.v+y.v;let u=x.u||y.u;const bu=base(u);
+    if(PL.has(bu))u=t>1.0001?bu+'s':bu;return cl(fmtN(t)+(u?' '+u:''),20)}
+  return cl(a+' + '+b,20)}
+function addItem(name,d={}){
+  const n=name.trim();if(!n)return null;const N=n[0].toUpperCase()+n.slice(1,80);
+  const ex=Object.values(items).find(r=>!r.x&&r.n.toLowerCase()===N.toLowerCase());
+  if(ex){edit(ex.i,x=>{const was=x.d;x.d=0;if(d.q)x.q=d.add&&!was?addQty(x.q,d.q):d.q;if(d.b)x.b=d.b;if(d.c)x.c=d.c;if(d.s&&d.s.length)x.s=d.s});return[ex.i,false]}
+  const k=hist[N.toLowerCase()]||{};let s=(d.s&&d.s.length?d.s:(k.s||[]).filter(p=>!isHidden(p[0]))).map(p=>[canon(p[0]),p[1]]);
+  if(view&&!s.some(p=>p[0]===view))s=[...s,[view,'']];
+  const r={i:newId(),n:N,d:0,m:Date.now(),x:0,q:d.q||k.q||'',b:d.b||k.b||'',c:d.c||k.c||'',s};
+  unhide(s);items[r.i]=r;remember(r);saveHist();save();render();pub([r]).then(setStatus);return[r.i,true];
+}
+function showToast(ids){
+  clearTimeout(tt);toast.hidden=true;if(ids.length===1){openEdit(ids[0][0]);return}
+  const fresh=ids.filter(x=>x[1]).map(x=>x[0]);
+  toast.replaceChildren(...[h('span',{},'Added '+ids.length+' items'),
+    fresh.length>0?h('button',{type:'button',onclick:()=>{fresh.forEach(i=>edit(i,x=>x.x=1));toast.hidden=true}},'Undo'):null].filter(Boolean));
+  toast.hidden=false;tt=setTimeout(()=>toast.hidden=true,5000);
+}
+function suggest(){
+  const t=line.value.split(/[,\n]/).pop().trim().toLowerCase();
+  const act=new Map(Object.values(items).filter(r=>!r.x&&!r.d).map(r=>[r.n.toLowerCase(),r]));
+  const l=e=>e.n.toLowerCase(),known=new Set(Object.keys(hist));
+  const pool=[...Object.values(hist).filter(e=>!e.x)];
+  let c;
+  if(t.length<3)c=[];
+  else{const f=pool.filter(e=>l(e).includes(t));c=[...f.filter(e=>l(e).startsWith(t)),...f.filter(e=>!l(e).startsWith(t))]}
+
+  c=[...c.filter(e=>!act.has(l(e))),...c.filter(e=>act.has(l(e)))].slice(0,6);
+  sug.hidden=!c.length||document.activeElement!==line;if(!sug.hidden)toast.hidden=true;
+  sug.replaceChildren(...(t?[]:[h('div',{class:'hint'},'Recent')]),...c.map(e=>{
+    const on=act.has(l(e));
+    return h('div',{class:'r'},h('button',{type:'button',class:'m',onclick:()=>{
+      if(on){sug.hidden=true;line.value=line.value.replace(/[^,\n]*$/,'');grow();openEdit(act.get(l(e)).i);return}
+      const ids=[addItem(e.n,{q:e.q,b:e.b,s:e.s})];line.value=line.value.replace(/[^,\n]*$/,'');grow();sug.hidden=true;showToast(ids)}},
+      h('span',{class:'sn'},e.n),h('span',{class:'sm'},on?'Already on your list':[e.q,e.b,...e.s.filter(p=>!isHidden(p[0])).map(p=>p[1]?p[0]+' · '+p[1]:p[0])].filter(Boolean).join(' · '))),
+      !on&&h('button',{type:'button','aria-label':'Forget '+e.n,onclick:()=>{forgetItem(e.n);line.focus();suggest()}},'×'));
+  }));
+}
+const grow=()=>{line.style.height='auto';line.style.height=Math.min(line.scrollHeight+2,120)+'px'};
+line.addEventListener('input',()=>{grow();suggest()});line.addEventListener('focus',suggest);
+line.addEventListener('beforeinput',e=>{if(e.inputType==='insertLineBreak'){e.preventDefault();$('#add').requestSubmit()}});
+line.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#add').requestSubmit()}});
+line.addEventListener('beforeinput',e=>{if(e.inputType==='insertLineBreak'){e.preventDefault();$('#add').requestSubmit()}});
+const addForm=$('#add'),fab=$('#fab');
+const closeAdd=()=>{line.value='';grow();sug.hidden=true;addForm.classList.add('closed');fab.hidden=false;if(document.activeElement===line)line.blur()};
+const openAdd=()=>{addForm.classList.remove('closed');fab.hidden=true;line.focus()};
+fab.addEventListener('click',openAdd);
+$('#xadd').addEventListener('click',closeAdd);
+$('#dlg').addEventListener('close',()=>{if(!addForm.classList.contains('closed')&&document.activeElement!==line&&!line.value.trim())closeAdd()});
+line.addEventListener('blur',()=>setTimeout(()=>{sug.hidden=true;if(document.activeElement!==line&&!line.value.trim()&&!$('#dlg').open)closeAdd()},250));
+$('#add').addEventListener('submit',e=>{
+  e.preventDefault();const parts=line.value.split(/[,\n]+/).map(x=>x.trim()).filter(Boolean);if(!parts.length)return;line.value='';grow();sug.hidden=true;
+  const ids=parts.map(t=>{const p=parse(t);return addItem(p.n,{q:p.q,b:p.b,s:p.s})}).filter(Boolean);if(ids.length)showToast(ids);
+});
+$('#clear').addEventListener('click',()=>{const t=Date.now();const ch=[];for(const r of Object.values(items))if(!r.x&&r.d&&(!view||r.s.some(p=>p[0]===view)||!r.s.length)){r.x=1;r.m=Math.max(t,r.m+1);ch.push(r)}if(ch.length){save();render();pub(ch).then(setStatus)}});
+// ---- recipe library (saved on this device only) ----
+const recList=()=>Object.values(rc).filter(r=>!r.x);
+const saveRec=()=>LS('gl-rc',rc);
+const touch=r=>{r.m=Math.max(Date.now(),r.m+1);saveRec();pub([rrec(r)]).then(setStatus)};
+const dlgShow=(...n)=>{const d=$('#dlg');d.replaceChildren(h('div',{},...n));if(!d.open){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();d.setAttribute('tabindex','-1');d.showModal();d.focus()}return d};
+function openLibrary(pick){
+  const q=h('input',{type:'search',placeholder:'Search recipes','aria-label':'Search recipes'}),list=h('div');
+  const draw=()=>{const t=q.value.trim().toLowerCase();
+    const rs=recList().filter(r=>!t||r.n.toLowerCase().includes(t)||r.ing.some(x=>x.n.toLowerCase().includes(t))).sort((a,b)=>a.n.localeCompare(b.n));
+    list.replaceChildren(...(rs.length?rs.map(r=>h('button',{type:'button',class:'rec',onclick:()=>openRecipe(r,pick)},h('div',{class:'nm'},r.n),h('div',{class:'s'},r.ing.length+(r.ing.length===1?' ingredient':' ingredients')))):
+      [h('div',{class:'hint'},recList().length?'No matches.':(pick?'No saved recipes yet. Save some under Recipes at the top.':'No saved recipes yet.'))]))};
+  q.addEventListener('input',draw);draw();
+  dlgShow(h('div',{class:'dh'},pick?'Add a recipe to the list':'Recipes'),recList().length>4?q:null,list,
+    h('div',{class:'acts'},pick?null:h('button',{type:'button',class:'pill',onclick:()=>openImport()},'Import recipe'),h('span',{class:'sp'}),h('button',{type:'button',class:'ghost',onclick:()=>$('#dlg').close()},'Close')));
+}
+function ingRows(rows,onchange,hints){
+  return rows.flatMap(r=>[h('div',{class:'irow'},
+    h('input',{type:'checkbox',checked:r.c,'aria-label':'Include '+r.n,onchange:e=>{r.c=e.target.checked;onchange()}}),
+    h('input',{class:'iq',value:r.q,maxlength:20,placeholder:'Qty','aria-label':'Quantity',oninput:e=>r.q=e.target.value}),
+    h('input',{value:r.n,maxlength:80,'aria-label':'Item',oninput:e=>r.n=e.target.value})),
+    hints&&r.on?h('div',{class:'hint'},r.on.d?'In your cart; will be added back':r.on.q?'On your list: '+r.on.q+'. Quantity will be added.':'Already on your list'):null]).filter(Boolean);
+}
+function openRecipe(rec,pick){
+  const on=new Map(Object.values(items).filter(r=>!r.x).map(r=>[r.n.toLowerCase(),r]));
+  const rows=rec.ing.map(x=>({n:x.n,q:x.q||'',c:true,on:on.get(x.n.toLowerCase())||null}));
+  const name=h('input',{value:rec.n,maxlength:80,'aria-label':'Recipe name'}),out=h('div');
+  let arm=false;
+  const add=h('button',{type:'button',class:'pill',onclick:()=>{
+    const ids=rows.filter(r=>r.c&&r.n.trim()).map(r=>addItem(r.n,{q:r.q.trim(),add:true})).filter(Boolean);$('#dlg').close();if(ids.length)showToast(ids)}},'Add');
+  const draw=()=>{const n=rows.filter(r=>r.c).length;add.textContent=n?'Add '+n+(n===1?' item':' items'):'Add';add.disabled=!n;out.replaceChildren(...ingRows(rows,draw,true))};
+  draw();
+  const del=h('button',{type:'button',class:'ghost danger',onclick:()=>{if(!arm){arm=true;del.textContent='Tap again to delete';return}
+    rec.x=1;touch(rec);openLibrary(pick)}},'Delete');
+  const keep=h('button',{type:'button',class:'ghost',onclick:()=>{const nm=name.value.trim();if(!nm)return;
+    rec.n=nm;rec.ing=fitIng(rows.filter(r=>r.n.trim()).map(r=>[r.n.trim(),r.q.trim()])).map(p=>({n:p[0],q:p[1]}));touch(rec);keep.textContent='Saved'}},'Save changes');
+  dlgShow(h('label',{},'Recipe'),name,out,
+    h('div',{class:'acts'},h('button',{type:'button',class:'ghost',onclick:()=>openLibrary(pick)},'Back'),h('span',{class:'sp'}),add),h('div',{class:'acts'},del,h('span',{class:'sp'}),keep));
+}
+function openImport(){
+  setTimeout(()=>{const d=$('#dlg').firstChild;if(d)d.classList.add('keep')});
+  const ta=h('textarea',{rows:7,placeholder:'Paste a recipe page or its ingredient list','aria-label':'Recipe ingredients'}),out=h('div'),name=h('input',{maxlength:80,placeholder:'Recipe name','aria-label':'Recipe name'});
+  let rows=[];
+  const save=h('button',{type:'button',class:'pill',disabled:true,onclick:()=>{
+    const nm=name.value.trim(),ing=rows.filter(r=>r.c&&r.n.trim()).map(r=>({n:r.n.trim(),q:r.q.trim()}));
+    if(!nm){name.focus();return}if(!ing.length)return;
+    const id='r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);rc[id]={i:id,n:nm,ing:fitIng(ing.map(x=>[x.n,x.q])).map(p=>({n:p[0],q:p[1]})),m:Date.now(),x:0};touch(rc[id]);openLibrary(false)}},'Save recipe');
+  const draw=()=>{const n=rows.filter(r=>r.c).length;save.disabled=!n;out.replaceChildren(...ingRows(rows,draw,false))};
+  dlgShow(h('label',{},'Select all on a recipe page and paste it, or paste just the ingredients. The app finds the ingredient list and ignores the rest.'),ta,
+    h('div',{class:'acts'},h('button',{type:'button',class:'ghost',onclick:()=>{rows=ingLines(ta.value).map(r=>({...r,c:!r.lead}));
+      if(!rows.length)out.replaceChildren(h('div',{class:'hint'},'No ingredient lines found.'));else draw()}},'Preview')),
+    h('label',{},'Name'),name,out,h('div',{class:'acts'},h('span',{class:'sp'}),h('button',{type:'button',class:'ghost',onclick:()=>openLibrary(false)},'Back'),save));
+}
+$('#recipe').addEventListener('click',()=>openLibrary(false));
+$('#dlg').addEventListener('click',e=>{const d=e.currentTarget,r=d.getBoundingClientRect();
+  if((e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)&&!d.querySelector('.keep'))d.close()});
+// swipe a row left to delete (with Undo)
+{let row=null,x0=0,y0=0,dx=0,on=false;
+ const reset=()=>{if(row){row.style.transition='transform .15s';row.style.transform='';row.style.opacity=''}row=null;on=false;dx=0};
+ const L=$('#list');
+ L.addEventListener('pointerdown',e=>{const t=e.target.closest('.item');if(!t||e.button>0)return;row=t;x0=e.clientX;y0=e.clientY;dx=0;on=false;row.style.transition=''});
+ L.addEventListener('pointermove',e=>{if(!row)return;const mx=e.clientX-x0,my=e.clientY-y0;
+   if(!on){if(Math.abs(mx)>12&&Math.abs(mx)>Math.abs(my)*1.5){on=true;try{row.setPointerCapture(e.pointerId)}catch{}}else return}
+   dx=Math.min(0,mx);row.style.transform='translateX('+dx+'px)';row.style.opacity=String(Math.max(.3,1-Math.abs(dx)/row.offsetWidth))});
+ const end=e=>{if(!row)return;const r=row,id=r.dataset.i,go=on&&dx<-Math.max(90,r.offsetWidth*.4);
+   if(on){const stop=ev=>{ev.stopPropagation();ev.preventDefault()};L.addEventListener('click',stop,{capture:true,once:true});setTimeout(()=>L.removeEventListener('click',stop,true),60)}
+   if(go&&items[id]){row=null;delItem(id)}
+   else reset()};
+ L.addEventListener('pointerup',end);L.addEventListener('pointercancel',()=>reset())}
+$('#settings').addEventListener('click',openSettings);
+$('#sort').addEventListener('click',()=>{const cyc=view?['az','aisle','cat']:['az','aisle','store','cat'],m=effMode();
+  sortMode=cyc[(cyc.indexOf(m)+1)%cyc.length];LS('gl-sort',sortMode);draw()});
+$('#share').addEventListener('click',()=>{
+  const link=location.origin==='null'||location.protocol==='file:'?location.href:location.origin+location.pathname+'#k='+key,d=$('#dlg');
+  const inp=h('input',{value:link,readonly:true,'aria-label':'Share link'});let arm=false;
+  const nb=h('button',{type:'button',class:'ghost danger',onclick:()=>{if(!arm){arm=true;nb.textContent='Tap again to confirm';return}
+    LS('gl-key',null);LS('gl-items',null);history.replaceState(null,'','#');location.reload()}},'Start a new list');
+  d.replaceChildren(h('div',{},h('label',{},'Anyone with this link can read and edit the list. Send it only to the person you share with.'),inp,
+    h('div',{class:'acts'},nb,h('span',{class:'sp'}),h('button',{type:'button',class:'ghost',onclick:()=>d.close()},'Close'),
+    h('button',{type:'button',class:'pill',onclick:async e=>{try{if(navigator.share)await navigator.share({title:'Groceries',url:link});else await navigator.clipboard.writeText(link);e.target.textContent='Done'}catch(x){inp.select();e.target.textContent='Copy it from the box'}}},'Send / copy'))));
+  d.showModal();inp.select();
+});
+addEventListener('online',sync);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+draw();sync().then(live);
+</script>
+</body>
+</html>

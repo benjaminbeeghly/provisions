@@ -568,13 +568,20 @@ $('#settings').addEventListener('click',openSettings);
 $('#sort').addEventListener('click',()=>{const cyc=view?['az','aisle','cat']:['az','aisle','store','cat'],m=effMode();
   sortMode=cyc[(cyc.indexOf(m)+1)%cyc.length];LS('gl-sort',sortMode);draw()});
 $('#share').addEventListener('click',()=>{
-  const link=location.origin==='null'||location.protocol==='file:'?location.href:location.origin+location.pathname+'#k='+key,d=$('#dlg');
-  const inp=h('input',{value:link,readonly:true,'aria-label':'Share link'});let arm=false;
+  const web=/^https?:$/.test(location.protocol),link=web?location.origin+location.pathname+'#k='+key:key,d=$('#dlg');
+  const inp=h('input',{value:link,readonly:true,'aria-label':web?'Share link':'List key'});let arm=false;
+  const jin=h('input',{placeholder:'Paste a link or key','aria-label':'Join a list',autocapitalize:'off',autocomplete:'off'});
+  const jb=h('button',{type:'button',class:'ghost',onclick:()=>{const m=jin.value.match(/k=([a-z0-9]{16,})/i)||jin.value.trim().match(/^([a-z0-9]{16,})$/i);
+    if(!m){jb.textContent='Not a valid link or key';return}const k=m[1].toLowerCase();
+    if(k===key){jb.textContent='Already on this list';return}
+    if(Object.values(items).some(r=>!r.x)&&!jb.dataset.arm){jb.dataset.arm='1';jb.textContent='This replaces your list here. Tap again';return}
+    LS('gl-items',null);LS('gl-key',k);history.replaceState(null,'','#k='+k);location.reload()}},'Join');
   const nb=h('button',{type:'button',class:'ghost danger',onclick:()=>{if(!arm){arm=true;nb.textContent='Tap again to confirm';return}
     LS('gl-key',null);LS('gl-items',null);history.replaceState(null,'','#');location.reload()}},'Start a new list');
-  d.replaceChildren(h('div',{},h('label',{},'Anyone with this link can read and edit the list. Send it only to the person you share with.'),inp,
+  d.replaceChildren(h('div',{},h('label',{},web?'Anyone with this link can read and edit the list. Send it only to the person you share with.':'Your list key. To use this list on another device, open the hosted app, tap Share, then Join, and paste this key. Anyone with the key can read and edit the list.'),inp,
+    h('label',{},'Join another list'),h('div',{class:'acts',style:'flex-wrap:nowrap'},jin,jb),
     h('div',{class:'acts'},nb,h('span',{class:'sp'}),h('button',{type:'button',class:'ghost',onclick:()=>d.close()},'Close'),
-    h('button',{type:'button',class:'pill',onclick:async e=>{try{if(navigator.share)await navigator.share({title:'Groceries',url:link});else await navigator.clipboard.writeText(link);e.target.textContent='Done'}catch(x){inp.select();e.target.textContent='Copy it from the box'}}},'Send / copy'))));
+    h('button',{type:'button',class:'pill',onclick:async e=>{try{if(navigator.share)await navigator.share(web?{title:'Groceries',url:link}:{title:'Groceries',text:link});else await navigator.clipboard.writeText(link);e.target.textContent='Done'}catch(x){inp.select();e.target.textContent='Copy it from the box'}}},'Send / copy'))));
   d.showModal();inp.select();
 });
 addEventListener('online',sync);

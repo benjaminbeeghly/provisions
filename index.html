@@ -66,7 +66,9 @@ form#add.closed #xadd{display:none}
 dialog{border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--fg);width:min(92vw,460px);padding:14px;max-height:90vh;overflow:auto}
 .irow{display:flex;gap:6px;align-items:center;margin:6px 0}
 .irow input[type=checkbox]{width:26px;height:26px;min-height:26px;flex:none;margin:0 6px 0 2px;accent-color:var(--acc)}
-.irow .iq{width:112px;flex:none}
+.irow .iq{width:132px;flex:none}
+.irow .qf .qn{width:48px}
+.irow .qf .qu{width:80px}
 dialog::backdrop{background:#0008}
 dialog label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 .srow{display:flex;gap:6px;margin:6px 0}
@@ -93,8 +95,11 @@ dialog label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 .mn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .mc{color:var(--mut);font-size:13px}
 .r1{display:flex;gap:6px;margin-bottom:6px}
-.r1 input:first-child{flex:3}
-.r1 input:last-child{flex:1.3}
+.qf{display:flex;gap:4px;flex:none}
+.qf .qn{width:52px;flex:none;padding-left:8px;padding-right:8px}
+.qf .qu{width:76px;flex:none;padding-left:6px;padding-right:6px}
+select.qu{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px}
+.r1>input:first-child{flex:1;min-width:0}
 .chip.on{background:var(--acc);color:var(--onacc)}
 .chip.on button+button{color:var(--onacc)}
 .plus{min-width:36px}
@@ -456,9 +461,24 @@ function picker(label,list,sel,tog,after,reg){
   const me={el,paint,close(){if(open){open=false;paint()}}};
   head.onclick=()=>{const was=open;reg.forEach(p=>p.close());open=!was;paint()};
   reg.push(me);paint();return me}
+const QU=['each','lb','oz','g','kg','gal','qt','pt','fl oz','L','ml','cup','tbsp','tsp','dozen','pack','bag','box','can','jar','bottle','bunch','loaf','head','stick','roll'];
+function qsplit(q){q=String(q||'').trim();const m=q.match(/^(\d+(?:\.\d+)?(?:\s+\d+\/\d+|\/\d+)?)\s*([^\d].*)?$/);return m?[m[1],(m[2]||'').trim()]:[q,'']}
+function qfield(val,label,onchange){
+  let[n,u]=qsplit(val);
+  const ni=h('input',{class:'qn',value:n,maxlength:10,placeholder:'Qty',inputmode:'decimal','aria-label':label}),us=h('select',{class:'qu','aria-label':'Unit for '+label});
+  const ui=h('input',{class:'qu',maxlength:12,placeholder:'Unit','aria-label':'Custom unit',hidden:true});
+  const get=()=>{const un=ui.hidden?us.value:ui.value.trim();return(ni.value.trim()+(un?' '+un:'')).trim()};
+  const fire=()=>onchange&&onchange(get());
+  const fillSel=()=>{const known=QU.includes(u)||!u;us.replaceChildren(h('option',{value:''},'unit'),...QU.map(x=>h('option',{value:x},x)),...(known?[]:[h('option',{value:u},u)]),h('option',{value:'\u0001'},'Custom\u2026'));us.value=u};
+  fillSel();
+  us.onchange=()=>{if(us.value==='\u0001'){us.hidden=true;ui.hidden=false;ui.value='';ui.focus()}else{u=us.value;fire()}};
+  ui.oninput=fire;ni.oninput=fire;
+  ui.onblur=()=>{const t=ui.value.trim();if(!ui.hidden){u=t;ui.hidden=true;us.hidden=false;fillSel();fire()}};
+  ui.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ui.blur()}};
+  return{el:h('div',{class:'qf'},ni,us,ui),get,ni}}
 function openEdit(id){
   const r=items[id],d=$('#dlg');let rows=r.s.map(p=>[...p]),grp=r.c||'';const reg=[];
-  const nm=h('input',{value:r.n,maxlength:80,required:true,placeholder:'Item','aria-label':'Item'}),q=h('input',{value:r.q,maxlength:20,placeholder:'Qty','aria-label':'Quantity or weight'}),b=h('input',{value:r.b,maxlength:40,placeholder:'Brand','aria-label':'Brand'});
+  const nm=h('input',{value:r.n,maxlength:80,required:true,placeholder:'Item','aria-label':'Item'}),qf=qfield(r.q,'Quantity'),q=qf.ni,b=h('input',{value:r.b,maxlength:40,placeholder:'Brand','aria-label':'Brand'});
   let again=false,stp=isStaple(r.n);const ar=h('div',{class:'col'});
   const sb=h('button',{type:'button',class:'ghost stp',onclick:()=>{stp=!stp;ps()}});
   const ps=()=>{sb.setAttribute('aria-pressed',String(stp));sb.replaceChildren(h('span',{},(stp?'\u2605':'\u2606')+'  Staple'),h('span',{class:'sh'},'Offer when adding staples'))};ps();
@@ -469,9 +489,9 @@ function openEdit(id){
   const gp=picker('Group',knownCats,n=>low(grp)===low(n),n=>{grp=low(grp)===low(n)?'':n},()=>{fill();da()},reg);
   fill();da();
   d.replaceChildren(h('form',{onsubmit:e=>{e.preventDefault();
-      edit(id,x=>{x.n=nm.value.trim()||x.n;x.q=q.value.trim();x.b=b.value.trim();x.c=grp.trim();x.s=rows.filter(p=>p[0].trim()).map(p=>[canon(p[0].trim()),p[1].trim()])});learn(items[id]);{const nn=items[id].n;if(stp!==isStaple(nn))setStaple(nn,stp)}d.close();if(again){again=false;line.value='';openAdd()}}},
+      edit(id,x=>{x.n=nm.value.trim()||x.n;x.q=cl(qf.get(),20);x.b=b.value.trim();x.c=grp.trim();x.s=rows.filter(p=>p[0].trim()).map(p=>[canon(p[0].trim()),p[1].trim()])});learn(items[id]);{const nn=items[id].n;if(stp!==isStaple(nn))setStaple(nn,stp)}d.close();if(again){again=false;line.value='';openAdd()}}},
     h('div',{class:'dtop'},h('span',{},'Item details'),h('button',{type:'button',class:'x','aria-label':'Close without saving',onclick:()=>d.close()},'✕')),
-    h('div',{class:'r1'},nm,q),sp.el,gp.el,ar,lf('Brand',b),sb,
+    h('div',{class:'r1'},nm,qf.el),sp.el,gp.el,ar,lf('Brand',b),sb,
     h('div',{class:'acts two'},h('button',{type:'submit',class:'ghost'},'Save & close'),h('button',{type:'submit',class:'pill',onclick:()=>{again=true}},'Save & add another'))));
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   d.setAttribute('tabindex','-1');d.showModal();d.focus();
@@ -486,7 +506,7 @@ function openStaples(){
   const draw=()=>{const n=rows.filter(r=>r.c).length;add.textContent=n?'Add '+n+(n===1?' item':' items'):'Add';add.disabled=!n;all.textContent=n?'Select none':'Select all';all.hidden=!rows.length;
     out.replaceChildren(...(rows.length?rows.flatMap((r,i)=>[i&&rows[i-1].g===r.g?null:h('div',{class:'grp'},r.g||'No group'),h('div',{class:'irow'},
       h('input',{type:'checkbox',checked:r.c,'aria-label':'Include '+r.n,onchange:e=>{r.c=e.target.checked;draw()}}),
-      h('input',{class:'iq',value:r.q,maxlength:20,placeholder:'Qty','aria-label':'Quantity of '+r.n,oninput:e=>r.q=e.target.value}),
+      (()=>{const f=qfield(r.q,'Quantity of '+r.n,v=>r.q=v);f.el.classList.add('iq');return f.el})(),
       h('span',{class:'sn'},r.n),
       h('button',{type:'button',class:'x ghost','aria-label':'Remove '+r.n+' from staples',onclick:()=>{setStaple(r.n,0);rows.splice(rows.indexOf(r),1);draw()}},'\u2715')),
       r.on?h('div',{class:'hint'},r.on.d?'In your cart; will be added back':r.on.q?'On your list: '+r.on.q+'. Quantity will be added.':'Already on your list'):null]).filter(Boolean)
@@ -607,7 +627,7 @@ function openLibrary(pick){
 function ingRows(rows,onchange,hints){
   return rows.flatMap(r=>[h('div',{class:'irow'},
     h('input',{type:'checkbox',checked:r.c,'aria-label':'Include '+r.n,onchange:e=>{r.c=e.target.checked;onchange()}}),
-    h('input',{class:'iq',value:r.q,maxlength:20,placeholder:'Qty','aria-label':'Quantity',oninput:e=>r.q=e.target.value}),
+    (()=>{const f=qfield(r.q,'Quantity',v=>r.q=v);f.el.classList.add('iq');return f.el})(),
     h('input',{value:r.n,maxlength:80,'aria-label':'Item',oninput:e=>r.n=e.target.value})),
     hints&&r.on?h('div',{class:'hint'},r.on.d?'In your cart; will be added back':r.on.q?'On your list: '+r.on.q+'. Quantity will be added.':'Already on your list'):null]).filter(Boolean);
 }

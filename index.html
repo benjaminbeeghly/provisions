@@ -59,6 +59,10 @@ form#add:not(.closed) #line{order:0}form#add:not(.closed) #xadd{order:1}form#add
 form#add.closed #xadd{display:none}
 #fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;background:var(--acc);color:var(--bg);font-size:32px;line-height:1;border:0;box-shadow:0 2px 8px rgba(0,0,0,.4);display:grid;place-items:center;padding:0}
 #fab[hidden]{display:none}
+#clr{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:48px;height:48px;border-radius:50%;background:var(--card);color:var(--mut);border:1px solid var(--line);display:grid;place-items:center;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+#clr[hidden]{display:none}
+#clr svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn-danger{background:#b4443c;color:#fff;font-weight:600}
 dialog{border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--fg);width:min(92vw,460px);padding:14px;max-height:90vh;overflow:auto}
 .irow{display:flex;gap:6px;align-items:center;margin:6px 0}
 .irow input[type=checkbox]{width:26px;height:26px;min-height:26px;flex:none;margin:0 6px 0 2px;accent-color:var(--acc)}
@@ -183,6 +187,7 @@ form#add:not(.closed){background:radial-gradient(90% 30% at 88% 0,rgba(110,190,1
   <div id="subrow"><span id="sub"></span><button class="ghost" id="shop" type="button" aria-pressed="false">Shop</button></div>
 </header>
 <button id="fab" type="button" aria-label="Add item">+</button>
+<button id="clr" type="button" aria-label="Clear list" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v6M14 11v6"/></svg></button>
 <main><div id="list"></div><button class="ghost" id="clear" type="button" hidden>Clear cart</button></main>
 <form id="add" class="closed"><div id="sug" hidden></div><div id="toast" hidden role="status"></div><textarea id="line" rows="1" placeholder="Add an item (press Enter)" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" aria-label="Add item"></textarea><button id="xadd" type="button" aria-label="Close">✕</button></form>
 <datalist id="stores"></datalist><datalist id="aisles"></datalist><datalist id="cats"></datalist>
@@ -405,7 +410,7 @@ function draw(){
   const gl=r=>{if(r.d||mode==='az')return;if(mode==='cat')return cat(r)||'No group';const k=sk(r);
     if(mode==='store')return k.st||'No store';
     return view?(k.ai||'No aisle'):(k.st?k.st+' · '+(k.ai||'No aisle'):'No store')};
-  document.body.classList.toggle('shop',shop);$('#shop').setAttribute('aria-pressed',String(shop));
+  document.body.classList.toggle('shop',shop);syncClr();$('#shop').setAttribute('aria-pressed',String(shop));
   const left=vis.filter(r=>!r.d).length;
   $('#sub').textContent=vis.length?left+' to get'+(vis.length-left?' · '+(vis.length-left)+' in cart':''):'';
   $('#clear').hidden=!(showDone&&vis.some(r=>r.d));
@@ -502,12 +507,6 @@ function openSettings(){
   const nS=n=>Object.values(items).filter(r=>!r.x&&r.s.some(p=>low(p[0])===low(n))).length,nG=n=>Object.values(items).filter(r=>!r.x&&low(r.c)===low(n)).length;
   d.replaceChildren(h('div',{},
     h('div',{class:'ms'},h('label',{},'Sharing'),h('button',{type:'button',class:'ghost',style:'width:100%',onclick:e=>{e.stopPropagation();openShare()}},'Share or join this list')),
-    (()=>{const live=()=>Object.values(items).filter(r=>!r.x),n=live().length;let arm=false;
-      const b=h('button',{type:'button',class:'ghost danger',style:'width:100%',disabled:!n,onclick:()=>{
-        if(!arm){arm=true;b.textContent='Tap again to remove '+n+(n===1?' item':' items');return}
-        const t=Date.now(),ch=live().map(r=>{r.x=1;r.m=Math.max(t,r.m+1);return r});save();render();pub(ch).then(setStatus);$('#dlg').close();
-        clearTimeout(tt);toast.replaceChildren(h('span',{},'List cleared'),h('button',{type:'button',onclick:()=>{const u=Date.now();ch.forEach(r=>{r.x=0;r.m=Math.max(u,r.m+1)});save();render();pub(ch).then(setStatus);toast.hidden=true}},'Undo'));toast.hidden=false;tt=setTimeout(()=>toast.hidden=true,8000)}},n?'Clear list ('+n+(n===1?' item)':' items)'):'List is empty');
-      return h('div',{class:'ms'},h('label',{},'List'),b)})(),
     sect('Stores',knownStores,nS,v=>setStore(knownStores().find(x=>low(x)===low(v))||v,0),v=>forgetStore(v)),
     sect('Groups',usedCats,nG,v=>setGroup(usedCats().find(x=>low(x)===low(v))||v,0),v=>dropGroup(v)),
     (()=>{const box=h('div',{class:'ms'}),ls=h('div',{class:'msl'});
@@ -578,8 +577,9 @@ line.addEventListener('beforeinput',e=>{if(e.inputType==='insertLineBreak'){e.pr
 line.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#add').requestSubmit()}});
 line.addEventListener('beforeinput',e=>{if(e.inputType==='insertLineBreak'){e.preventDefault();$('#add').requestSubmit()}});
 const addForm=$('#add'),fab=$('#fab');
-const closeAdd=()=>{line.value='';grow();sug.hidden=true;addForm.classList.add('closed');fab.hidden=false;if(document.activeElement===line)line.blur()};
-const openAdd=()=>{addForm.classList.remove('closed');fab.hidden=true;line.focus()};
+const syncClr=()=>{$('#clr').hidden=shop||!addForm.classList.contains('closed')||!Object.values(items).some(r=>!r.x)};
+const closeAdd=()=>{line.value='';grow();sug.hidden=true;addForm.classList.add('closed');fab.hidden=false;syncClr();if(document.activeElement===line)line.blur()};
+const openAdd=()=>{addForm.classList.remove('closed');fab.hidden=true;syncClr();line.focus()};
 fab.addEventListener('click',openAdd);
 $('#xadd').addEventListener('click',closeAdd);
 $('#dlg').addEventListener('close',()=>{if(!addForm.classList.contains('closed')&&document.activeElement!==line&&!line.value.trim())closeAdd()});
@@ -659,6 +659,14 @@ $('#dlg').addEventListener('click',e=>{const d=e.currentTarget,r=d.getBoundingCl
  L.addEventListener('pointerup',end);L.addEventListener('pointercancel',()=>reset())}
 $('#settings').addEventListener('click',openSettings);
 $('#staples').addEventListener('click',openStaples);
+$('#clr').addEventListener('click',()=>{
+  const live=Object.values(items).filter(r=>!r.x);if(!live.length)return;const n=live.length,d=live.filter(r=>r.d).length,dl=$('#dlg');
+  dlgShow(h('div',{class:'keep'},h('div',{style:'font-weight:600;font-size:17px;margin:2px 0 6px'},'Clear the whole list?'),
+    h('div',{class:'hint',style:'margin:0 0 4px'},n+(n===1?' item':' items')+(d?', including '+d+' in your cart':'')+' will be removed for everyone on this list.'),
+    h('div',{class:'acts'},h('button',{type:'button',class:'ghost',style:'flex:1',onclick:()=>dl.close()},'Cancel'),
+      h('button',{type:'button',class:'btn-danger',style:'flex:1',onclick:()=>{
+        const t=Date.now(),ch=live.map(r=>{r.x=1;r.m=Math.max(t,r.m+1);return r});save();render();pub(ch).then(setStatus);dl.close();
+        clearTimeout(tt);toast.replaceChildren(h('span',{},'List cleared'),h('button',{type:'button',onclick:()=>{const u=Date.now();ch.forEach(r=>{r.x=0;r.m=Math.max(u,r.m+1)});save();render();pub(ch).then(setStatus);toast.hidden=true}},'Undo'));toast.hidden=false;tt=setTimeout(()=>toast.hidden=true,8000)}},'Clear list'))))});
 let wl=null;
 async function keepAwake(){try{if(shop&&!wl&&navigator.wakeLock&&!document.hidden){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}else if(!shop&&wl){const w=wl;wl=null;await w.release()}}catch{wl=null}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)keepAwake()});

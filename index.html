@@ -400,7 +400,7 @@ function tickItem(id){const r=items[id];if(!r)return;const on=!r.d;edit(id,x=>x.
   if(!on||!view)return;const p=r.s.find(p=>p[0]===view);if(!p)return;
   const a=effAisle(r,p);if(a){lastA[view]=a;return}askAisle(id,view)}
 function askAisle(id,store){const r=items[id],d=$('#dlg'),stop=e=>e.preventDefault();
-  const inp=h('input',{placeholder:lastA[store]||'Aisle or section',list:'aisles',maxlength:20,autocomplete:'off','aria-label':'Aisle or section at '+store});
+  const inp=h('input',{placeholder:lastA[store]||'Aisle or section',maxlength:20,autocomplete:'off','aria-label':'Aisle or section at '+store});
   const fin=v=>{d.removeEventListener('cancel',stop);d.close();if(v){lastA[store]=v;edit(id,x=>{x.s=x.s.map(p=>p[0]===store?[p[0],v]:p)});learn(items[id])}};
   d.addEventListener('cancel',stop);
   d.replaceChildren(h('form',{class:'keep',onsubmit:e=>{e.preventDefault();fin(inp.value.trim()||lastA[store]||'')}},

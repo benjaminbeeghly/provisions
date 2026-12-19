@@ -512,14 +512,14 @@ function openStaples(){
   const GO=['Produce','Dairy','Meat','Seafood','Deli','Bakery','Frozen','Pantry','Canned goods','Breakfast','Snacks','Beverages','Household','Personal care'],gi=g=>{const i=GO.indexOf(g);return i<0?99:i};
   rows.sort((a,b)=>gi(a.g)-gi(b.g)||nat(a.g,b.g)||nat(a.n,b.n));
   const out=h('div'),add=h('button',{type:'button',class:'pill'},'Add'),all=h('button',{type:'button',class:'ghost'},'Select none');
-  const draw=()=>{const n=rows.filter(r=>r.c).length;add.textContent=n?'Add '+n+(n===1?' item':' items'):'Add';add.disabled=!n;all.textContent=n?'Select none':'Select all';all.hidden=!rows.length;
+  const draw=()=>{const n=rows.filter(r=>r.c).length;add.textContent=n?'Add '+n+(n===1?' item':' items'):'Add';add.disabled=!n;add.hidden=!rows.length;all.textContent=n?'Select none':'Select all';all.hidden=!rows.length;
     out.replaceChildren(...(rows.length?rows.flatMap((r,i)=>[i&&rows[i-1].g===r.g?null:h('div',{class:'grp'},r.g||'No group'),h('div',{class:'irow'},
       h('input',{type:'checkbox',checked:r.c,'aria-label':'Include '+r.n,onchange:e=>{r.c=e.target.checked;draw()}}),
       (()=>{const f=qfield(r.q,'Quantity of '+r.n,v=>r.q=v);f.el.classList.add('iq');return f.el})(),
       h('button',{type:'button',class:'sn lnk','aria-label':'Edit '+r.n,onclick:e=>{e.stopPropagation();openEdit(null,hist[r.n.toLowerCase()]||CATMAP.get(r.n.toLowerCase())||{n:r.n})}},r.n),
       h('button',{type:'button',class:'x ghost','aria-label':'Remove '+r.n+' from staples',onclick:()=>{setStaple(r.n,0);rows.splice(rows.indexOf(r),1);draw()}},'\u2715')),
       r.on?h('div',{class:'hint'},r.on.d?'In your cart; will be added back':r.on.q?'On your list: '+r.on.q+'. Quantity will be added.':'Already on your list'):null]).filter(Boolean)
-      :[h('div',{class:'hint'},'No staples yet. Open an item and tap Staple.')]))};
+      :[h('div',{class:'hint'},'No staples yet. Tap + New staple, or open any item and tap Staple.')]))};
   add.onclick=()=>{const ids=rows.filter(r=>r.c).map(r=>addItem(r.n,{q:r.q.trim(),add:true})).filter(Boolean);$('#dlg').close();if(ids.length)showToast(ids,true)};
   all.onclick=()=>{const v=!rows.every(r=>!r.c);rows.forEach(r=>r.c=!v);draw()};
   draw();

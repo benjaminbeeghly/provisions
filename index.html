@@ -155,13 +155,23 @@ input:focus,textarea:focus{outline:none;border-color:var(--accL);box-shadow:0 0 
 form#add:not(.closed){background:radial-gradient(90% 30% at 88% 0,rgba(110,190,150,.12),transparent 70%),var(--bg)}
 #toast{background:#1b2321;color:var(--fg);border:1px solid rgba(255,255,255,.09)}
 }
+
+#shop{min-height:36px;min-width:0;font-size:14px;color:var(--mut);padding:0 12px;border-radius:999px}
+#shop[aria-pressed=true]{color:var(--acc);border-color:var(--accL);background:var(--accT,rgba(0,0,0,.05))}
+.shop #list{padding-bottom:40px}
+.shop .item{margin:0;border-radius:0;background:transparent!important;border:0;border-bottom:1px solid var(--line);box-shadow:none}
+.shop .body{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:38px;padding:4px 14px}
+.shop .nm{font-size:16px;font-weight:500}
+.shop .meta{white-space:nowrap;font-size:14px}
+.shop .grp{margin:10px 6px 2px}
+.shop .item.done{opacity:.45}
 </style>
 </head>
 <body>
 <header>
   <div class="top"><h1>Provisions</h1><span id="dot" role="img" aria-label="Offline"></span><button class="ghost" id="recipe" type="button">Recipes</button><button class="ghost" id="share" type="button">Share</button><button class="ghost" id="settings" type="button" aria-label="Settings">⚙</button></div>
   <div id="chips" role="tablist" aria-label="Store filter"></div>
-  <div id="subrow"><span id="sub"></span><button class="ghost" id="sort" type="button"></button></div>
+  <div id="subrow"><span id="sub"></span><button class="ghost" id="shop" type="button" aria-pressed="false">Shop</button></div>
 </header>
 <button id="fab" type="button" aria-label="Add item">+</button>
 <main><div id="list"></div><button class="ghost" id="clear" type="button" hidden>Clear cart</button></main>
@@ -357,8 +367,8 @@ function edit(id,fn){const r=items[id];fn(r);r.m=Math.max(Date.now(),r.m+1);unhi
 // ---- view ----
 let rq;const render=()=>{cancelAnimationFrame(rq);rq=requestAnimationFrame(draw)};
 const nat=(a,b)=>a.localeCompare(b,undefined,{numeric:true,sensitivity:'base'});
-let sortMode=LS('gl-sort')||'az',showDone=false;
-const effMode=()=>sortMode==='store'&&view?'az':sortMode;
+let showDone=false,shop=!!LS('gl-shop');
+const effMode=()=>'aisle';
 function draw(){
   const all=Object.values(items).filter(r=>!r.x);
   const stores=[...new Set(all.flatMap(r=>r.s.map(p=>p[0])))].sort(nat);
@@ -372,7 +382,7 @@ function draw(){
   const mode=effMode();
   const cmap=new Map(usedCats().map(c=>[c.toLowerCase(),c])),cat=r=>{const c=(r.c||'').trim();return c?cmap.get(c.toLowerCase())||c:''};
   const sk=r=>{const p=view?r.s.find(p=>p[0]===view):r.s[0];return{st:view||!p?'':p[0],ai:p?effAisle(r,p):''}};
-  const cmpE=(x,y)=>(!!y-!!x)||nat(x,y);
+  const cmpE=(x,y)=>(!!x-!!y)||nat(x,y);
   vis.sort((a,b)=>{if(a.d-b.d)return a.d-b.d;
     if(mode==='cat'){const c=cmpE(cat(a),cat(b));if(c)return c;return nat(a.n,b.n)}
     if(mode!=='az'){const x=sk(a),y=sk(b),c=cmpE(x.st,y.st)||(mode==='aisle'?cmpE(x.ai,y.ai):0);if(c)return c}
@@ -380,20 +390,17 @@ function draw(){
   const gl=r=>{if(r.d||mode==='az')return;if(mode==='cat')return cat(r)||'No group';const k=sk(r);
     if(mode==='store')return k.st||'No store';
     return view?(k.ai||'No aisle'):(k.st?k.st+' · '+(k.ai||'No aisle'):'No store')};
-  $('#sort').textContent='Sort: '+({az:'A–Z',aisle:'Aisle',store:'Store',cat:'Group'})[mode]+' ▾';
+  document.body.classList.toggle('shop',shop);$('#shop').setAttribute('aria-pressed',String(shop));
   const left=vis.filter(r=>!r.d).length;
   $('#sub').textContent=vis.length?left+' to get'+(vis.length-left?' · '+(vis.length-left)+' in cart':''):'';
   $('#clear').hidden=!(showDone&&vis.some(r=>r.d));
   $('#list').replaceChildren(...(vis.length?vis.flatMap((r,ix)=>{
     const G=gl(r),hd=r.d?(ix&&vis[ix-1].d?null:h('div',{},h('hr',{class:'tline'}),h('button',{class:'tdiv',type:'button','aria-expanded':String(showDone),onclick:()=>{showDone=!showDone;draw()}},h('span',{},'In cart · '+vis.filter(x=>x.d).length),h('span',{class:'ch'},showDone?'▴':'▾')))):(G!==(ix?gl(vis[ix-1]):null)&&G!==undefined?h('div',{class:'grp'},G):null);const el=(()=>{
-    const a=view&&mode!=='aisle'?aisleOf(r):'';
-    const meta=(view?[r.q,r.b,mode==='cat'?'':cat(r)]:[r.q,r.s.map(p=>p[0]).join(' / ')]).filter(Boolean).join(' · ');
+    const meta=(shop?[r.q]:view?[r.q,r.b,mode==='cat'?'':cat(r)]:[r.q,r.s.map(p=>p[0]).join(' / ')]).filter(Boolean).join(' · ');
     return h('div',{class:'item'+(r.d?' done':''),'data-i':r.i},
       h('button',{class:'body',type:'button','aria-label':(r.d?'Unmark ':'Tick off ')+r.n,onclick:()=>tickItem(r.i)},h('div',{class:'nm'},r.n),meta&&h('div',{class:'meta'},meta)),
-      a&&h('span',{class:'aisle'},a),
-      view&&!a&&!r.d&&h('button',{type:'button',class:'badge','aria-label':'Set aisle for '+r.n,onclick:()=>openEdit(r.i)},'aisle?'),
-      ib('Details for '+r.n,'M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4',()=>openEdit(r.i)),
-      ib('Delete '+r.n,'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v6M14 11v6',()=>delItem(r.i)));
+      !shop&&ib('Details for '+r.n,'M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4',()=>openEdit(r.i)),
+      !shop&&ib('Delete '+r.n,'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v6M14 11v6',()=>delItem(r.i)));
   })();return r.d&&!showDone?(hd?[hd]:[]):hd?[hd,el]:[el]}):[h('div',{id:'empty'},'Nothing yet. Add an item below.')]));
 }
 const lastA={};
@@ -597,7 +604,7 @@ $('#dlg').addEventListener('click',e=>{const d=e.currentTarget,r=d.getBoundingCl
 {let row=null,x0=0,y0=0,dx=0,on=false;
  const reset=()=>{if(row){row.style.transition='transform .15s';row.style.transform='';row.style.opacity=''}row=null;on=false;dx=0};
  const L=$('#list');
- L.addEventListener('pointerdown',e=>{const t=e.target.closest('.item');if(!t||e.button>0)return;row=t;x0=e.clientX;y0=e.clientY;dx=0;on=false;row.style.transition=''});
+ L.addEventListener('pointerdown',e=>{const t=e.target.closest('.item');if(shop||!t||e.button>0)return;row=t;x0=e.clientX;y0=e.clientY;dx=0;on=false;row.style.transition=''});
  L.addEventListener('pointermove',e=>{if(!row)return;const mx=e.clientX-x0,my=e.clientY-y0;
    if(!on){if(Math.abs(mx)>12&&Math.abs(mx)>Math.abs(my)*1.5){on=true;try{row.setPointerCapture(e.pointerId)}catch{}}else return}
    dx=Math.min(0,mx);row.style.transform='translateX('+dx+'px)';row.style.opacity=String(Math.max(.3,1-Math.abs(dx)/row.offsetWidth))});
@@ -607,8 +614,11 @@ $('#dlg').addEventListener('click',e=>{const d=e.currentTarget,r=d.getBoundingCl
    else reset()};
  L.addEventListener('pointerup',end);L.addEventListener('pointercancel',()=>reset())}
 $('#settings').addEventListener('click',openSettings);
-$('#sort').addEventListener('click',()=>{const cyc=view?['az','aisle','cat']:['az','aisle','store','cat'],m=effMode();
-  sortMode=cyc[(cyc.indexOf(m)+1)%cyc.length];LS('gl-sort',sortMode);draw()});
+let wl=null;
+async function keepAwake(){try{if(shop&&!wl&&navigator.wakeLock&&!document.hidden){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}else if(!shop&&wl){const w=wl;wl=null;await w.release()}}catch{wl=null}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)keepAwake()});
+$('#shop').addEventListener('click',()=>{shop=!shop;LS('gl-shop',shop?1:0);draw();keepAwake()});
+keepAwake();
 $('#share').addEventListener('click',()=>{
   const web=/^https?:$/.test(location.protocol),link=web?location.origin+location.pathname+'#k='+key:key,d=$('#dlg');
   const inp=h('input',{value:link,readonly:true,'aria-label':web?'Share link':'List key'});let arm=false;

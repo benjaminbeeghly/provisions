@@ -524,7 +524,7 @@ function addItem(name,d={}){
   const n=name.trim();if(!n)return null;const N=n[0].toUpperCase()+n.slice(1,80);
   const ex=Object.values(items).find(r=>!r.x&&r.n.toLowerCase()===N.toLowerCase());
   if(ex){edit(ex.i,x=>{const was=x.d;x.d=0;if(d.q)x.q=d.add&&!was?addQty(x.q,d.q):d.q;if(d.b)x.b=d.b;if(d.c)x.c=d.c;if(d.s&&d.s.length)x.s=d.s});return[ex.i,false]}
-  const k=hist[N.toLowerCase()]||{};let s=(d.s&&d.s.length?d.s:(k.s||[]).filter(p=>!isHidden(p[0]))).map(p=>[canon(p[0]),p[1]]);
+  const k=hist[N.toLowerCase()]||CATMAP.get(N.toLowerCase())||{};let s=(d.s&&d.s.length?d.s:(k.s||[]).filter(p=>!isHidden(p[0]))).map(p=>[canon(p[0]),p[1]]);
   if(view&&!s.some(p=>p[0]===view))s=[...s,[view,'']];
   const r={i:newId(),n:N,d:0,m:Date.now(),x:0,q:d.q||k.q||'',b:d.b||k.b||'',c:d.c||k.c||'',s};
   unhide(s);items[r.i]=r;remember(r);saveHist();save();render();pub([r]).then(setStatus);return[r.i,true];
@@ -536,6 +536,8 @@ function showToast(ids,quiet){
     fresh.length>0?h('button',{type:'button',onclick:()=>{fresh.forEach(i=>edit(i,x=>x.x=1));toast.hidden=true}},'Undo'):null].filter(Boolean));
   toast.hidden=false;tt=setTimeout(()=>toast.hidden=true,5000);
 }
+const CATALOG=(c=>Object.entries(c).flatMap(([g,l])=>l.split(',').map(n=>({n,c:g,q:'',b:'',s:[],k:1}))))({'Produce':'Apples,Bananas,Oranges,Lemons,Limes,Grapes,Strawberries,Blueberries,Raspberries,Blackberries,Pears,Peaches,Plums,Nectarines,Cherries,Watermelon,Cantaloupe,Honeydew,Pineapple,Mango,Avocados,Kiwi,Grapefruit,Clementines,Pomegranate,Lettuce,Romaine,Iceberg lettuce,Spinach,Baby spinach,Kale,Arugula,Spring mix,Cabbage,Broccoli,Cauliflower,Carrots,Celery,Cucumbers,Tomatoes,Cherry tomatoes,Bell peppers,Jalapenos,Zucchini,Yellow squash,Butternut squash,Eggplant,Mushrooms,Onions,Red onions,Green onions,Shallots,Garlic,Ginger,Potatoes,Sweet potatoes,Russet potatoes,Corn on the cob,Green beans,Asparagus,Brussels sprouts,Beets,Radishes,Leeks,Cilantro,Parsley,Basil,Mint,Dill,Rosemary,Thyme,Salad kit,Coleslaw mix','Dairy':'Milk,Whole milk,2% milk,Skim milk,Oat milk,Almond milk,Half and half,Heavy cream,Butter,Margarine,Eggs,Cheddar cheese,Shredded cheese,Mozzarella,Parmesan,Swiss cheese,Provolone,American cheese,Cream cheese,Cottage cheese,Ricotta,Feta,Goat cheese,Sour cream,Greek yogurt,Yogurt,Whipped cream,Buttermilk,Coffee creamer','Meat':'Chicken breasts,Chicken thighs,Chicken wings,Whole chicken,Ground chicken,Ground beef,Ground turkey,Steak,Ribeye,Sirloin,Pork chops,Pork tenderloin,Bacon,Sausage,Italian sausage,Hot dogs,Ribs,Chuck roast,Stew meat,Lamb','Seafood':'Salmon,Shrimp,Tilapia,Cod,Tuna steaks,Scallops,Crab,Lobster tails,Mussels,Catfish','Deli':'Sliced turkey,Sliced ham,Roast beef,Salami,Pepperoni,Sliced cheese,Hummus,Rotisserie chicken,Olives,Prosciutto,Potato salad','Bakery':'Bread,Whole wheat bread,Sourdough,Bagels,English muffins,Hamburger buns,Hot dog buns,Dinner rolls,Tortillas,Pita,Naan,Croissants,Muffins,Donuts,Cake','Frozen':'Frozen pizza,Ice cream,Frozen vegetables,Frozen broccoli,Frozen peas,Frozen corn,Frozen fruit,Frozen berries,Frozen waffles,French fries,Tater tots,Chicken nuggets,Fish sticks,Frozen burritos,Popsicles,Frozen meals,Frozen shrimp,Ice,Pie crust,Frozen dumplings','Pantry':'Rice,Brown rice,Pasta,Spaghetti,Penne,Macaroni,Egg noodles,Flour,Sugar,Brown sugar,Powdered sugar,Baking soda,Baking powder,Vanilla extract,Cocoa powder,Chocolate chips,Yeast,Cornstarch,Salt,Pepper,Olive oil,Vegetable oil,Canola oil,Coconut oil,Cooking spray,Vinegar,Balsamic vinegar,Apple cider vinegar,Soy sauce,Hot sauce,Ketchup,Mustard,Mayonnaise,Barbecue sauce,Salsa,Pasta sauce,Marinara,Pizza sauce,Salad dressing,Ranch dressing,Peanut butter,Jelly,Honey,Maple syrup,Breadcrumbs,Quinoa,Couscous,Oats,Lentils,Dried beans,Chicken broth,Beef broth,Vegetable broth,Taco seasoning,Garlic powder,Onion powder,Paprika,Cumin,Chili powder,Cinnamon,Oregano,Italian seasoning,Bay leaves,Almonds,Walnuts,Pecans,Raisins,Dried fruit','Canned goods':'Canned tomatoes,Diced tomatoes,Tomato paste,Tomato sauce,Black beans,Kidney beans,Chickpeas,Pinto beans,Refried beans,Canned corn,Canned green beans,Canned tuna,Canned chicken,Canned soup,Coconut milk,Pumpkin puree,Canned peaches,Applesauce,Pickles','Breakfast':'Cereal,Oatmeal,Instant oatmeal,Granola,Pancake mix,Pancake syrup,Pop-Tarts,Breakfast bars','Snacks':'Chips,Tortilla chips,Pretzels,Popcorn,Crackers,Cookies,Candy,Chocolate,Trail mix,Fruit snacks,Peanuts,Beef jerky,Rice cakes,Pudding,Gummies,Granola bars','Beverages':'Coffee,Ground coffee,Coffee pods,Tea,Orange juice,Apple juice,Cranberry juice,Lemonade,Soda,Sparkling water,Water,Bottled water,Sports drink,Energy drink,Wine,Beer,Kombucha','Household':'Paper towels,Toilet paper,Tissues,Napkins,Paper plates,Dish soap,Dishwasher pods,Laundry detergent,Fabric softener,Dryer sheets,Bleach,All-purpose cleaner,Glass cleaner,Sponges,Trash bags,Aluminum foil,Plastic wrap,Parchment paper,Zip bags,Sandwich bags,Light bulbs,Batteries,Candles,Disinfectant wipes,Pet food,Cat litter','Personal care':'Shampoo,Conditioner,Body wash,Bar soap,Hand soap,Deodorant,Toothpaste,Toothbrushes,Mouthwash,Floss,Razors,Shaving cream,Lotion,Sunscreen,Cotton swabs,Cotton balls,Band-Aids,Diapers,Baby wipes'});
+const CATMAP=new Map(CATALOG.map(e=>[e.n.toLowerCase(),e]));
 function suggest(){
   const t=line.value.split(/[,\n]/).pop().trim().toLowerCase();
   const act=new Map(Object.values(items).filter(r=>!r.x&&!r.d).map(r=>[r.n.toLowerCase(),r]));
@@ -543,7 +545,7 @@ function suggest(){
   const pool=[...Object.values(hist).filter(e=>!e.x)];
   let c;
   if(t.length<4)c=[];
-  else{const f=pool.filter(e=>l(e).includes(t));c=[...f.filter(e=>l(e).startsWith(t)),...f.filter(e=>!l(e).startsWith(t))]}
+  else{const f=[...pool,...CATALOG.filter(e=>!known.has(l(e)))].filter(e=>l(e).includes(t));c=[...f.filter(e=>l(e).startsWith(t)),...f.filter(e=>!l(e).startsWith(t))]}
 
   c=[...c.filter(e=>!act.has(l(e))),...c.filter(e=>act.has(l(e)))].slice(0,6);
   sug.hidden=!c.length||document.activeElement!==line;if(!sug.hidden)toast.hidden=true;
@@ -551,8 +553,8 @@ function suggest(){
     const on=act.has(l(e));
     return h('div',{class:'r'},h('button',{type:'button',class:'m',onclick:()=>{
       if(on){sug.hidden=true;line.value=line.value.replace(/[^,\n]*$/,'');grow();openEdit(act.get(l(e)).i);return}
-      const ids=[addItem(e.n,{q:e.q,b:e.b,s:e.s})];line.value=line.value.replace(/[^,\n]*$/,'');grow();sug.hidden=true;showToast(ids)}},
-      h('span',{class:'sn'},e.n),h('span',{class:'sm'},on?'Already on your list':[e.q,e.b,...e.s.filter(p=>!isHidden(p[0])).map(p=>p[1]?p[0]+' · '+p[1]:p[0])].filter(Boolean).join(' · '))),
+      const ids=[addItem(e.n,{q:e.q,b:e.b,s:e.s,c:e.c})];line.value=line.value.replace(/[^,\n]*$/,'');grow();sug.hidden=true;showToast(ids)}},
+      h('span',{class:'sn'},e.n),h('span',{class:'sm'},on?'Already on your list':[e.q,e.b,...e.s.filter(p=>!isHidden(p[0])).map(p=>p[1]?p[0]+' · '+p[1]:p[0]),e.k?e.c:''].filter(Boolean).join(' · '))),
       !on&&h('button',{type:'button','aria-label':'Forget '+e.n,onclick:()=>{forgetItem(e.n);line.focus();suggest()}},'×'));
   }));
 }

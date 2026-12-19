@@ -542,7 +542,7 @@ function suggest(){
   const l=e=>e.n.toLowerCase(),known=new Set(Object.keys(hist));
   const pool=[...Object.values(hist).filter(e=>!e.x)];
   let c;
-  if(t.length<3)c=[];
+  if(t.length<4)c=[];
   else{const f=pool.filter(e=>l(e).includes(t));c=[...f.filter(e=>l(e).startsWith(t)),...f.filter(e=>!l(e).startsWith(t))]}
 
   c=[...c.filter(e=>!act.has(l(e))),...c.filter(e=>act.has(l(e)))].slice(0,6);

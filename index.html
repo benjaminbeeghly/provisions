@@ -178,6 +178,7 @@ form#add:not(.closed){background:radial-gradient(90% 30% at 88% 0,rgba(110,190,1
 .stp .sh{color:var(--mut);font-weight:400;font-size:14px;margin-left:8px}
 .stp[aria-pressed=true]{color:var(--acc);border-color:var(--accL,var(--acc));background:var(--accT,transparent)}
 .irow .sn{flex:1;min-width:0;overflow-wrap:anywhere}
+.irow .lnk{background:none;border:0;text-align:left;padding:0;color:inherit;font:inherit;min-height:44px}
 .irow .x{min-width:40px;padding:0 8px;border:0;color:var(--mut)}
 .stk{position:sticky;z-index:2;background:var(--bg)}
 .acts.stk{bottom:-14px;margin:0;padding:10px 0 14px}
@@ -479,10 +480,10 @@ function qfield(val,label,onchange){
   ui.onblur=()=>{const t=ui.value.trim();if(!ui.hidden){u=t;ui.hidden=true;us.hidden=false;fillSel();fire()}};
   ui.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ui.blur()}};
   return{el:h('div',{class:'qf'},ni,us,ui),get,ni}}
-function openEdit(id){
-  const r=items[id],d=$('#dlg');let rows=r.s.map(p=>[...p]),grp=r.c||'';const reg=[];
+function openEdit(id,sd){
+  const r=sd?{n:sd.n||'',q:sd.q||'',b:sd.b||'',c:sd.c||'',s:(sd.s||[]).map(p=>[...p])}:items[id],d=$('#dlg');let rows=r.s.map(p=>[...p]),grp=r.c||'';const reg=[];
   const nm=h('input',{value:r.n,maxlength:80,required:true,placeholder:'Item','aria-label':'Item'}),qf=qfield(r.q,'Quantity'),q=qf.ni,b=h('input',{value:r.b,maxlength:40,placeholder:'Brand','aria-label':'Brand'});
-  let again=false,stp=isStaple(r.n);const ar=h('div',{class:'col'});
+  let again=false,stp=sd?true:isStaple(r.n);const ar=h('div',{class:'col'});
   const sb=h('button',{type:'button',class:'ghost stp',onclick:()=>{stp=!stp;ps()}});
   const ps=()=>{sb.setAttribute('aria-pressed',String(stp));sb.replaceChildren(h('span',{},(stp?'\u2605':'\u2606')+'  Staple'),h('span',{class:'sh'},'Offer when adding staples'))};ps();
   const fill=()=>{for(const p of rows)if(p[0].trim()&&(!p[1]||p[2]==='a')){const a=mapAisle(p[0],grp);if(a){p[1]=a;p[2]='a'}else if(p[2]==='a'){p[1]='';p[2]=''}}};
@@ -491,13 +492,18 @@ function openEdit(id){
   const sp=picker('Store',()=>{const k=knownStores();for(const p of rows)if(p[0].trim()&&!k.some(x=>low(x)===low(p[0])))k.push(p[0]);return k.sort(nat)},n=>ix(n)>=0,n=>{const k=ix(n);if(k>=0)rows.splice(k,1);else rows.push([n,''])},()=>{fill();da()},reg);
   const gp=picker('Group',knownCats,n=>low(grp)===low(n),n=>{grp=low(grp)===low(n)?'':n},()=>{fill();da()},reg);
   fill();da();
+  const done=()=>{d.close();if(again){again=false;if(sd){openEdit(null,{})}else{line.value='';openAdd()}}else if(sd)openStaples()};
   d.replaceChildren(h('form',{onsubmit:e=>{e.preventDefault();
-      edit(id,x=>{x.n=nm.value.trim()||x.n;x.q=cl(qf.get(),20);x.b=b.value.trim();x.c=grp.trim();x.s=rows.filter(p=>p[0].trim()).map(p=>[canon(p[0].trim()),p[1].trim()])});learn(items[id]);{const nn=items[id].n;if(stp!==isStaple(nn))setStaple(nn,stp)}d.close();if(again){again=false;line.value='';openAdd()}}},
-    h('div',{class:'dtop'},h('span',{},'Item details'),h('button',{type:'button',class:'x','aria-label':'Close without saving',onclick:()=>d.close()},'✕')),
+      if(sd){const N0=nm.value.trim();if(!N0)return;const N=N0[0].toUpperCase()+N0.slice(1,80),k=N.toLowerCase(),sv=rows.filter(p=>p[0].trim()).map(p=>[canon(p[0].trim()),p[1].trim()]);
+        if(sd.n&&sd.n.toLowerCase()!==k)setStaple(sd.n,0);
+        const o=hist[k],rec={n:N,q:cl(qf.get(),20),b:b.value.trim(),c:grp.trim(),s:sv};
+        hist[k]={...(o||{}),...rec,m:Math.max(Date.now(),(o?o.m:0)+1),p:stp?1:0,x:0};unhide(sv);learn(rec);saveHist();pub([hrec(hist[k])]).then(setStatus);done();return}
+      edit(id,x=>{x.n=nm.value.trim()||x.n;x.q=cl(qf.get(),20);x.b=b.value.trim();x.c=grp.trim();x.s=rows.filter(p=>p[0].trim()).map(p=>[canon(p[0].trim()),p[1].trim()])});learn(items[id]);{const nn=items[id].n;if(stp!==isStaple(nn))setStaple(nn,stp)}done()}},
+    h('div',{class:'dtop'},h('span',{},'Item details'),h('button',{type:'button',class:'x','aria-label':'Close without saving',onclick:()=>{d.close();if(sd)openStaples()}},'✕')),
     h('div',{class:'r1'},nm,qf.el),sp.el,gp.el,ar,lf('Brand',b),sb,
     h('div',{class:'acts two'},h('button',{type:'submit',class:'ghost'},'Save & close'),h('button',{type:'submit',class:'pill',onclick:()=>{again=true}},'Save & add another'))));
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
-  d.setAttribute('tabindex','-1');d.showModal();d.focus();
+  d.setAttribute('tabindex','-1');if(!d.open)d.showModal();d.focus();if(sd&&!sd.n)nm.focus();
 }
 function openStaples(){
   const on=new Map(Object.values(items).filter(r=>!r.x).map(r=>[r.n.toLowerCase(),r]));
@@ -510,20 +516,14 @@ function openStaples(){
     out.replaceChildren(...(rows.length?rows.flatMap((r,i)=>[i&&rows[i-1].g===r.g?null:h('div',{class:'grp'},r.g||'No group'),h('div',{class:'irow'},
       h('input',{type:'checkbox',checked:r.c,'aria-label':'Include '+r.n,onchange:e=>{r.c=e.target.checked;draw()}}),
       (()=>{const f=qfield(r.q,'Quantity of '+r.n,v=>r.q=v);f.el.classList.add('iq');return f.el})(),
-      h('span',{class:'sn'},r.n),
+      h('button',{type:'button',class:'sn lnk','aria-label':'Edit '+r.n,onclick:e=>{e.stopPropagation();openEdit(null,hist[r.n.toLowerCase()]||CATMAP.get(r.n.toLowerCase())||{n:r.n})}},r.n),
       h('button',{type:'button',class:'x ghost','aria-label':'Remove '+r.n+' from staples',onclick:()=>{setStaple(r.n,0);rows.splice(rows.indexOf(r),1);draw()}},'\u2715')),
       r.on?h('div',{class:'hint'},r.on.d?'In your cart; will be added back':r.on.q?'On your list: '+r.on.q+'. Quantity will be added.':'Already on your list'):null]).filter(Boolean)
       :[h('div',{class:'hint'},'No staples yet. Open an item and tap Staple.')]))};
   add.onclick=()=>{const ids=rows.filter(r=>r.c).map(r=>addItem(r.n,{q:r.q.trim(),add:true})).filter(Boolean);$('#dlg').close();if(ids.length)showToast(ids,true)};
   all.onclick=()=>{const v=!rows.every(r=>!r.c);rows.forEach(r=>r.c=!v);draw()};
-  const ni=h('input',{placeholder:'New staple',maxlength:80,'aria-label':'New staple'});
-  const addNew=()=>{const v=ni.value.trim();if(!v)return;const N=v[0].toUpperCase()+v.slice(1,80),k=N.toLowerCase();let r=rows.find(x=>x.n.toLowerCase()===k);
-    if(!r){setStaple(N,1);const e=hist[k],o=on.get(k)||null;r={n:e.n,q:e.q||'',c:!o,on:o,g:e.c||''};rows.push(r);rows.sort((a,b)=>gi(a.g)-gi(b.g)||nat(a.g,b.g)||nat(a.n,b.n))}
-    else r.c=!r.on||!!r.on.d;
-    ni.value='';draw()};
-  ni.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();addNew()}});
   draw();
-  dlgShow(h('div',{class:'hd stk'},h('div',{class:'dtop'},h('span',{},'Staples'+(view?' at '+view:'')),h('button',{type:'button',class:'x','aria-label':'Close',onclick:()=>$('#dlg').close()},'\u2715')),h('div',{class:'srow'},ni,h('button',{type:'button',class:'ghost',onclick:addNew},'+ Staple'))),out,h('div',{class:'acts stk'},all,add));
+  dlgShow(h('div',{class:'hd stk'},h('div',{class:'dtop'},h('span',{},'Staples'+(view?' at '+view:'')),h('button',{type:'button',class:'x','aria-label':'Close',onclick:()=>$('#dlg').close()},'\u2715')),h('div',{class:'srow'},h('button',{type:'button',class:'ghost',style:'width:100%',onclick:e=>{e.stopPropagation();openEdit(null,{})}},'+ New staple'))),out,h('div',{class:'acts stk'},all,add));
 }
 function openSettings(){
   const d=$('#dlg');

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<title>Shared Groceries</title>
-<meta name="theme-color" content="#2f5d3a">
+<title>Provisions</title>
+<meta name="theme-color" content="#2f5d3a" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0d1110" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
 <style>
 :root{--bg:#f6f5ef;--fg:#1d211c;--mut:#667064;--card:#fff;--acc:#2f5d3a;--onacc:#fff;--line:#dcdacd;--chip:#e7ecdf}
@@ -126,11 +126,39 @@ form#add{flex-wrap:wrap}
 .step{display:flex;gap:8px;align-items:center}
 .step input{text-align:center}
 .badge{border:1px dashed var(--mut);color:var(--mut);border-radius:8px;padding:0 10px;font-size:13px;margin-right:2px;white-space:nowrap;min-height:40px;min-width:44px}
+
+@media(prefers-color-scheme:dark){
+:root{--bg:#0d1110;--fg:#e8eeea;--mut:#8b9791;--card:#141a18;--acc:#9ad1b4;--onacc:#0a1812;--line:rgba(255,255,255,.08);--chip:#151b19;--accT:rgba(154,209,180,.13);--accL:rgba(154,209,180,.32)}
+html,body{background:var(--bg)}
+body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(90% 38% at 88% -6%,rgba(110,190,150,.13),transparent 70%),radial-gradient(70% 30% at 0 100%,rgba(90,130,175,.08),transparent 70%)}
+header{background:rgba(13,17,16,.72);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);border-bottom-color:rgba(255,255,255,.06)}
+h1{font-weight:650;letter-spacing:-.015em}
+#dot.on{background:#5fd18b;box-shadow:0 0 8px rgba(95,209,139,.55)}
+.ghost{border-color:rgba(255,255,255,.10)}
+#chips button{border:1px solid rgba(255,255,255,.07)}
+#chips button.sel{background:var(--accT);color:var(--acc);border-color:var(--accL)}
+.grp{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;margin:18px 6px 2px}
+.item{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012)),var(--card);border-color:rgba(255,255,255,.07);box-shadow:0 1px 0 rgba(255,255,255,.03) inset}
+.item.done{opacity:.5}
+.aisle{background:var(--accT);color:var(--acc);border:1px solid var(--accL);font-weight:600}
+.tick{color:#6f7b75}
+.tline{border-top-color:rgba(255,255,255,.07)}
+.pill{background:linear-gradient(145deg,#b1e1c7,#7cc0a0);color:var(--onacc)}
+.pko.on,.cc.on,.chip.on{background:var(--accT);color:var(--acc)}
+#fab{background:linear-gradient(145deg,#b6e5cb,#6fb893);color:#0a1812;box-shadow:0 8px 22px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.12) inset,0 0 26px rgba(110,190,150,.18)}
+dialog{background:#101514;border-color:rgba(255,255,255,.09);box-shadow:0 24px 60px rgba(0,0,0,.6)}
+dialog::backdrop{background:rgba(4,7,6,.62);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+input,textarea{background:rgba(255,255,255,.035);border-color:rgba(255,255,255,.09)}
+input:focus,textarea:focus{outline:none;border-color:var(--accL);box-shadow:0 0 0 3px var(--accT)}
+.lf,.rec,.pkp{background:rgba(255,255,255,.035);border-color:rgba(255,255,255,.08)}
+form#add:not(.closed){background:radial-gradient(90% 30% at 88% 0,rgba(110,190,150,.12),transparent 70%),var(--bg)}
+#toast{background:#1b2321;color:var(--fg);border:1px solid rgba(255,255,255,.09)}
+}
 </style>
 </head>
 <body>
 <header>
-  <div class="top"><h1>Groceries</h1><span id="dot" role="img" aria-label="Offline"></span><button class="ghost" id="recipe" type="button">Recipes</button><button class="ghost" id="share" type="button">Share</button><button class="ghost" id="settings" type="button" aria-label="Settings">⚙</button></div>
+  <div class="top"><h1>Provisions</h1><span id="dot" role="img" aria-label="Offline"></span><button class="ghost" id="recipe" type="button">Recipes</button><button class="ghost" id="share" type="button">Share</button><button class="ghost" id="settings" type="button" aria-label="Settings">⚙</button></div>
   <div id="chips" role="tablist" aria-label="Store filter"></div>
   <div id="subrow"><span id="sub"></span><button class="ghost" id="sort" type="button"></button></div>
 </header>

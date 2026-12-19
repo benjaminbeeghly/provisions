@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Provisions</title>
-<meta name="theme-color" content="#2f5d3a" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0d1110" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#2f5d3a" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0d1110" media="(prefers-color-scheme: dark)">
 <meta name="mobile-web-app-capable" content="yes">
 <style>
 :root{--bg:#f6f5ef;--fg:#1d211c;--mut:#667064;--card:#fff;--acc:#2f5d3a;--onacc:#fff;--line:#dcdacd;--chip:#e7ecdf}
@@ -639,6 +639,7 @@ $('#share').addEventListener('click',()=>{
 addEventListener('online',sync);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 draw();sync().then(live);
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>

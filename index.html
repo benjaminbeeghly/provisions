@@ -563,7 +563,7 @@ function openEdit(id,sd){
       const nb=splitNB(nm.value);edit(id,x=>{x.n=nb.n||x.n;x.q=cl(qf.get(),20);x.b=nb.n?nb.b:x.b;x.c=grp.trim();x.s=rows.filter(p=>p[0].trim()).map(p=>[canon(p[0].trim()),p[1].trim()])});learn(items[id]);{const nn=items[id].n;if(stp!==isStaple(nn))setStaple(nn,stp)}done()}},
     h('div',{class:'dtop'},h('span',{},'Item details'),h('button',{type:'button',class:'x','aria-label':'Close without saving',onclick:()=>{d.close();if(sd)openStaples()}},'✕')),
     h('div',{class:'r1'},nm,qf.el),trio,se,ar,sb,
-    h('div',{class:'acts two'},h('button',{type:'submit',class:'ghost'},'Close'),h('button',{type:'submit',class:'pill',onclick:()=>{again=true}},'Continue'))));
+    h('div',{class:'acts two'},h('button',{type:'submit',class:'ghost'},'Done'),h('button',{type:'submit',class:'pill',onclick:()=>{again=true}},'Add another'))));
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   d.setAttribute('tabindex','-1');if(!d.open)d.showModal();d.focus();if(sd&&!sd.n)nm.focus();
 }

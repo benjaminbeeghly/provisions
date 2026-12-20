@@ -250,11 +250,13 @@ const WEEK=7*864e5;
 for(const id in items){if(items[id].x&&items[id].m<Date.now()-WEEK){delete items[id]}}
 const save=()=>LS('gl-items',items);
 const cl=(v,n)=>String(v==null?'':v).slice(0,n);
+const uniqB=a=>{const z=new Set(),o=[];for(const x of a){const t=cl(x,40).trim(),k=t.toLowerCase();if(t&&!z.has(k)){z.add(k);o.push(t)}}return o.slice(0,8)};
 function clean(r){
   if(!r||typeof r.i!=='string'||!/^[a-z0-9]{4,20}$/.test(r.i)||typeof r.m!=='number'||!isFinite(r.m))return null;
   return{i:r.i,t:r.t==='h'||r.t==='s'||r.t==='g'||r.t==='a'||r.t==='r'?r.t:undefined,n:cl(r.n,80),d:r.d?1:0,m:r.m,x:r.x?1:0,q:cl(r.q,20),b:cl(r.b,40),c:cl(r.c,24).trim(),
     s:(Array.isArray(r.s)?r.s:[]).slice(0,6).map(p=>[cl(p&&p[0],30),cl(p&&p[1],20)]).filter(p=>p[0]),
     v:r.t==='r'?(n=>n>0&&n<=99?Math.round(n):0)(+r.v):undefined,u:r.t==='r'?(/^https:\/\/[^\s<>"']{4,190}$/.test(r.u||'')?r.u:''):undefined,
+    bl:r.t==='h'?uniqB(Array.isArray(r.bl)?r.bl:[]):undefined,
     l:r.t==='r'?fitIng((Array.isArray(r.l)?r.l:[]).map(p=>[cl(p&&p[0],80).trim(),cl(p&&p[1],20).trim()]).filter(p=>p[0])):undefined};
 }
 // a recipe must fit in one sync message (about 3 KB of ingredients)
@@ -274,7 +276,7 @@ let rc=LS('gl-rc')||{};
 {const old=LS('gl-rec');if(Array.isArray(old)){for(const r of old)rc['r'+r.id]={i:'r'+r.id,n:r.name,ing:r.ing,m:r.m||Date.now(),x:0};LS('gl-rc',rc);LS('gl-rec',null)}
  const cut=Date.now()-60*864e5;for(const k in rc)if(rc[k].x&&rc[k].m<cut)delete rc[k]}
 const rrec=e=>({i:e.i,t:'r',n:e.n,l:e.ing.map(x=>[x.n,x.q||'']),m:e.m,x:e.x?1:0,q:'',b:'',s:[],d:0,v:e.sv||0,u:e.u||''});
-const hrec=e=>({i:'h'+H(e.n.toLowerCase()),t:'h',n:e.n,q:e.q||'',b:e.b||'',c:e.c||'',s:e.s||[],m:e.m,x:e.x?1:0,d:e.p?1:0});
+const hrec=e=>({i:'h'+H(e.n.toLowerCase()),t:'h',n:e.n,q:e.q||'',b:e.b||'',c:e.c||'',s:e.s||[],m:e.m,x:e.x?1:0,d:e.p?1:0,bl:uniqB([e.b,...(e.bl||[])])});
 const akey=(s,g)=>String(s).trim().toLowerCase()+'|'+String(g).trim().toLowerCase();
 const arec=e=>({i:'a'+H(akey(e.s,e.g)),t:'a',n:e.s,c:e.g,b:e.a,q:'',s:[],m:e.m,x:e.x?1:0,d:0});
 const mapAisle=(s,g)=>{const e=g&&s?am[akey(s,g)]:null;return e&&!e.x?e.a:''};
@@ -284,7 +286,7 @@ function learn(r){if(!r||!r.c)return;for(const[st,ai]of r.s)if(st&&ai&&mapAisle(
 const grec=e=>({i:'g'+H(e.n.toLowerCase()),t:'g',n:e.n,q:'',b:'',c:'',s:[],m:e.m,x:e.x?1:0,d:0});
 const srec=e=>({i:'s'+H(e.n.toLowerCase()),t:'s',n:e.n,q:'',b:'',s:[],m:e.m,x:e.x?1:0,d:0});
 const isHidden=n=>{const e=hs[n.toLowerCase()];return!!(e&&e.x)};
-function remember(r){const k=r.n.toLowerCase();if(!k)return;const o=hist[k];if(!o||r.m>=o.m)hist[k]={n:r.n,q:r.q,b:r.b,c:r.c||'',s:r.s,m:r.m,p:o?o.p:(CATMAP.get(k)&&CATMAP.get(k).st?1:0)}}
+function remember(r){const k=r.n.toLowerCase();if(!k)return;const o=hist[k];if(!o||r.m>=o.m)hist[k]={n:r.n,q:r.q,b:r.b,c:r.c||'',s:r.s,m:r.m,p:o?o.p:(CATMAP.get(k)&&CATMAP.get(k).st?1:0),bl:uniqB([r.b,...(o&&(o.bl||[o.b])||[])])}}
 const isStaple=n=>{const k=String(n).toLowerCase(),e=hist[k];if(e)return!!(e.p&&!e.x);const c=CATMAP.get(k);return!!(c&&c.st)};
 function setStaple(n,on){const k=n.toLowerCase();let o=hist[k];if(!o){const c=CATMAP.get(k);o=hist[k]={n:c?c.n:n[0].toUpperCase()+n.slice(1,80),q:'',b:'',c:c?c.c:'',s:[],m:1}}hist[k]={...o,p:on?1:0,m:Math.max(Date.now(),o.m+1),x:0};saveHist();pub([hrec(hist[k])]).then(setStatus)}
 function forgetItem(n){const k=n.toLowerCase(),o=hist[k]||{n,q:'',b:'',s:[],m:0};hist[k]={...o,m:Math.max(Date.now(),o.m+1),x:1};saveHist();pub([hrec(hist[k])]).then(setStatus)}
@@ -297,7 +299,7 @@ function unhide(s){for(const p of s)if(isHidden(p[0]))setStore(p[0],0)}
 function saveHist(){const ks=Object.keys(hist);if(ks.length>600)ks.filter(k=>!hist[k].p).sort((a,b)=>hist[a].m-hist[b].m).slice(0,Math.max(0,ks.length-600)).forEach(k=>delete hist[k]);LS('gl-hist',hist)}
 function allRecs(){return[...Object.values(items),...Object.values(hist).sort((a,b)=>b.m-a.m).filter((e,i)=>i<300||e.p).map(hrec),...Object.values(hs).map(srec),...Object.values(gr).map(grec),...Object.values(am).map(arec),...Object.values(rc).map(rrec)]}
 function merge(recs){let ch=false;for(const r of recs){
-  if(r.t==='h'){const k=r.n.toLowerCase(),o=hist[k];if(k&&(!o||r.m>o.m)){hist[k]={n:r.n,q:r.q,b:r.b,c:r.c||'',s:r.s,m:r.m,x:r.x,p:r.d?1:0};ch=true}}
+  if(r.t==='h'){const k=r.n.toLowerCase(),o=hist[k];if(k&&(!o||r.m>o.m)){hist[k]={n:r.n,q:r.q,b:r.b,c:r.c||'',s:r.s,m:r.m,x:r.x,p:r.d?1:0,bl:uniqB([...(r.bl||[]),r.b,...(o&&o.bl||[])])};ch=true}}
   else if(r.t==='r'){const o=rc[r.i];if(r.n&&(!o||r.m>o.m)){rc[r.i]={i:r.i,n:r.n,ing:(r.l||[]).map(p=>({n:p[0],q:p[1]})),sv:r.v||0,u:r.u||'',m:r.m,x:r.x};LS('gl-rc',rc);ch=true}}
   else if(r.t==='a'){const k=akey(r.n,r.c),o=am[k];if(r.n&&r.c&&(!o||r.m>o.m)){am[k]={s:r.n,g:r.c,a:r.b,m:r.m,x:r.x};LS('gl-am',am);ch=true}}
   else if(r.t==='g'){const k=r.n.toLowerCase(),o=gr[k];if(k&&(!o||r.m>o.m)){gr[k]={n:r.n,m:r.m,x:r.x};LS('gl-gr',gr);ch=true}}
@@ -511,7 +513,9 @@ function qfield(val,label,onchange){
   return{el:h('div',{class:'qf'},ni,us,ui),get,ni}}
 function openEdit(id,sd){
   const r=sd?{n:sd.n||'',q:sd.q||'',b:sd.b||'',c:sd.c||'',s:(sd.s||[]).map(p=>[...p])}:items[id],d=$('#dlg');let rows=r.s.map(p=>[...p]),grp=r.c||'';const reg=[];
-  const nm=h('input',{value:r.n,maxlength:80,required:true,placeholder:'Item','aria-label':'Item'}),qf=qfield(r.q,'Quantity'),q=qf.ni,b=h('input',{value:r.b,maxlength:40,placeholder:'Brand','aria-label':'Brand'});
+  const nm=h('input',{value:r.n,maxlength:80,required:true,placeholder:'Item','aria-label':'Item'}),qf=qfield(r.q,'Quantity'),q=qf.ni,b=h('input',{value:r.b,maxlength:40,placeholder:'Brand','aria-label':'Brand',list:'brandl',autocomplete:'off'}),bdl=h('datalist',{id:'brandl'});
+  const brandsFor=()=>{const k=nm.value.trim().toLowerCase(),e=hist[k];return uniqB([...(e?(e.bl||[e.b]):[]),...Object.values(items).filter(x=>!x.x&&x.n.toLowerCase()===k).map(x=>x.b)])};
+  const pb=()=>bdl.replaceChildren(...brandsFor().map(v=>h('option',{value:v})));nm.addEventListener('input',pb);pb();
   let again=false,stp=sd?true:isStaple(r.n);const ar=h('div',{class:'col'});
   const sb=h('button',{type:'button',class:'ghost stp',onclick:()=>{stp=!stp;ps()}});
   const ps=()=>{sb.setAttribute('aria-pressed',String(stp));sb.replaceChildren(h('span',{},(stp?'\u2605':'\u2606')+'  Staple'),h('span',{class:'sh'},'Offer when adding staples'))};ps();
@@ -527,11 +531,11 @@ function openEdit(id,sd){
       if(sd){const N0=nm.value.trim();if(!N0)return;const N=N0[0].toUpperCase()+N0.slice(1,80),k=N.toLowerCase(),sv=rows.filter(p=>p[0].trim()).map(p=>[canon(p[0].trim()),p[1].trim()]);
         if(sd.n&&sd.n.toLowerCase()!==k)setStaple(sd.n,0);
         const o=hist[k],rec={n:N,q:cl(qf.get(),20),b:b.value.trim(),c:grp.trim(),s:sv};
-        hist[k]={...(o||{}),...rec,m:Math.max(Date.now(),(o?o.m:0)+1),p:stp?1:0,x:0};unhide(sv);learn(rec);saveHist();pub([hrec(hist[k])]).then(setStatus);done();return}
+        hist[k]={...(o||{}),...rec,m:Math.max(Date.now(),(o?o.m:0)+1),p:stp?1:0,x:0,bl:uniqB([rec.b,...(o&&(o.bl||[o.b])||[])])};unhide(sv);learn(rec);saveHist();pub([hrec(hist[k])]).then(setStatus);done();return}
       if(!rows.some(p=>p[0].trim())){se.hidden=false;again=false;return}
       edit(id,x=>{x.n=nm.value.trim()||x.n;x.q=cl(qf.get(),20);x.b=b.value.trim();x.c=grp.trim();x.s=rows.filter(p=>p[0].trim()).map(p=>[canon(p[0].trim()),p[1].trim()])});learn(items[id]);{const nn=items[id].n;if(stp!==isStaple(nn))setStaple(nn,stp)}done()}},
     h('div',{class:'dtop'},h('span',{},'Item details'),h('button',{type:'button',class:'x','aria-label':'Close without saving',onclick:()=>{d.close();if(sd)openStaples()}},'✕')),
-    h('div',{class:'r1'},nm,qf.el),sp.el,se,gp.el,ar,lf('Brand',b),sb,
+    h('div',{class:'r1'},nm,qf.el),sp.el,se,gp.el,ar,lf('Brand',b),bdl,sb,
     h('div',{class:'acts two'},h('button',{type:'submit',class:'ghost'},'Save & close'),h('button',{type:'submit',class:'pill',onclick:()=>{again=true}},'Save & add another')),
     !sd&&items[id]?h('button',{type:'button',class:'ghost',style:'width:100%;margin-top:4px;border:0;color:#d9776e',onclick:()=>{d.close();delItem(id)}},'Delete item'):null));
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();

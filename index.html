@@ -24,6 +24,9 @@ h1 svg{color:var(--acc);flex:none}
 .mm.cur{color:var(--acc);font-weight:600}.mm.cur .mc{color:var(--acc)}
 #dot.on{background:#3aa655}
 #dot.bad{background:#c99a00}
+#syncmsg{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:8px 0 0;padding:8px 12px;border-radius:10px;font-size:13px;color:#7a5d00;background:rgba(201,154,0,.16)}
+#syncmsg[hidden]{display:none}
+#syncmsg button{font:inherit;font-weight:600;color:inherit;background:none;border:0;padding:4px 2px;min-height:32px}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;min-width:44px;padding:0 12px;border-radius:10px}
 .pill{background:var(--acc);color:var(--onacc);font-weight:600}
 .ghost{border:1px solid var(--line)}
@@ -47,6 +50,7 @@ main{padding:8px 12px}
 .aisle{background:var(--accT);color:var(--acc);border:1px solid var(--accL);border-radius:8px;padding:2px 8px;font-size:13px;font-weight:600;margin-right:12px;white-space:nowrap}
 .item img{width:44px;height:44px;object-fit:cover;border-radius:8px;margin-right:8px}
 #empty{text-align:center;color:var(--mut);padding:40px 0}
+.ach{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.ach:empty{display:none}.ach button{min-height:36px;padding:0 12px;font-size:14px}
 #clear{display:block;margin:12px auto}
 form#add{position:fixed;left:0;right:0;bottom:0;display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}
 input,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:44px;width:100%;min-width:0}
@@ -165,6 +169,7 @@ header{background:rgba(13,17,16,.72);-webkit-backdrop-filter:blur(14px) saturate
 h1{font-weight:650;letter-spacing:-.015em}
 #dot.on{background:#5fd18b;box-shadow:0 0 8px rgba(95,209,139,.55)}
 #dot.bad{background:#e6b422;box-shadow:0 0 8px rgba(230,180,34,.5)}
+#syncmsg{color:#e6b422;background:rgba(230,180,34,.12)}
 .ghost{border-color:rgba(255,255,255,.10)}
 .grp{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;margin:18px 6px 2px}
 .item{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012)),var(--card);border-color:rgba(255,255,255,.07);box-shadow:0 1px 0 rgba(255,255,255,.03) inset}
@@ -223,6 +228,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--accL);box-shadow:0 0 
 <body>
 <header>
   <div class="top"><h1>Provisions<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="M12 9c-2.5 0-3.5-2-3.5-4 2.2 0 3.5 1.5 3.5 4z"/><path d="M12 9c2.5 0 3.5-2 3.5-4-2.2 0-3.5 1.5-3.5 4z"/><path d="M12 14c-2.5 0-3.5-2-3.5-4M12 14c2.5 0 3.5-2 3.5-4"/><path d="M12 19c-2.5 0-3.5-2-3.5-4M12 19c2.5 0 3.5-2 3.5-4"/><path d="M12 5V2.5"/></svg></h1><span id="dot" role="img" aria-label="Offline"></span><button class="ghost" id="recipe" type="button">Fare</button><button class="ghost" id="staples" type="button">Larder</button><button id="storesel" type="button" hidden aria-haspopup="dialog"></button><button class="ghost" id="settings" type="button" aria-label="Settings">⚙</button></div>
+<div id="syncmsg" role="status" hidden><span>Sync isn't working. Changes are saved on this device.</span><button type="button">Retry</button></div>
 </header>
 <button id="fab" type="button" aria-label="Add item">+</button>
 <button id="shop" type="button" aria-pressed="false" aria-label="Shop mode"><span>Plan</span><span>Shop</span></button>
@@ -406,8 +412,10 @@ function ingLines(text){
 }
 
 // ---- sync (ntfy) ----
-let online=false;
-function setStatus(v){online=v;const d=$('#dot');d.classList.toggle('on',v);d.classList.toggle('bad',!v);d.setAttribute('aria-label',v?'Synced':'Sync not working')}
+let online=false,pend=0,retryT=0;
+function setStatus(v){if(DEMO)return;online=v;const d=$('#dot'),m=$('#syncmsg');d.classList.toggle('on',v);d.classList.toggle('bad',!v);d.setAttribute('aria-label',v?'Synced':'Sync not working');
+  if(v){clearTimeout(pend);pend=0;m.hidden=true;clearInterval(retryT);retryT=0}
+  else{if(m.hidden&&!pend)pend=setTimeout(()=>{pend=0;m.hidden=false},3000);if(!retryT)retryT=setInterval(()=>{if(!document.hidden)sync()},30000)}}
 async function pub(recs){
   if(DEMO)return true;
   try{const out=[];let cur=[];const enc=new TextEncoder();
@@ -469,7 +477,7 @@ function draw(){
     return h('div',{class:'item'+(r.d?' done':''),'data-i':r.i},
       h('button',{class:'body',type:'button','aria-label':(shop?(r.d?'Unmark ':'Tick off '):'Edit ')+r.n,onclick:()=>shop?tickItem(r.i):openEdit(r.i)},h('div',{class:'nm2'},h('div',{class:'nm'},r.n,r.b&&h('span',{class:'brand'},': '+r.b))),meta&&h('div',{class:'meta'},meta)),
       ib('Delete '+r.n,'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v6M14 11v6',()=>delItem(r.i)));
-  })();return [...hd,el]}):[h('div',{id:'empty'},vis.length?'Everything is in your cart.':'Nothing yet. Add an item below.')]));
+  })();return [...hd,el]}):[vis.length?h('div',{id:'empty'},'Everything is in your cart.',h('div',{},h('button',{type:'button',class:'pill',style:'margin-top:14px',onclick:clearCart},'Empty cart'))):h('div',{id:'empty'},'Nothing yet. Add an item below.')]));
 }
 const lastA={};
 function tickItem(id){const r=items[id];if(!r)return;const on=!r.d;ticks.push({id,prev:r.d?1:0});if(ticks.length>30)ticks.shift();edit(id,x=>x.d=x.d?0:1);
@@ -477,10 +485,13 @@ function tickItem(id){const r=items[id];if(!r)return;const on=!r.d;ticks.push({i
   const a=effAisle(r,p);if(a){lastA[view]=a;return}askAisle(id,view)}
 function askAisle(id,store){const r=items[id],d=$('#dlg'),stop=e=>e.preventDefault();
   const inp=h('input',{placeholder:lastA[store]||'Aisle or section',maxlength:20,autocomplete:'off','aria-label':'Aisle or section at '+store});
+  const cnt={};for(const x of Object.values(items))if(!x.x)for(const p of x.s)if(p[0]===store&&p[1])cnt[p[1]]=(cnt[p[1]]||0)+1;
+  const top=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]||nat(a,b)).slice(0,8).sort(nat);
+  const chips=h('div',{class:'ach'},...top.map(v=>h('button',{type:'button',class:'ghost',onclick:()=>fin(v)},/^\d+[a-z]?$/i.test(v)?'Aisle '+v:v)));
   const fin=v=>{d.removeEventListener('cancel',stop);d.close();if(v){lastA[store]=v;edit(id,x=>{x.s=x.s.map(p=>p[0]===store?[p[0],v]:p)});learn(items[id])}};
   d.addEventListener('cancel',stop);
   d.replaceChildren(h('form',{class:'keep',onsubmit:e=>{e.preventDefault();fin(inp.value.trim()||lastA[store]||'')}},
-    h('div',{class:'dtop'},h('span',{},r.n+' \u00b7 aisle at '+store)),inp,
+    h('div',{class:'dtop'},h('span',{},r.n+' \u00b7 aisle at '+store)),inp,chips,
     h('div',{class:'acts'},h('button',{type:'button',class:'ghost',onclick:()=>fin('')},'Skip'),h('button',{type:'submit',class:'pill',style:'flex:1','aria-label':'Save aisle'},'\u2713'))));
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   d.setAttribute('tabindex','-1');d.showModal();inp.focus()}
@@ -537,6 +548,7 @@ function openEdit(id,sd){
   const done=()=>{d.close();if(again){again=false;if(sd){openEdit(null,{})}else{line.value='';openAdd()}}else if(sd)openStaples()};
   d.replaceChildren(h('form',{onsubmit:e=>{e.preventDefault();
       if(sd){const N0=nm.value.trim();if(!N0)return;const N=N0[0].toUpperCase()+N0.slice(1,80),k=N.toLowerCase(),sv=rows.filter(p=>p[0].trim()).map(p=>[canon(p[0].trim()),p[1].trim()]);
+        if(!sv.length){se.hidden=false;again=false;return}
         if(sd.n&&sd.n.toLowerCase()!==k)setStaple(sd.n,0);
         const o=hist[k],rec={n:N,q:cl(qf.get(),20),b:b.value.trim(),c:grp.trim(),s:sv};
         hist[k]={...(o||{}),...rec,m:Math.max(Date.now(),(o?o.m:0)+1),p:stp?1:0,x:0,bl:uniqB([rec.b,...(o&&(o.bl||[o.b])||[])])};unhide(sv);learn(rec);saveHist();pub([hrec(hist[k])]).then(setStatus);done();return}
@@ -702,14 +714,16 @@ $('#add').addEventListener('submit',e=>{
   const ids=parts.map(t=>{const p=parse(t);return addItem(p.n,{q:p.q,b:p.b,s:p.s})}).filter(Boolean);if(ids.length)finishAdd(ids);
 });
 const cartList=()=>Object.values(items).filter(r=>!r.x&&r.d&&(!view||r.s.some(p=>p[0]===view)||!r.s.length)).sort((a,b)=>a.n.localeCompare(b.n));
+function clearCart(){const t=Date.now(),ch=cartList();ch.forEach(r=>{r.x=1;r.m=Math.max(t,r.m+1)});if(ch.length){save();render();pub(ch).then(setStatus)}}
 function openCart(){const dl=$('#dlg'),body=h('div');
   const paint=()=>{const l=cartList();if(!l.length){dl.close();return}
     body.replaceChildren(h('div',{style:'font-weight:600;font-size:17px;margin:2px 0 8px'},'In cart · '+l.length),
       ...l.map(r=>h('button',{type:'button',class:'crow','aria-label':'Put back '+r.n,onclick:e=>{e.stopPropagation();edit(r.i,x=>x.d=0);paint()}},h('span',{},r.n),r.q&&h('span',{class:'cq'},r.q))),
-      h('div',{class:'acts',style:'margin-top:12px'},h('button',{type:'button',class:'ghost',style:'flex:1',onclick:()=>{const t=Date.now(),ch=cartList();ch.forEach(r=>{r.x=1;r.m=Math.max(t,r.m+1)});if(ch.length){save();render();pub(ch).then(setStatus)}dl.close()}},'Clear cart'),
+      h('div',{class:'acts',style:'margin-top:12px'},h('button',{type:'button',class:'ghost',style:'flex:1',onclick:()=>{clearCart();dl.close()}},'Clear cart'),
         h('button',{type:'button',style:'flex:1',onclick:()=>dl.close()},'Done')))};
   paint();dlgShow(body)}
 $('#crt').addEventListener('click',openCart);
+$('#syncmsg button').addEventListener('click',()=>sync());
 // ---- recipe library (saved on this device only) ----
 const recList=()=>Object.values(rc).filter(r=>!r.x);
 const saveRec=()=>LS('gl-rc',rc);

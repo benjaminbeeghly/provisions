@@ -195,6 +195,8 @@ input:focus,textarea:focus{outline:none;border-color:var(--accL);box-shadow:0 0 
 
 #shop{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));height:44px;min-height:44px;min-width:0;padding:3px;display:flex;gap:2px;border-radius:999px;font-size:15px;background:var(--card);color:var(--mut);border:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.22)}
 #shop,#crt,#fab{z-index:6}
+#dock{position:fixed;left:0;right:0;bottom:0;height:calc(76px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);z-index:4;pointer-events:none}
+form#add{z-index:5}
 #shop{max-width:calc(100vw - 136px);overflow:hidden}
 #shop .ps{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;border-radius:999px;height:100%;min-width:0}
 #shop .ps::-webkit-scrollbar{display:none}
@@ -265,6 +267,7 @@ h1{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Noto Seri
 <div id="bkmsg" role="status" hidden><span></span><button type="button" id="bkgo">Back up</button><button type="button" id="bklater">Later</button></div>
 <div id="syncmsg" role="status" hidden><span>Sync isn't working. Changes are saved on this device.</span><button type="button">Retry</button></div>
 </header>
+<div id="dock" aria-hidden="true"></div>
 <button id="fab" type="button" aria-label="Add item">+</button>
 <div id="shop" role="group" aria-label="Store"></div>
 <button id="crt" type="button" aria-label="Open cart" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.200l2.300 10.500h9.300L19.500 7H6"/><circle cx="9.500" cy="19" r="1.200"/><circle cx="16.500" cy="19" r="1.200"/></svg><b></b></button>

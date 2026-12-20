@@ -18,10 +18,7 @@ h1{font-size:20px;margin:0;display:flex;align-items:center;gap:6px}
 h1 svg{color:var(--acc);flex:none}
 .top .ghost{min-height:44px}
 
-#storesel[hidden]{display:none}
-#storesel{display:flex;align-items:center;gap:6px;justify-content:center}
-#storesel .sv{min-width:0}
-#storesel .sv{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#shop .sv{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:150px}
 .mm.cur{color:var(--acc);font-weight:600}.mm.cur .mc{color:var(--acc)}
 #syncmsg{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:8px 0 0;padding:8px 12px;border-radius:10px;font-size:13px;color:#7a5d00;background:rgba(201,154,0,.16)}
 #syncmsg[hidden]{display:none}
@@ -67,7 +64,7 @@ form#add.closed #xadd{display:none}
 #fab[hidden]{display:none}
 #clr,#und,#crt{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:44px;height:44px;border-radius:50%;background:var(--card);color:var(--mut);border:1px solid var(--line);display:grid;place-items:center;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 #clr[hidden],#und[hidden],#crt[hidden]{display:none}
-#crt{left:68px}
+#crt{left:16px}
 #crt b{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--acc);color:var(--onacc);font-size:11px;font-weight:700;line-height:18px;text-align:center;box-sizing:border-box}
 .crow{display:flex;justify-content:space-between;gap:12px;width:100%;min-height:44px;align-items:center;padding:0 4px;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;color:var(--fg);font-size:16px;text-align:left}
 .crow .cq{color:var(--mut);font-size:14px;flex:none}
@@ -253,15 +250,13 @@ h1{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Noto Seri
 </head>
 <body>
 <header>
-  <div class="top"><h1>Provisions</h1><span id="dot" role="img" aria-label="Sync status"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="M12 9c-2.5 0-3.5-2-3.5-4 2.2 0 3.5 1.5 3.5 4z"/><path d="M12 9c2.5 0 3.5-2 3.5-4-2.2 0-3.5 1.5-3.5 4z"/><path d="M12 14c-2.5 0-3.5-2-3.5-4M12 14c2.5 0 3.5-2 3.5-4"/><path d="M12 19c-2.5 0-3.5-2-3.5-4M12 19c2.5 0 3.5-2 3.5-4"/><path d="M12 5V2.5"/></svg></span><button class="ghost" id="recipe" type="button" aria-label="Fare"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M2 10h2M20 10h2"/><path d="M9 7c0-1.5 1-1.5 1-3M14 7c0-1.5 1-1.5 1-3"/></svg></button><button class="ghost" id="staples" type="button" aria-label="Larder"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8"/><path d="M7 6h10v2l1 2v9a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-9l1-2z"/><path d="M6 13h12"/></svg></button><button id="storesel" class="ghost" type="button" hidden aria-haspopup="dialog"></button><button class="ghost" id="settings" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
+  <div class="top"><h1>Provisions</h1><span id="dot" role="img" aria-label="Sync status"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="M12 9c-2.5 0-3.5-2-3.5-4 2.2 0 3.5 1.5 3.5 4z"/><path d="M12 9c2.5 0 3.5-2 3.5-4-2.2 0-3.5 1.5-3.5 4z"/><path d="M12 14c-2.5 0-3.5-2-3.5-4M12 14c2.5 0 3.5-2 3.5-4"/><path d="M12 19c-2.5 0-3.5-2-3.5-4M12 19c2.5 0 3.5-2 3.5-4"/><path d="M12 5V2.5"/></svg></span><button class="ghost" id="recipe" type="button" aria-label="Fare"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M2 10h2M20 10h2"/><path d="M9 7c0-1.5 1-1.5 1-3M14 7c0-1.5 1-1.5 1-3"/></svg></button><button class="ghost" id="staples" type="button" aria-label="Larder"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8"/><path d="M7 6h10v2l1 2v9a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-9l1-2z"/><path d="M6 13h12"/></svg></button><button class="ghost" id="settings" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
 <div id="bkmsg" role="status" hidden><span></span><button type="button" id="bkgo">Back up</button><button type="button" id="bklater">Later</button></div>
 <div id="syncmsg" role="status" hidden><span>Sync isn't working. Changes are saved on this device.</span><button type="button">Retry</button></div>
 </header>
 <button id="fab" type="button" aria-label="Add item">+</button>
-<button id="shop" type="button" aria-pressed="false" aria-label="Shop mode"><span>Plan</span><span>Shop</span></button>
-<button id="und" type="button" aria-label="Undo last tick" hidden disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.500a5.500 5.500 0 0 1 0 11H11"/></svg></button>
+<button id="shop" type="button" aria-pressed="true" aria-label="Store"><span>All</span></button>
 <button id="crt" type="button" aria-label="Open cart" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.200l2.300 10.500h9.300L19.500 7H6"/><circle cx="9.500" cy="19" r="1.200"/><circle cx="16.500" cy="19" r="1.200"/></svg><b></b></button>
-<button id="clr" type="button" aria-label="Clear list" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v6M14 11v6"/></svg></button>
 <main><div id="list"></div></main>
 <form id="add" class="closed"><div id="sug" hidden></div><div id="toast" hidden role="status"></div><textarea id="line" rows="1" placeholder="Add an item (press Enter)" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" aria-label="Add item"></textarea><button id="xadd" type="button" aria-label="Close">✕</button></form>
 <datalist id="stores"></datalist><datalist id="aisles"></datalist><datalist id="cats"></datalist>
@@ -275,7 +270,7 @@ const LS=(k,v)=>{if(DEMO){if(v===undefined)return k in DB?JSON.parse(JSON.string
 // ---- list key (the secret in the link) ----
 if(DEMO){const t=Date.now(),I=(n,q,b,c,s,d)=>{const i=('d'+n.toLowerCase().replace(/[^a-z]/g,'')).slice(0,12)+'x1';return[i,{i,n,d:d||0,m:t,x:0,q,b,c,s}]};
   DB['gl-items']=Object.fromEntries([I('Milk','1 gal','Organic Valley','Dairy',[['Giant','4']]),I('Eggs','1 dozen','','Dairy',[['Giant','4']]),I('Cheddar cheese','2 pack','Tillamook','Dairy',[['Giant','4']]),I('Bananas','','','Produce',[['Giant','Produce']]),I('Spinach','1 bag','','Produce',[['Giant','Produce']]),I('Chicken breasts','3 lb','','Meat',[['Giant','Meat'],['Costco','30']]),I('Pasta','2 box','Barilla','Pantry',[['Giant','7']]),I('Pasta sauce','1 jar','Rao\'s','Pantry',[['Giant','7']]),I('Olive oil','','Kirkland','Pantry',[['Costco','12']]),I('Paper towels','1 pack','','Household',[['Costco','22']]),I('Coffee','2 bag','','Pantry',[['Costco','14']]),I('Dish soap','','','Household',[]),I('Birthday candles','','','',[]),I('Butter','2 stick','','Dairy',[['Giant','4']],1),I('Rice','1 bag','','Pantry',[['Giant','7']],1)]);
-  if(/[?&]shop\b/.test(location.search))DB['gl-shop']=1;document.title='Provisions (demo)'}
+  if(/[?&]shop\b/.test(location.search))DB['gl-sv']='Costco';document.title='Provisions (demo)'}
 let key=DEMO?'demodemodemodemodemodemo':(location.hash.match(/k=([a-z0-9]{16,})/)||[])[1]||LS('gl-key');
 if(!key){key=[...crypto.getRandomValues(new Uint8Array(22))].map(x=>(x%36).toString(36)).join('')}
 if(!DEMO){LS('gl-key',key);try{history.replaceState(null,'','#k='+key)}catch(e){}}
@@ -286,7 +281,7 @@ const CATALOG=(c=>Object.entries(c).flatMap(([g,l])=>l.split(',').map(n=>({n,c:g
 const STAPLES=new Set('milk,eggs,butter,cheddar cheese,shredded cheese,yogurt,greek yogurt,sour cream,cream cheese,half and half,bananas,apples,oranges,grapes,strawberries,blueberries,lemons,avocados,lettuce,spinach,carrots,celery,cucumbers,tomatoes,bell peppers,broccoli,onions,garlic,potatoes,sweet potatoes,mushrooms,chicken breasts,chicken thighs,ground beef,bacon,sausage,hot dogs,salmon,shrimp,sliced turkey,sliced ham,bread,bagels,tortillas,hamburger buns,frozen vegetables,frozen pizza,ice cream,french fries,chicken nuggets,rice,pasta,flour,sugar,olive oil,vegetable oil,salt,pepper,ketchup,mustard,mayonnaise,peanut butter,jelly,honey,pasta sauce,salsa,chicken broth,soy sauce,canned tomatoes,black beans,canned tuna,canned soup,cereal,oatmeal,granola bars,pancake syrup,chips,crackers,cookies,popcorn,coffee,tea,orange juice,sparkling water,toilet paper,paper towels,tissues,napkins,dish soap,dishwasher pods,laundry detergent,trash bags,aluminum foil,zip bags,sponges,all-purpose cleaner,shampoo,conditioner,body wash,hand soap,toothpaste,deodorant'.split(','));
 const CATMAP=new Map(CATALOG.map(e=>[e.n.toLowerCase(),e]));
 CATALOG.forEach(e=>{if(STAPLES.has(e.n.toLowerCase()))e.st=1});
-let items=LS('gl-items')||{},view='';
+let items=LS('gl-items')||{},view=LS('gl-sv')||'';
 const WEEK=7*864e5;
 for(const id in items){if(items[id].x&&items[id].m<Date.now()-WEEK){delete items[id]}}
 const save=()=>LS('gl-items',items);
@@ -490,18 +485,16 @@ function edit(id,fn){const r=items[id];fn(r);r.m=Math.max(Date.now(),r.m+1);unhi
 // ---- view ----
 let rq;const render=()=>{cancelAnimationFrame(rq);rq=requestAnimationFrame(draw)};
 const nat=(a,b)=>a.localeCompare(b,undefined,{numeric:true,sensitivity:'base'});
-let showDone=false,shop=!!LS('gl-shop');const ticks=[];
+let showDone=false;const shop=true,ticks=[];
 const effMode=()=>shop&&view?'aisle':'az';
 function draw(){
   const all=Object.values(items).filter(r=>!r.x);
   const stores=[...new Set(all.flatMap(r=>r.s.map(p=>p[0])))].sort(nat);
-  if(shop){if(!stores.includes(view))view=stores.includes(LS('gl-sv'))?LS('gl-sv'):(stores[0]||'')}else view='';
+  if(view&&!stores.includes(view))view='';
   $('#stores').replaceChildren(...knownStores().map(s=>h('option',{value:s})));
   $('#cats').replaceChildren(...knownCats().map(c=>h('option',{value:c})));
   $('#aisles').replaceChildren(...[...new Set(all.flatMap(r=>r.s.map(p=>p[1]).filter(Boolean)))].sort(nat).map(s=>h('option',{value:s})));
-  const ss=$('#storesel');$('#recipe').hidden=$('#staples').hidden=shop;ss.hidden=!shop||!stores.length;
-  ss.replaceChildren(h('span',{class:'sv'},view));ss.setAttribute('aria-label','Store: '+view+(stores.length>1?'. Tap for next store':''));
-  if(shop){const rc=$('#recipe'),sf=$('#staples'),hs=ss.hidden;ss.hidden=true;rc.hidden=sf.hidden=false;ss.style.width=(rc.offsetWidth+sf.offsetWidth+8)+'px';rc.hidden=sf.hidden=true;ss.hidden=hs}
+  const ss=$('#shop');ss.replaceChildren(h('span',{class:'sv'},view||'All'));ss.setAttribute('aria-label','Showing '+(view||'all stores')+(stores.length?'. Tap for next':''));
   const aisleOf=r=>{const p=r.s.find(p=>p[0]===view);return p?effAisle(r,p):''};
   const vis=all.filter(r=>!view||r.s.some(p=>p[0]===view)||!r.s.length);
   const mode=effMode();
@@ -512,7 +505,7 @@ function draw(){
     if(mode==='cat'){const c=cmpE(cat(a),cat(b));if(c)return c;return nat(a.n,b.n)}
     if(mode!=='az'){const x=sk(a),y=sk(b),c=cmpE(x.st,y.st)||(mode==='aisle'?cmpE(x.ai,y.ai):0);if(c)return c}
     return nat(a.n,b.n)||nat(a.b||'',b.b||'')});
-  document.body.classList.toggle('shop',shop);syncClr();$('#shop').setAttribute('aria-pressed',String(shop));
+  document.body.classList.toggle('shop',shop);syncClr();
   const todo=vis.filter(r=>!r.d);
   $('#list').replaceChildren(...(todo.length?todo.flatMap((r,ix)=>{
     const k=sk(r),pv=ix?sk(todo[ix-1]):null,hd=[];
@@ -520,8 +513,8 @@ function draw(){
     const el=(()=>{
     const meta=r.q;
     return h('div',{class:'item'+(r.d?' done':''),'data-i':r.i},
-      h('button',{class:'body',type:'button','aria-label':(shop?(r.d?'Unmark ':'Tick off '):'Edit ')+r.n,onclick:()=>shop?tickItem(r.i):openEdit(r.i)},h('div',{class:'nm2'},h('div',{class:'nm'},r.n,r.b&&h('span',{class:'brand'},': '+r.b))),meta&&h('div',{class:'meta'},meta)),
-      ib('Delete '+r.n,'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v6M14 11v6',()=>delItem(r.i)));
+      h('button',{class:'body',type:'button','aria-label':'Tick off '+r.n,onclick:()=>tickItem(r.i)},h('div',{class:'nm2'},h('div',{class:'nm'},r.n,r.b&&h('span',{class:'brand'},': '+r.b))),meta&&h('div',{class:'meta'},meta)),
+      ib('Edit '+r.n,'M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4',()=>openEdit(r.i)));
   })();return [...hd,el]}):[vis.length?h('div',{id:'empty'},'Everything is in your cart.',h('div',{},h('button',{type:'button',class:'pill',style:'margin-top:14px',onclick:clearCart},'Empty cart'))):h('div',{id:'empty'},'Nothing yet. Add an item below.')]));
 }
 const lastA={};
@@ -643,12 +636,11 @@ function startTour(){
   const cd=h('div',{class:'tcd'},tt,td,h('div',{class:'tb'},skip,tn,nx));el.append(sp,cd);document.body.append(el);
   const first=()=>$('#list .item');
   const steps=[
-    {s:['#fab'],t:'Add items',d:'Tap + and type. Put a brand after a colon, like Cereal: Life. Add several at once with commas.'},
-    {s:['#list .item .body'],t:'Plan mode',d:'In Plan, tap any item to change its quantity, store, aisle or group.'},
+    {s:['#fab'],t:'Add items',d:'Tap + and type. Put a note after a colon, like Cereal: Life. Add several at once with commas.'},
+    {s:['#list .item .body'],t:'Tick it off',d:'Tap an item to move it to your cart. Swipe it either way to remove it; Undo appears.'},
+    {s:['#list .item .tick'],t:'Edit',d:'The pencil opens quantity, store, aisle and group.'},
     {s:['#recipe','#staples'],t:'Fare and Larder',d:'Fare keeps your recipes. Larder keeps your staples, the things you buy again and again.'},
-    {s:['#shop'],t:'Switch to Shop',d:'Flip to Shop when you are in the store.',pre:()=>{if(!shop)$('#shop').click()}},
-    {s:['#storesel'],t:'Pick a store',d:'Tap to cycle through your stores. The list follows that store\'s aisles.'},
-    {s:['#list .item .body'],t:'Tick things off',d:'In Shop, tapping an item ticks it off.'},
+    {s:['#shop'],t:'Pick a store',d:'Tap to cycle All and each store. A store sorts by aisle and keeps the screen awake.',pre:()=>{if(!view)$('#shop').click()}},
     {s:['#crt'],t:'Your cart',d:'Ticked items wait here. Tap one to put it back, or empty the cart when you are done.',pre:()=>{const f=first();if(f)edit(f.dataset.i,x=>x.d=1)}},
     {s:['#settings'],t:'Settings',d:'Share the list with someone, manage stores, groups and aisles, and back up. The wheat by the title turns yellow if sync stops.'},
     {s:[],t:'That is it',d:'You can explore this demo, or go back to your list.',last:true}
@@ -784,7 +776,7 @@ line.addEventListener('beforeinput',e=>{if(e.inputType==='insertLineBreak'){e.pr
 line.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#add').requestSubmit()}});
 line.addEventListener('beforeinput',e=>{if(e.inputType==='insertLineBreak'){e.preventDefault();$('#add').requestSubmit()}});
 const addForm=$('#add'),fab=$('#fab');
-const syncClr=()=>{const closed=addForm.classList.contains('closed');$('#shop').hidden=!closed;$('#clr').hidden=shop||!closed||!Object.values(items).some(r=>!r.x);const u=$('#und');u.hidden=!shop||!closed;const cn=cartList().length,ct=$('#crt');ct.hidden=!closed||!cn;ct.querySelector('b').textContent=cn;ct.setAttribute('aria-label','Open cart, '+cn);u.disabled=!ticks.some(t=>items[t.id]&&!items[t.id].x)};
+const syncClr=()=>{const closed=addForm.classList.contains('closed');$('#shop').hidden=!closed;const cn=cartList().length,ct=$('#crt');ct.hidden=!closed||!cn;ct.querySelector('b').textContent=cn;ct.setAttribute('aria-label','Open cart, '+cn)};
 const closeAdd=()=>{line.value='';grow();sug.hidden=true;addForm.classList.add('closed');fab.hidden=false;syncClr();if(document.activeElement===line)line.blur()};
 const EX=['e.g. Milk, eggs, bread','e.g. Cereal: Life','e.g. 2 lb chicken','e.g. Milk @Giant'];let exi=0;
 const openAdd=()=>{line.placeholder=EX[exi++%EX.length];addForm.classList.remove('closed');fab.hidden=true;syncClr();line.focus()};
@@ -873,38 +865,28 @@ function openImport(){
     h('label',{},'Name'),name,h('div',{class:'srow'},sv,su),out,h('div',{class:'acts'},h('span',{class:'sp'}),h('button',{type:'button',class:'ghost',onclick:()=>openLibrary(false)},'Back'),save));
 }
 const storeList=()=>[...new Set(Object.values(items).filter(r=>!r.x).flatMap(r=>r.s.map(p=>p[0])))].sort(nat);
-$('#storesel').addEventListener('click',()=>{const st=storeList();if(st.length<2)return;view=st[(st.indexOf(view)+1)%st.length];LS('gl-sv',view);draw()});
 $('#recipe').addEventListener('click',()=>openLibrary(false));
 $('#dlg').addEventListener('click',e=>{const d=e.currentTarget,r=d.getBoundingClientRect();
   if(e.target.isConnected&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)&&!d.querySelector('.keep'))d.close()});
-// swipe a row left to delete (with Undo)
+// swipe a row either way to remove it (with Undo)
 {let row=null,x0=0,y0=0,dx=0,on=false;
  const reset=()=>{if(row){row.style.transition='transform .15s';row.style.transform='';row.style.opacity=''}row=null;on=false;dx=0};
  const L=$('#list');
- L.addEventListener('pointerdown',e=>{const t=e.target.closest('.item');if(shop||!t||e.button>0)return;row=t;x0=e.clientX;y0=e.clientY;dx=0;on=false;row.style.transition=''});
+ L.addEventListener('pointerdown',e=>{const t=e.target.closest('.item');if(!t||e.button>0||e.target.closest('.tick'))return;row=t;x0=e.clientX;y0=e.clientY;dx=0;on=false;row.style.transition=''});
  L.addEventListener('pointermove',e=>{if(!row)return;const mx=e.clientX-x0,my=e.clientY-y0;
    if(!on){if(Math.abs(mx)>12&&Math.abs(mx)>Math.abs(my)*1.5){on=true;try{row.setPointerCapture(e.pointerId)}catch{}}else return}
-   dx=Math.min(0,mx);row.style.transform='translateX('+dx+'px)';row.style.opacity=String(Math.max(.3,1-Math.abs(dx)/row.offsetWidth))});
- const end=e=>{if(!row)return;const r=row,id=r.dataset.i,go=on&&dx<-Math.max(90,r.offsetWidth*.4);
+   dx=mx;row.style.transform='translateX('+dx+'px)';row.style.opacity=String(Math.max(.3,1-Math.abs(dx)/row.offsetWidth))});
+ const end=e=>{if(!row)return;const r=row,id=r.dataset.i,go=on&&Math.abs(dx)>Math.max(90,r.offsetWidth*.4);
    if(on){const stop=ev=>{ev.stopPropagation();ev.preventDefault()};L.addEventListener('click',stop,{capture:true,once:true});setTimeout(()=>L.removeEventListener('click',stop,true),60)}
    if(go&&items[id]){row=null;delItem(id)}
    else reset()};
  L.addEventListener('pointerup',end);L.addEventListener('pointercancel',()=>reset())}
 $('#settings').addEventListener('click',openSettings);
 $('#staples').addEventListener('click',openStaples);
-$('#und').addEventListener('click',()=>{let t;while((t=ticks.pop())){const r=items[t.id];if(r&&!r.x){edit(t.id,x=>x.d=t.prev);break}}syncClr()});
-$('#clr').addEventListener('click',()=>{
-  const live=Object.values(items).filter(r=>!r.x);if(!live.length)return;const n=live.length,d=live.filter(r=>r.d).length,dl=$('#dlg');
-  dlgShow(h('div',{class:'keep'},h('div',{style:'font-weight:600;font-size:17px;margin:2px 0 6px'},'Clear the whole list?'),
-    h('div',{class:'hint',style:'margin:0 0 4px'},n+(n===1?' item':' items')+(d?', including '+d+' in your cart':'')+' will be removed for everyone on this list.'),
-    h('div',{class:'acts'},h('button',{type:'button',class:'ghost',style:'flex:1',onclick:()=>dl.close()},'Cancel'),
-      h('button',{type:'button',class:'btn-danger',style:'flex:1',onclick:()=>{
-        const t=Date.now(),ch=live.map(r=>{r.x=1;r.m=Math.max(t,r.m+1);return r});save();render();pub(ch).then(setStatus);dl.close();
-        clearTimeout(tt);toast.replaceChildren(h('span',{},'List cleared'),h('button',{type:'button',onclick:()=>{const u=Date.now();ch.forEach(r=>{r.x=0;r.m=Math.max(u,r.m+1)});save();render();pub(ch).then(setStatus);toast.hidden=true}},'Undo'));toast.hidden=false;tt=setTimeout(()=>toast.hidden=true,8000)}},'Clear list'))))});
 let wl=null;
-async function keepAwake(){try{if(shop&&!wl&&navigator.wakeLock&&!document.hidden){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}else if(!shop&&wl){const w=wl;wl=null;await w.release()}}catch{wl=null}}
+async function keepAwake(){try{if(view&&!wl&&navigator.wakeLock&&!document.hidden){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}else if(!view&&wl){const w=wl;wl=null;await w.release()}}catch{wl=null}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)keepAwake()});
-$('#shop').addEventListener('click',()=>{shop=!shop;LS('gl-shop',shop?1:0);draw();keepAwake()});
+$('#shop').addEventListener('click',()=>{const o=['',...storeList()];view=o[(o.indexOf(view)+1)%o.length];LS('gl-sv',view);draw();keepAwake()});
 keepAwake();
 function openShare(){
   const web=/^https?:$/.test(location.protocol),link=web?location.origin+location.pathname+'#k='+key:key,d=$('#dlg');

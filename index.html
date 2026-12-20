@@ -355,8 +355,21 @@ function parse(line){
   let s=' '+line+' ',b='',st=[];
   s=s.replace(/\(([^)]*)\)/,(_,x)=>{b=x.trim();return' '});
   s=s.replace(/\s@(\S+)/g,(_,x)=>{const[a,...r]=x.split('/');st.push([a.replace(/_/g,' '),r.join('/').replace(/_/g,' ')]);return' '});
-  let q='';const ms=[...s.matchAll(/(?:^|\s)(x\d+|\d+(?:\.\d+)?(?:\s*(?:lbs?|oz|kg|g|l|ml|ct|pk|pack|dozen|doz|gal|qt|pt|cups?|tbsp|tsp|cans?|bags?|box|boxes|bunch|loaf|jars?|bottles?))?)(?=\s|$)/gi)];
-  if(ms.length){const m=ms[ms.length-1];q=m[1].replace(/^x/i,'×').replace(/\s+/g,' ');s=s.slice(0,m.index)+' '+s.slice(m.index+m[0].length)}
+  s=s.replace(/[½¼¾⅓⅔⅛⅜⅝⅞]/g,c=>' '+FR[c].trim()+' ').replace(/(\d)\s+(\d\/\d)/g,'$1 $2');
+  const UN='lbs?|pounds?|oz|ounces?|kgs?|kilos?|g|grams?|l|liters?|litres?|ml|ct|count|pk|packs?|packages?|pkgs?|dozen|doz|gal|gallons?|qt|quarts?|pt|pints?|cups?|tbsp|tbs|tablespoons?|tsp|teaspoons?|cans?|bags?|box|boxes|bunch|bunches|loaf|loaves|jars?|bottles?|heads?|stalks?|cloves?|pieces?|slices?|sticks?|rolls?|containers?|cartons?|sprigs?|ears?|bulbs?|packets?|tubs?|pouch|pouches|each|ea|cases?|sleeves?|blocks?|trays?|sacks?|links?';
+  const WN={a:1,an:1,one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,couple:2,few:3};
+  s=s.replace(new RegExp('(^|\\s)half\\s+(?:a\\s+|an\\s+)?(?=(?:'+UN+')(?:\\s|$))','i'),'$11/2 ');
+  s=s.replace(new RegExp('(^|\\s)(a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\\s+(?:couple\\s+of\\s+)?(?=(?:'+UN+')(?:\\s|\\.|$))','i'),(m,p,w)=>p+WN[w.toLowerCase()]+' ');
+  s=s.replace(/^\s*(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s+(?=[a-z])/i,(m,w)=>' '+WN[w.toLowerCase()]+' ');
+  s=s.replace(/(^|\s)(?:a\s+)?couple\s+(?:of\s+)?(?=\S)/i,'$12 ');
+  const NUM='(?:\\d+\\s\\d+\\/\\d+|\\d+\\/\\d+|\\d*\\.?\\d+)';
+  const re=new RegExp('(?:^|\\s)('+NUM+'(?:\\s*(?:-|–|to)\\s*'+NUM+')?(?:\\s*(?:'+UN+')\\b\\.?)?|[x×]\\d+|\\d+x)(?=\\s|$)','gi');
+  let q='',hasU=false;const ms=[...s.matchAll(re)],withU=ms.filter(m=>new RegExp('(?:'+UN+')\\.?$','i').test(m[1])&&!/^\d*\.?\d+$/.test(m[1]));
+  const pick=withU.length?withU[withU.length-1]:ms[ms.length-1];
+  if(pick){const m=pick;hasU=withU.includes(m);q=m[1].replace(/^[x×](\d+)$/i,'×$1').replace(/^(\d+)x$/i,'×$1').replace(/\s*(?:–|to)\s*/i,'-').replace(/\.$/,'').replace(/\s+/g,' ').trim();
+    const SH={pounds:'lb',pound:'lb',lbs:'lb',ounces:'oz',ounce:'oz',gallons:'gal',gallon:'gal',quarts:'qt',quart:'qt',pints:'pt',pint:'pt',tablespoons:'tbsp',tablespoon:'tbsp',tbs:'tbsp',teaspoons:'tsp',teaspoon:'tsp',grams:'g',gram:'g',kilos:'kg',kilo:'kg',kgs:'kg',liters:'L',liter:'L',litres:'L',l:'L',doz:'dozen',packages:'pack',package:'pack',pkgs:'pack',pkg:'pack',packs:'pack',cups:'cup',ea:'each'};
+    q=q.replace(/([a-z]+)$/i,u=>SH[u.toLowerCase()]||u.toLowerCase());
+    s=s.slice(0,m.index)+' '+s.slice(m.index+m[0].length);if(hasU)s=s.replace(/^\s*of\s+/i,' ')}
   let n=s.replace(/\s+/g,' ').trim()||line.trim();
   if(!b)({n,b}=splitNB(n));
   return{n,q,b,s:st.filter(p=>p[0])};

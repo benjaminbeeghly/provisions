@@ -165,6 +165,9 @@ h1{font-weight:650;letter-spacing:-.015em}
 dialog{background:#101514;border-color:rgba(255,255,255,.09);box-shadow:0 24px 60px rgba(0,0,0,.6)}
 dialog::backdrop{background:rgba(4,7,6,.62);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 input,textarea{background:rgba(255,255,255,.035);border-color:rgba(255,255,255,.09)}
+*{-webkit-tap-highlight-color:transparent}
+button:focus,button:focus-visible,select:focus{outline:none}
+button:active:not(:disabled){filter:brightness(.85)}
 input:focus,textarea:focus{outline:none;border-color:var(--accL);box-shadow:0 0 0 3px var(--accT)}
 .lf,.rec,.pkp{background:rgba(255,255,255,.035);border-color:rgba(255,255,255,.08)}
 form#add:not(.closed){background:radial-gradient(90% 30% at 88% 0,rgba(110,190,150,.12),transparent 70%),var(--bg)}

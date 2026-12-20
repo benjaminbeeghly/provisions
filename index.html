@@ -92,6 +92,10 @@ dialog label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 .lf span{flex:none;min-width:52px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46%}
 .lf input{border:0;background:none;padding:10px 0;min-height:42px;color:var(--fg)}
 .pk{margin-bottom:6px}
+.trio{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:6px}.trio.two{grid-template-columns:1fr 1fr}
+.trio .pk,.trio .ac{display:contents}.trio .ac[hidden]{display:none}.trio .pk>.pkh,.trio .ac .lf{grid-row:1;margin:0!important;min-width:0}.trio .pkp{grid-row:2;grid-column:1/-1;margin-top:0}
+.trio .pkh{flex-direction:column;align-items:flex-start;justify-content:center;gap:0;padding:6px 8px;min-height:52px}.trio .pkn{font-size:11px;min-width:0;letter-spacing:.04em;text-transform:uppercase}.trio .pkv{width:100%;font-size:16px}.trio .pkc{display:none}
+.trio .lf{flex-direction:column;align-items:flex-start;justify-content:center;gap:0;padding:6px 8px;min-height:52px}.trio .lf span{font-size:11px;min-width:0;max-width:100%;letter-spacing:.04em;text-transform:uppercase}.trio .lf input{width:100%;padding:0;min-height:26px;font-size:16px}
 .pkh{display:flex;width:100%;align-items:center;gap:8px;text-align:left;min-height:44px}
 .pkn{color:var(--mut);flex:none;min-width:52px}
 .pkv{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -536,15 +540,17 @@ function qfield(val,label,onchange){
 function openEdit(id,sd){
   const r=sd?{n:sd.n||'',q:sd.q||'',b:sd.b||'',c:sd.c||'',s:(sd.s||[]).map(p=>[...p])}:items[id],d=$('#dlg');let rows=r.s.map(p=>[...p]),grp=r.c||'';const reg=[];
   const nm=h('input',{value:r.n+(r.b?': '+r.b:''),maxlength:120,required:true,placeholder:'Item or Item: Brand','aria-label':'Item, optionally followed by a colon and brand'}),qf=qfield(r.q,'Quantity'),q=qf.ni;
-  let again=false,stp=sd?true:isStaple(r.n);const ar=h('div',{class:'col'});
+  let again=false,stp=sd?true:isStaple(r.n);const ar=h('div',{class:'col'}),ac=h('div',{class:'ac'}),trio=h('div',{class:'trio'});
   const sb=h('button',{type:'button',class:'ghost stp',onclick:()=>{stp=!stp;ps()}});
   const ps=()=>{sb.setAttribute('aria-pressed',String(stp));sb.replaceChildren(h('span',{},(stp?'\u2605':'\u2606')+'  Staple'),h('span',{class:'sh'},'Offer when adding staples'))};ps();
   const fill=()=>{for(const p of rows)if(p[0].trim()&&(!p[1]||p[2]==='a')){const a=mapAisle(p[0],grp);if(a){p[1]=a;p[2]='a'}else if(p[2]==='a'){p[1]='';p[2]=''}}};
-  const da=()=>{const named=rows.filter(p=>p[0].trim());ar.replaceChildren(...named.map(p=>lf(named.length>1?'Aisle · '+p[0].trim():'Aisle',h('input',{list:'aisles',placeholder:'Aisle or section',value:p[1],maxlength:20,'aria-label':'Aisle or section'+(named.length>1?' at '+p[0].trim():''),oninput:e=>{p[1]=e.target.value;p[2]=''}}))))};
+  const da=()=>{const named=rows.filter(p=>p[0].trim());trio.classList.toggle('two',named.length>1);ac.hidden=named.length>1;
+    if(named.length<2)ac.replaceChildren(lf('Aisle',h('input',{list:'aisles',placeholder:named.length?'Aisle':'\u2014',disabled:!named.length,value:named.length?named[0][1]:'',maxlength:20,'aria-label':'Aisle or section',oninput:e=>{named[0][1]=e.target.value;named[0][2]=''}})));
+    ar.replaceChildren(...(named.length>1?named:[]).map(p=>lf('Aisle \u00b7 '+p[0].trim(),h('input',{list:'aisles',placeholder:'Aisle or section',value:p[1],maxlength:20,'aria-label':'Aisle or section at '+p[0].trim(),oninput:e=>{p[1]=e.target.value;p[2]=''}}))))};
   const ix=n=>rows.findIndex(p=>low(p[0])===low(n));
   const sp=picker('Store',()=>{const k=knownStores();for(const p of rows)if(p[0].trim()&&!k.some(x=>low(x)===low(p[0])))k.push(p[0]);return k.sort(nat)},n=>ix(n)>=0,n=>{const k=ix(n);if(k>=0)rows.splice(k,1);else rows.push([n,''])},()=>{fill();da()},reg);
   const gp=picker('Group',knownCats,n=>low(grp)===low(n),n=>{grp=low(grp)===low(n)?'':n},()=>{fill();da()},reg);
-  fill();da();
+  trio.append(sp.el,gp.el,ac);fill();da();
   const se=h('div',{class:'hint',style:'color:#d9776e;margin:-4px 0 6px',hidden:true},'Choose a store');
   const done=()=>{d.close();if(again){again=false;if(sd){openEdit(null,{})}else{line.value='';openAdd()}}else if(sd)openStaples()};
   d.replaceChildren(h('form',{onsubmit:e=>{e.preventDefault();
@@ -556,8 +562,8 @@ function openEdit(id,sd){
       if(!rows.some(p=>p[0].trim())){se.hidden=false;again=false;return}
       const nb=splitNB(nm.value);edit(id,x=>{x.n=nb.n||x.n;x.q=cl(qf.get(),20);x.b=nb.n?nb.b:x.b;x.c=grp.trim();x.s=rows.filter(p=>p[0].trim()).map(p=>[canon(p[0].trim()),p[1].trim()])});learn(items[id]);{const nn=items[id].n;if(stp!==isStaple(nn))setStaple(nn,stp)}done()}},
     h('div',{class:'dtop'},h('span',{},'Item details'),h('button',{type:'button',class:'x','aria-label':'Close without saving',onclick:()=>{d.close();if(sd)openStaples()}},'✕')),
-    h('div',{class:'r1'},nm,qf.el),sp.el,se,gp.el,ar,sb,
-    h('div',{class:'acts two'},h('button',{type:'submit',class:'ghost'},'Save & close'),h('button',{type:'submit',class:'pill',onclick:()=>{again=true}},'Save & add another')),
+    h('div',{class:'r1'},nm,qf.el),trio,se,ar,sb,
+    h('div',{class:'acts two'},h('button',{type:'submit',class:'ghost'},'Close'),h('button',{type:'submit',class:'pill',onclick:()=>{again=true}},'Continue')),
     !sd&&items[id]?h('button',{type:'button',class:'ghost',style:'width:100%;margin-top:4px;border:0;color:#d9776e',onclick:()=>{d.close();delItem(id)}},'Delete item'):null));
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   d.setAttribute('tabindex','-1');if(!d.open)d.showModal();d.focus();if(sd&&!sd.n)nm.focus();

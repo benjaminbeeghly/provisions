@@ -18,6 +18,8 @@ h1{font-size:20px;margin:0;display:flex;align-items:center;gap:6px}
 h1 svg{color:var(--acc);flex:none}
 #dot{width:8px;height:8px;border-radius:50%;background:var(--mut);margin-right:auto;flex:none}
 .top .ghost{min-height:40px}
+#storesel[hidden]{display:none}
+#storesel{font:inherit;font-weight:600;color:var(--acc);background:var(--accT);border:1px solid var(--accL);border-radius:12px;min-height:40px;max-width:170px;padding:0 10px;text-overflow:ellipsis}
 #dot.on{background:#3aa655}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;min-width:44px;padding:0 12px;border-radius:10px}
 .pill{background:var(--acc);color:var(--onacc);font-weight:600}
@@ -29,10 +31,6 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-he
 .tdiv{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:40px;margin:0 0 4px;padding:0;background:none;border:0;color:var(--mut);font-size:13px}
 .tdiv .ch{color:var(--mut)}
 .grp{font-size:13px;font-weight:600;color:var(--mut);margin:14px 4px 2px;letter-spacing:.02em}
-#chips[hidden]{display:none}
-#chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px}
-#chips button{background:var(--chip);white-space:nowrap;min-height:36px;border-radius:18px}
-#chips button.sel{background:var(--accT);color:var(--acc);border:1px solid var(--accL);font-weight:600}
 main{padding:8px 12px}
 .item{touch-action:pan-y;position:relative;display:flex;align-items:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin:6px 0}
 .item.done{opacity:.6}
@@ -155,8 +153,6 @@ header{background:rgba(13,17,16,.72);-webkit-backdrop-filter:blur(14px) saturate
 h1{font-weight:650;letter-spacing:-.015em}
 #dot.on{background:#5fd18b;box-shadow:0 0 8px rgba(95,209,139,.55)}
 .ghost{border-color:rgba(255,255,255,.10)}
-#chips button{border:1px solid rgba(255,255,255,.07)}
-#chips button.sel{background:var(--accT);color:var(--acc);border-color:var(--accL)}
 .grp{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;margin:18px 6px 2px}
 .item{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012)),var(--card);border-color:rgba(255,255,255,.07);box-shadow:0 1px 0 rgba(255,255,255,.03) inset}
 .item.done{opacity:.5}
@@ -213,8 +209,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--accL);box-shadow:0 0 
 </head>
 <body>
 <header>
-  <div class="top"><h1>Provisions<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="M12 9c-2.5 0-3.5-2-3.5-4 2.2 0 3.5 1.5 3.5 4z"/><path d="M12 9c2.5 0 3.5-2 3.5-4-2.2 0-3.5 1.5-3.5 4z"/><path d="M12 14c-2.5 0-3.5-2-3.5-4M12 14c2.5 0 3.5-2 3.5-4"/><path d="M12 19c-2.5 0-3.5-2-3.5-4M12 19c2.5 0 3.5-2 3.5-4"/><path d="M12 5V2.5"/></svg></h1><span id="dot" role="img" aria-label="Offline"></span><button class="ghost" id="recipe" type="button">Fare</button><button class="ghost" id="staples" type="button">Larder</button><button class="ghost" id="settings" type="button" aria-label="Settings">⚙</button></div>
-  <div id="chips" role="tablist" aria-label="Store filter"></div>
+  <div class="top"><h1>Provisions<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="M12 9c-2.5 0-3.5-2-3.5-4 2.2 0 3.5 1.5 3.5 4z"/><path d="M12 9c2.5 0 3.5-2 3.5-4-2.2 0-3.5 1.5-3.5 4z"/><path d="M12 14c-2.5 0-3.5-2-3.5-4M12 14c2.5 0 3.5-2 3.5-4"/><path d="M12 19c-2.5 0-3.5-2-3.5-4M12 19c2.5 0 3.5-2 3.5-4"/><path d="M12 5V2.5"/></svg></h1><span id="dot" role="img" aria-label="Offline"></span><button class="ghost" id="recipe" type="button">Fare</button><button class="ghost" id="staples" type="button">Larder</button><select id="storesel" hidden aria-label="Store"></select><button class="ghost" id="settings" type="button" aria-label="Settings">⚙</button></div>
 </header>
 <button id="fab" type="button" aria-label="Add item">+</button>
 <button id="shop" type="button" aria-pressed="false" aria-label="Shop mode"><span>Plan</span><span>Shop</span></button>
@@ -439,8 +434,8 @@ function draw(){
   $('#stores').replaceChildren(...knownStores().map(s=>h('option',{value:s})));
   $('#cats').replaceChildren(...knownCats().map(c=>h('option',{value:c})));
   $('#aisles').replaceChildren(...[...new Set(all.flatMap(r=>r.s.map(p=>p[1]).filter(Boolean)))].sort(nat).map(s=>h('option',{value:s})));
-  $('#chips').hidden=!shop||!stores.length;
-  $('#chips').replaceChildren(...stores.map(s=>h('button',{type:'button',class:s===view?'sel':'',role:'tab','aria-selected':s===view,onclick:()=>{view=s;LS('gl-sv',s);draw()}},s)));
+  const ss=$('#storesel');$('#recipe').hidden=$('#staples').hidden=shop;ss.hidden=!shop||!stores.length;
+  ss.replaceChildren(...stores.map(n=>h('option',{value:n},n)));ss.value=view;
   const aisleOf=r=>{const p=r.s.find(p=>p[0]===view);return p?effAisle(r,p):''};
   const vis=all.filter(r=>!view||r.s.some(p=>p[0]===view)||!r.s.length);
   const mode=effMode();
@@ -757,6 +752,7 @@ function openImport(){
       if(!rows.length)out.replaceChildren(h('div',{class:'hint'},'No ingredient lines found.'));else draw()}},'Preview')),
     h('label',{},'Name'),name,h('div',{class:'srow'},sv,su),out,h('div',{class:'acts'},h('span',{class:'sp'}),h('button',{type:'button',class:'ghost',onclick:()=>openLibrary(false)},'Back'),save));
 }
+$('#storesel').addEventListener('change',e=>{view=e.target.value;LS('gl-sv',view);draw()});
 $('#recipe').addEventListener('click',()=>openLibrary(false));
 $('#dlg').addEventListener('click',e=>{const d=e.currentTarget,r=d.getBoundingClientRect();
   if(e.target.isConnected&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)&&!d.querySelector('.keep'))d.close()});

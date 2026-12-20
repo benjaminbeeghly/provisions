@@ -19,8 +19,7 @@ h1 svg{color:var(--acc);flex:none}
 #dot{width:8px;height:8px;border-radius:50%;background:var(--mut);margin-right:auto;flex:none}
 .top .ghost{min-height:40px}
 #storesel[hidden]{display:none}
-#storesel{display:flex;align-items:center;gap:6px;font-weight:600;color:var(--acc);background:var(--accT);border:1px solid var(--accL);border-radius:12px;min-height:40px;padding:0 12px;justify-content:space-between}
-#storesel .sc{font-weight:500;font-size:13px;opacity:.65;flex:none}
+#storesel{display:flex;align-items:center;gap:6px;font-weight:600;color:var(--acc);background:var(--accT);border:1px solid var(--accL);border-radius:12px;min-height:40px;padding:0 12px;justify-content:center}
 #storesel .sv{min-width:0}
 #storesel .sv{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mm.cur{color:var(--acc);font-weight:600}.mm.cur .mc{color:var(--acc)}
@@ -464,7 +463,7 @@ function draw(){
   $('#cats').replaceChildren(...knownCats().map(c=>h('option',{value:c})));
   $('#aisles').replaceChildren(...[...new Set(all.flatMap(r=>r.s.map(p=>p[1]).filter(Boolean)))].sort(nat).map(s=>h('option',{value:s})));
   const ss=$('#storesel');$('#recipe').hidden=$('#staples').hidden=shop;ss.hidden=!shop||!stores.length;
-  const sx=stores.indexOf(view)+1;ss.replaceChildren(h('span',{class:'sv'},view),stores.length>1?h('span',{class:'sc','aria-hidden':'true'},sx+'/'+stores.length):null);ss.setAttribute('aria-label','Store: '+view+(stores.length>1?'. Tap for next store':''));
+  ss.replaceChildren(h('span',{class:'sv'},view));ss.setAttribute('aria-label','Store: '+view+(stores.length>1?'. Tap for next store':''));
   if(shop){const rc=$('#recipe'),sf=$('#staples'),hs=ss.hidden;ss.hidden=true;rc.hidden=sf.hidden=false;ss.style.width=(rc.offsetWidth+sf.offsetWidth+8)+'px';rc.hidden=sf.hidden=true;ss.hidden=hs}
   const aisleOf=r=>{const p=r.s.find(p=>p[0]===view);return p?effAisle(r,p):''};
   const vis=all.filter(r=>!view||r.s.some(p=>p[0]===view)||!r.s.length);

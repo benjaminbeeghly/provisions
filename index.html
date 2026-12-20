@@ -25,6 +25,7 @@ h1 svg{color:var(--acc);flex:none}
 .mm.cur{color:var(--acc);font-weight:600}.mm.cur .mc{color:var(--acc)}
 #syncmsg{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:8px 0 0;padding:8px 12px;border-radius:10px;font-size:13px;color:#7a5d00;background:rgba(201,154,0,.16)}
 #syncmsg[hidden]{display:none}
+#bkmsg{display:flex;align-items:center;gap:10px;margin:8px 0 0;padding:8px 12px;border-radius:10px;font-size:13px;color:var(--mut);background:var(--fill)}#bkmsg[hidden]{display:none}#bkmsg span{flex:1}#bkmsg button{font:inherit;font-weight:600;color:var(--acc);background:none;border:0;padding:4px 2px;min-height:32px;min-width:0}#bkmsg #bklater{color:var(--mut);font-weight:500}
 #syncmsg button{font:inherit;font-weight:600;color:inherit;background:none;border:0;padding:4px 2px;min-height:32px}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;min-width:44px;padding:0 12px;border-radius:10px}
 .pill{background:var(--acc);color:var(--onacc);font-weight:600}
@@ -242,11 +243,18 @@ h1{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Noto Seri
 #dot{display:flex;margin-right:auto;color:var(--fg)}
 #dot.bad{color:#d9a400}
 @media(prefers-color-scheme:dark){#dot.bad{color:#f0c030}}
+#tour{position:fixed;inset:0;z-index:100}
+#tour .tsp{position:absolute;border-radius:16px;box-shadow:0 0 0 100vmax rgba(0,0,0,.66);outline:2px solid var(--acc);display:none;pointer-events:none;transition:all .2s}
+#tour .tcd{position:absolute;left:16px;right:16px;max-width:420px;margin:0 auto;background:var(--bg);color:var(--fg);border-radius:16px;padding:16px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+#tour .tt{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Noto Serif","Droid Serif",serif;font-weight:600;font-size:20px;margin-bottom:6px}
+#tour .td{font-size:15px;color:var(--mut);line-height:1.4}
+#tour .tb{display:flex;align-items:center;gap:8px;margin-top:14px}#tour .tn{flex:1;text-align:center;color:var(--mut);font-size:13px}#tour .tb button{min-height:44px}
 </style>
 </head>
 <body>
 <header>
   <div class="top"><h1>Provisions</h1><span id="dot" role="img" aria-label="Sync status"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="M12 9c-2.5 0-3.5-2-3.5-4 2.2 0 3.5 1.5 3.5 4z"/><path d="M12 9c2.5 0 3.5-2 3.5-4-2.2 0-3.5 1.5-3.5 4z"/><path d="M12 14c-2.5 0-3.5-2-3.5-4M12 14c2.5 0 3.5-2 3.5-4"/><path d="M12 19c-2.5 0-3.5-2-3.5-4M12 19c2.5 0 3.5-2 3.5-4"/><path d="M12 5V2.5"/></svg></span><button class="ghost" id="recipe" type="button" aria-label="Fare"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M2 10h2M20 10h2"/><path d="M9 7c0-1.5 1-1.5 1-3M14 7c0-1.5 1-1.5 1-3"/></svg></button><button class="ghost" id="staples" type="button" aria-label="Larder"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8"/><path d="M7 6h10v2l1 2v9a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-9l1-2z"/><path d="M6 13h12"/></svg></button><button id="storesel" class="ghost" type="button" hidden aria-haspopup="dialog"></button><button class="ghost" id="settings" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
+<div id="bkmsg" role="status" hidden><span></span><button type="button" id="bkgo">Back up</button><button type="button" id="bklater">Later</button></div>
 <div id="syncmsg" role="status" hidden><span>Sync isn't working. Changes are saved on this device.</span><button type="button">Retry</button></div>
 </header>
 <button id="fab" type="button" aria-label="Add item">+</button>
@@ -261,7 +269,7 @@ h1{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Noto Seri
 <script>
 const $=s=>document.querySelector(s);
 const h=(t,a={},...k)=>{const e=document.createElement(t);for(const[n,v]of Object.entries(a)){if(n==='class')e.className=v;else if(n.startsWith('on'))e.addEventListener(n.slice(2),v);else if(v!==false&&v!=null)e.setAttribute(n,v===true?'':v)}for(const c of k.flat())if(c!=null&&c!==false)e.append(c);return e};
-const DEMO=/[?&]demo\b/.test(location.search),DB={};
+const DEMO=/[?&]demo\b/.test(location.search),TOUR=/[?&]tour\b/.test(location.search),DB={};
 const LS=(k,v)=>{if(DEMO){if(v===undefined)return k in DB?JSON.parse(JSON.stringify(DB[k])):null;if(v===null)delete DB[k];else DB[k]=v;return}try{if(v===undefined)return JSON.parse(localStorage.getItem(k));if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
 
 // ---- list key (the secret in the link) ----
@@ -602,6 +610,48 @@ function openStaples(){
   draw();
   dlgShow(h('div',{class:'hd stk'},h('div',{class:'dtop'},h('span',{},'Staples'+(view?' at '+view:'')),h('button',{type:'button',class:'x','aria-label':'Close',onclick:()=>$('#dlg').close()},'\u2715')),h('div',{class:'srow'},h('button',{type:'button',class:'ghost',style:'width:100%',onclick:e=>{e.stopPropagation();openEdit(null,{})}},'+ New staple'))),out,h('div',{class:'acts stk'},all,add));
 }
+function saveBackup(done){const recs=[...Object.values(items),...Object.values(hist).map(hrec),...Object.values(hs).map(srec),...Object.values(gr).map(grec),...Object.values(am).map(arec),...Object.values(rc).map(rrec)];
+  const nm='provisions-backup-'+new Date().toISOString().slice(0,10)+'.json',blob=new Blob([JSON.stringify({app:'provisions',v:1,saved:new Date().toISOString(),recs})],{type:'application/json'}),file=new File([blob],nm,{type:'application/json'});
+  const ok=()=>{LS('gl-bk',Date.now());done&&done()};
+  const dl=()=>{const u=URL.createObjectURL(blob),a=h('a',{href:u,download:nm});document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)};
+  if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file],title:'Provisions backup'}).then(ok).catch(e=>{if(e&&e.name!=='AbortError'){dl();ok()}});else{dl();ok()}}
+function bkNudge(){
+  if(DEMO)return;const m=$('#bkmsg'),now=Date.now(),D=864e5;
+  if(!LS('gl-first'))LS('gl-first',now);
+  const last=LS('gl-bk')||0,since=last||LS('gl-first'),snooze=LS('gl-bks')||0;
+  if(!Object.values(items).some(r=>!r.x)||now<snooze||now-since<30*D){m.hidden=true;return}
+  const dd=Math.floor((now-since)/D);
+  m.querySelector('span').textContent=last?'Last backup was '+dd+' days ago.':'This list has never been backed up.';
+  m.hidden=false}
+function startTour(){
+  const el=h('div',{id:'tour'}),sp=h('div',{class:'tsp'}),tt=h('div',{class:'tt'}),td=h('div',{class:'td'}),tn=h('span',{class:'tn'}),skip=h('button',{type:'button',class:'ghost'},'Skip'),nx=h('button',{type:'button',class:'pill'},'Next');
+  const cd=h('div',{class:'tcd'},tt,td,h('div',{class:'tb'},skip,tn,nx));el.append(sp,cd);document.body.append(el);
+  const first=()=>$('#list .item');
+  const steps=[
+    {s:['#fab'],t:'Add items',d:'Tap + and type. Put a brand after a colon, like Cereal: Life. Add several at once with commas.'},
+    {s:['#list .item .body'],t:'Plan mode',d:'In Plan, tap any item to change its quantity, store, aisle or group.'},
+    {s:['#recipe','#staples'],t:'Fare and Larder',d:'Fare keeps your recipes. Larder keeps your staples, the things you buy again and again.'},
+    {s:['#shop'],t:'Switch to Shop',d:'Flip to Shop when you are in the store.',pre:()=>{if(!shop)$('#shop').click()}},
+    {s:['#storesel'],t:'Pick a store',d:'Tap to cycle through your stores. The list follows that store\'s aisles.'},
+    {s:['#list .item .body'],t:'Tick things off',d:'In Shop, tapping an item ticks it off.'},
+    {s:['#crt'],t:'Your cart',d:'Ticked items wait here. Tap one to put it back, or empty the cart when you are done.',pre:()=>{const f=first();if(f)edit(f.dataset.i,x=>x.d=1)}},
+    {s:['#settings'],t:'Settings',d:'Share the list with someone, manage stores, groups and aisles, and back up. The wheat by the title turns yellow if sync stops.'},
+    {s:[],t:'That is it',d:'You can explore this demo, or go back to your list.',last:true}
+  ];
+  let i=0;
+  const rect=sels=>{const r=sels.map(q=>$(q)).filter(e=>e&&!e.hidden&&e.getClientRects().length).map(e=>e.getBoundingClientRect());if(!r.length)return null;const l=Math.min(...r.map(x=>x.left)),t=Math.min(...r.map(x=>x.top)),rr=Math.max(...r.map(x=>x.right)),b=Math.max(...r.map(x=>x.bottom));return{l,t,w:rr-l,h:b-t}};
+  const close=()=>el.remove();
+  const show=()=>{const st=steps[i];st.pre&&st.pre();
+    setTimeout(()=>{const r=st.s.length?rect(st.s):null;
+      if(r){const p=6;Object.assign(sp.style,{display:'block',left:(r.l-p)+'px',top:(r.t-p)+'px',width:(r.w+2*p)+'px',height:(r.h+2*p)+'px'});
+        const low=r.t+r.h/2>innerHeight*.5;cd.style.top=low?'max(16px,env(safe-area-inset-top))':'auto';cd.style.bottom=low?'auto':'24px'}
+      else{sp.style.display='none';cd.style.top='auto';cd.style.bottom='24px'}
+      tt.textContent=st.t;td.textContent=st.d;tn.textContent=st.last?'':(i+1)+' / '+steps.length;
+      skip.textContent=st.last?'Explore the demo':'Skip';nx.textContent=st.last?'Back to my list':(i===steps.length-2?'Finish':'Next')},220)};
+  nx.onclick=()=>{if(steps[i].last){location.href=location.pathname;return}i++;show()};
+  skip.onclick=()=>{if(steps[i].last)close();else{i=steps.length-1;show()}};
+  show();
+}
 function openSettings(){
   const d=$('#dlg');
   const sect=(title,names,count,add,del)=>{const box=h('div',{class:'ms'}),ls=h('div',{class:'msl'}),inp=h('input',{placeholder:'New '+title.toLowerCase().replace(/s$/,''),maxlength:30,'aria-label':'New '+title.toLowerCase().replace(/s$/,'')});
@@ -618,11 +668,7 @@ function openSettings(){
           h('button',{type:'button',class:'x ghost','aria-label':'Remove aisle for '+e.g+' at '+e.s,onclick:()=>{setAisleMap(e.s,e.g,'');paint();render()}},'Remove'))):[h('div',{class:'hint'},'Learned when you give an item a store, a group and an aisle.')]))};
       box.replaceChildren(ls);paint();return box};
   const backupB=()=>{let box;const msg=h('div',{class:'hint'}),fi=h('input',{type:'file',accept:'.json,application/json',hidden:true});
-      const exp=()=>{const recs=[...Object.values(items),...Object.values(hist).map(hrec),...Object.values(hs).map(srec),...Object.values(gr).map(grec),...Object.values(am).map(arec),...Object.values(rc).map(rrec)];
-        const nm='provisions-backup-'+new Date().toISOString().slice(0,10)+'.json',blob=new Blob([JSON.stringify({app:'provisions',v:1,saved:new Date().toISOString(),recs})],{type:'application/json'}),file=new File([blob],nm,{type:'application/json'});
-        const dl=()=>{const u=URL.createObjectURL(blob),a=h('a',{href:u,download:nm});document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)};
-        const done=()=>{msg.textContent='Backup saved: '+Object.values(items).filter(r=>!r.x).length+' items, '+Object.values(hist).filter(e=>e.p&&!e.x).length+' staples, '+Object.values(rc).filter(r=>!r.x).length+' recipes.'};
-        if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file],title:'Provisions backup'}).then(done).catch(e=>{if(e&&e.name!=='AbortError'){dl();done()}});else{dl();done()}};
+      const exp=()=>saveBackup(()=>{msg.textContent='Backup saved: '+Object.values(items).filter(r=>!r.x).length+' items, '+Object.values(hist).filter(e=>e.p&&!e.x).length+' staples, '+Object.values(rc).filter(r=>!r.x).length+' recipes.'});
       fi.onchange=async()=>{const f=fi.files[0];fi.value='';if(!f)return;
         try{const v=JSON.parse(await f.text());if(!v||v.app!=='provisions'||!Array.isArray(v.recs))throw 0;
           const recs=toRecs(JSON.stringify(v.recs));if(!recs.length)throw 0;
@@ -644,7 +690,7 @@ function openSettings(){
       h('div',{class:'mg'},...['stores','groups','aisles'].map(k=>row(B[k][0],B[k][2](),()=>go(k)))),
       h('div',{class:'lbl2'},'Data'),
       h('div',{class:'mg'},row('Backup & restore','',()=>go('backup'))),
-      h('button',{type:'button',class:'demo',onclick:()=>{location.href=location.pathname+(DEMO?'':'?demo')}},DEMO?'Exit demo':'Open demo'))};
+      h('button',{type:'button',class:'demo',onclick:()=>{location.href=location.pathname+(DEMO?'':'?demo&tour')}},DEMO?'Exit demo':'Take the tour'))};
   go('menu');
 }
 
@@ -725,7 +771,8 @@ line.addEventListener('beforeinput',e=>{if(e.inputType==='insertLineBreak'){e.pr
 const addForm=$('#add'),fab=$('#fab');
 const syncClr=()=>{const closed=addForm.classList.contains('closed');$('#shop').hidden=!closed;$('#clr').hidden=shop||!closed||!Object.values(items).some(r=>!r.x);const u=$('#und');u.hidden=!shop||!closed;const cn=cartList().length,ct=$('#crt');ct.hidden=!closed||!cn;ct.querySelector('b').textContent=cn;ct.setAttribute('aria-label','Open cart, '+cn);u.disabled=!ticks.some(t=>items[t.id]&&!items[t.id].x)};
 const closeAdd=()=>{line.value='';grow();sug.hidden=true;addForm.classList.add('closed');fab.hidden=false;syncClr();if(document.activeElement===line)line.blur()};
-const openAdd=()=>{addForm.classList.remove('closed');fab.hidden=true;syncClr();line.focus()};
+const EX=['e.g. Milk, eggs, bread','e.g. Cereal: Life','e.g. 2 lb chicken','e.g. Milk @Giant'];let exi=0;
+const openAdd=()=>{line.placeholder=EX[exi++%EX.length];addForm.classList.remove('closed');fab.hidden=true;syncClr();line.focus()};
 fab.addEventListener('click',openAdd);
 $('#xadd').addEventListener('click',closeAdd);
 $('#dlg').addEventListener('close',()=>{if(!addForm.classList.contains('closed')&&document.activeElement!==line&&!line.value.trim())closeAdd()});
@@ -745,6 +792,8 @@ function openCart(){const dl=$('#dlg'),body=h('div');
   paint();dlgShow(body)}
 $('#crt').addEventListener('click',openCart);
 $('#syncmsg button').addEventListener('click',()=>sync());
+$('#bkgo').addEventListener('click',()=>saveBackup(()=>bkNudge()));
+$('#bklater').addEventListener('click',()=>{LS('gl-bks',Date.now()+7*864e5);bkNudge()});
 // ---- recipe library (saved on this device only) ----
 const recList=()=>Object.values(rc).filter(r=>!r.x);
 const saveRec=()=>LS('gl-rc',rc);
@@ -861,7 +910,7 @@ function openShare(){
 }
 addEventListener('online',sync);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
-draw();sync().then(live);
+draw();sync().then(live);bkNudge();if(TOUR&&DEMO)setTimeout(startTour,350);
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))!DEMO&&navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>

@@ -193,9 +193,15 @@ input:focus,textarea:focus{outline:none;border-color:var(--accL);box-shadow:0 0 
 
 #shop{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));height:44px;min-height:44px;min-width:0;padding:3px;display:flex;gap:2px;border-radius:999px;font-size:15px;background:var(--card);color:var(--mut);border:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.22)}
 #shop,#crt,#fab{z-index:6}
-#shop{max-width:calc(100vw - 136px)}
-#shop button{flex:1 1 auto;min-width:0;max-width:96px;height:38px;min-height:0;padding:0 10px;border:0;border-radius:999px;background:transparent;color:inherit;font:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#shop{max-width:calc(100vw - 136px);overflow:hidden}
+#shop .ps{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;border-radius:999px}
+#shop .ps::-webkit-scrollbar{display:none}
+#shop button{flex:0 0 auto;min-width:0;max-width:none;height:38px;min-height:0;padding:0 9px;border:0;border-radius:999px;background:transparent;color:inherit;font:inherit;white-space:nowrap}
 #shop button[aria-pressed=true]{background:var(--acc);color:var(--onacc);font-weight:600}
+#shop::before,#shop::after{content:"";position:absolute;top:0;bottom:0;width:26px;pointer-events:none;opacity:0;transition:opacity .15s;z-index:1}
+#shop::before{left:0;background:linear-gradient(90deg,color-mix(in srgb,var(--fg) 24%,transparent),transparent)}
+#shop::after{right:0;background:linear-gradient(270deg,color-mix(in srgb,var(--fg) 24%,transparent),transparent)}
+#shop.l::before,#shop.r::after{opacity:1}
 #shop[hidden]{display:none}
 .shop #list{padding-bottom:40px}
 .item{margin:0;border-radius:0;background:transparent!important;border:0;box-shadow:none}
@@ -488,19 +494,15 @@ let rq;const render=()=>{cancelAnimationFrame(rq);rq=requestAnimationFrame(draw)
 const nat=(a,b)=>a.localeCompare(b,undefined,{numeric:true,sensitivity:'base'});
 let showDone=false;const shop=true,ticks=[];
 const effMode=()=>shop&&view?'aisle':'az';
-const pillStores=stores=>{let p=(LS('gl-pill')||[]).filter(x=>stores.includes(x));
-  const cnt=n=>Object.values(items).filter(r=>!r.x&&r.s.some(q=>q[0]===n)).length;
-  for(const n of [...stores].sort((a,b)=>cnt(b)-cnt(a)||nat(a,b))){if(p.length>=3)break;if(!p.includes(n))p.push(n)}
-  if(view&&stores.includes(view)&&!p.includes(view)){const u=LS('gl-use')||{};let k=0;p.forEach((n,i)=>{if((u[n]||0)<(u[p[k]]||0))k=i});p[k]=view}
-  LS('gl-pill',p);return p};
-function setView(v){view=v;LS('gl-sv',v);if(v){const u=LS('gl-use')||{};u[v]=Date.now();LS('gl-use',u)}draw();keepAwake()}
-function drawPill(stores){const p=pillStores(stores),ss=$('#shop');
-  const seg=(label,v)=>h('button',{type:'button','aria-pressed':String(view===v),onclick:()=>{if(view===v&&v&&stores.length>3){moreStores(stores);return}setView(v)}},label);
-  ss.replaceChildren(seg('All',''),...p.map(n=>seg(n,n)))}
-function moreStores(stores){const d=$('#dlg');
-  dlgShow(h('div',{class:'keep'},h('div',{style:'font-weight:600;font-size:17px;margin:2px 0 10px'},'Switch store'),
-    ...stores.slice().sort(nat).map(n=>h('button',{type:'button',class:'ghost',style:'width:100%;margin-bottom:6px'+(n===view?';font-weight:600':''),onclick:e=>{e.stopPropagation();d.close();setView(n)}},n)),
-    h('div',{class:'acts',style:'margin-top:6px'},h('button',{type:'button',class:'ghost',style:'flex:1',onclick:()=>d.close()},'Cancel'))))}
+function setView(v){view=v;LS('gl-sv',v);draw();keepAwake()}
+function pillEdges(){const p=$('#shop'),c=p.firstChild;if(!c)return;p.classList.toggle('l',c.scrollLeft>2);p.classList.toggle('r',c.scrollLeft+c.clientWidth<c.scrollWidth-2)}
+function drawPill(stores){const ss=$('#shop'),old=ss.firstChild?ss.firstChild.scrollLeft:0;
+  const seg=(label,v)=>h('button',{type:'button','aria-pressed':String(view===v),onclick:()=>setView(v)},label);
+  const c=h('div',{class:'ps'},seg('All',''),...stores.map(n=>seg(n,n)));ss.replaceChildren(c);c.scrollLeft=old;
+  const on=c.querySelector('[aria-pressed=true]');
+  if(on&&(on.offsetLeft<c.scrollLeft||on.offsetLeft+on.offsetWidth>c.scrollLeft+c.clientWidth))c.scrollLeft=on.offsetLeft-(c.clientWidth-on.offsetWidth)/2;
+  c.addEventListener('scroll',pillEdges,{passive:true});pillEdges()}
+addEventListener('resize',()=>pillEdges());
 function draw(){
   const all=Object.values(items).filter(r=>!r.x);
   const stores=[...new Set(all.flatMap(r=>r.s.map(p=>p[0])))].sort(nat);
@@ -654,7 +656,7 @@ function startTour(){
     {s:['#list .item .body'],t:'Tick it off',d:'Tap an item to move it to your cart. Swipe it either way to remove it; Undo appears.'},
     {s:['#list .item .tick'],t:'Edit',d:'The pencil opens quantity, store, aisle and group.'},
     {s:['#recipe','#staples'],t:'Fare and Larder',d:'Fare keeps your recipes. Larder keeps your staples, the things you buy again and again.'},
-    {s:['#shop'],t:'Pick a store',d:'Tap All or a store. A store sorts by aisle and keeps the screen awake. Tap the selected store again to see more.',pre:()=>{if(!view){const b=$('#shop button:nth-child(2)');b&&b.click()}}},
+    {s:['#shop'],t:'Pick a store',d:'Tap All or a store. A store sorts by aisle and keeps the screen awake. With many stores, swipe the pill.',pre:()=>{if(!view){const b=$('#shop button:nth-child(2)');b&&b.click()}}},
     {s:['#crt'],t:'Your cart',d:'Ticked items wait here. Tap one to put it back, or empty the cart when you are done.',pre:()=>{const f=first();if(f)edit(f.dataset.i,x=>x.d=1)}},
     {s:['#settings'],t:'Settings',d:'Share the list with someone, manage stores, groups and aisles, and back up. The wheat by the title turns yellow if sync stops.'},
     {s:[],t:'That is it',d:'You can explore this demo, or go back to your list.',last:true}

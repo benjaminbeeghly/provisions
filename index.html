@@ -174,9 +174,10 @@ input:focus,textarea:focus{outline:none;border-color:var(--accL);box-shadow:0 0 
 #toast{background:#1b2321;color:var(--fg);border:1px solid rgba(255,255,255,.09)}
 }
 
-#shop{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));height:44px;min-height:44px;min-width:0;padding:0 22px;border-radius:999px;font-size:15px;background:var(--card);color:var(--mut);border:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.4)}
+#shop{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));height:44px;min-height:44px;min-width:0;padding:3px;display:flex;gap:2px;border-radius:999px;font-size:15px;background:var(--card);color:var(--mut);border:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.22)}
+#shop span{display:grid;place-items:center;padding:0 16px;border-radius:999px;min-width:56px}
 #shop[hidden]{display:none}
-#shop[aria-pressed=true]{background:var(--acc);color:var(--bg);border-color:transparent;font-weight:600}
+#shop[aria-pressed=false] span:first-child,#shop[aria-pressed=true] span:last-child{background:var(--acc);color:var(--onacc);font-weight:600}
 .shop #list{padding-bottom:40px}
 .shop .item{margin:0;border-radius:0;background:transparent!important;border:0;border-bottom:1px solid var(--line);box-shadow:none}
 .shop .body{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:38px;padding:4px 14px}
@@ -206,7 +207,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--accL);box-shadow:0 0 
   <div id="subrow"><span id="sub"></span></div>
 </header>
 <button id="fab" type="button" aria-label="Add item">+</button>
-<button id="shop" type="button" aria-pressed="false">Shop</button>
+<button id="shop" type="button" aria-pressed="false" aria-label="Shop mode"><span>Plan</span><span>Shop</span></button>
 <button id="und" type="button" aria-label="Undo last tick" hidden disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.500a5.500 5.500 0 0 1 0 11H11"/></svg></button>
 <button id="clr" type="button" aria-label="Clear list" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v6M14 11v6"/></svg></button>
 <main><div id="list"></div><button class="ghost" id="clear" type="button" hidden>Clear cart</button></main>
@@ -432,7 +433,7 @@ function draw(){
   const gl=r=>{if(r.d||mode==='az')return;if(mode==='cat')return cat(r)||'No group';const k=sk(r);
     if(mode==='store')return k.st||'No store';
     return view?(k.ai||'No aisle'):(k.st?k.st+' · '+(k.ai||'No aisle'):'No store')};
-  document.body.classList.toggle('shop',shop);syncClr();{const sb=$('#shop');sb.setAttribute('aria-pressed',String(shop));sb.textContent=shop?'Shopping':'Shop'}
+  document.body.classList.toggle('shop',shop);syncClr();$('#shop').setAttribute('aria-pressed',String(shop));
   const left=vis.filter(r=>!r.d).length;
   $('#sub').textContent=vis.length?left+' to get'+(vis.length-left?' · '+(vis.length-left)+' in cart':''):'';
   $('#clear').hidden=!(showDone&&vis.some(r=>r.d));

@@ -737,7 +737,7 @@ function askStore(need,cb){
 }
 function finishAdd(ids,quiet){const need=ids.filter(x=>x[1]&&items[x[0]]&&!items[x[0]].s.length);if(!need.length){showToast(ids,quiet);return}askStore(need,ok=>{if(ok)showToast(ids,quiet)})}
 function showToast(ids,quiet){
-  clearTimeout(tt);toast.hidden=true;if(ids.length===1&&!quiet){openEdit(ids[0][0]);return}
+  clearTimeout(tt);toast.hidden=true;if(ids.length===1&&!quiet){const r=items[ids[0][0]];if(r&&!(r.c&&r.s.length)){openEdit(r.i);return}}
   const fresh=ids.filter(x=>x[1]).map(x=>x[0]);
   toast.replaceChildren(...[h('span',{},'Added '+ids.length+(ids.length===1?' item':' items')),
     fresh.length>0?h('button',{type:'button',onclick:()=>{fresh.forEach(i=>edit(i,x=>x.x=1));toast.hidden=true}},'Undo'):null].filter(Boolean));

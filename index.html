@@ -93,6 +93,15 @@ dialog label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 .pko.on{background:var(--acc);color:var(--onacc);font-weight:600}
 .ms{margin-bottom:10px}
 .msl{max-height:26vh;overflow:auto}
+.sset .msl{max-height:60vh}
+.sh{display:flex;align-items:center;gap:8px;margin:-4px 0 10px;font-weight:600;font-size:17px}
+.sh .st{flex:1}.sh .x{min-width:40px;min-height:40px;padding:0;color:var(--mut);font-size:20px;line-height:1}.sh .cl{font-size:16px}
+.mg{background:var(--card);border-radius:14px;padding:0 10px;margin-bottom:14px}
+.mm{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;padding:0 4px;border-radius:0;border-bottom:1px solid var(--line);text-align:left}
+.mg .mm:last-child{border-bottom:0}
+.mm .mc{font-size:14px}
+.lbl2{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin:4px 4px 6px}
+.demo{display:block;margin:6px auto 0;color:var(--mut);font-size:14px}
 .mrow{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 4px 0 8px;border-bottom:1px solid var(--line)}
 .mrow button{min-height:40px;color:var(--bad,#e5766b)}
 .mrow .ai{width:76px;min-height:40px;flex:none;margin:0}
@@ -563,19 +572,15 @@ function openSettings(){
       c?h('span',{class:'mc'},c+(c===1?' item':' items')):h('button',{type:'button',class:'x ghost','aria-label':'Remove '+n,onclick:()=>{del(n);paint();render()}},'Remove'))}):[h('div',{class:'hint'},'None yet.')]));
     const go=()=>{const v=inp.value.trim();if(!v)return;add(v);inp.value='';paint();render()};
     inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}});
-    box.replaceChildren(h('label',{},title),h('div',{class:'srow'},inp,h('button',{type:'button',class:'ghost',onclick:go},'Add')),ls);paint();return box};
+    box.replaceChildren(h('div',{class:'srow'},inp,h('button',{type:'button',class:'ghost',onclick:go},'Add')),ls);paint();return box};
   const nS=n=>Object.values(items).filter(r=>!r.x&&r.s.some(p=>low(p[0])===low(n))).length,nG=n=>Object.values(items).filter(r=>!r.x&&low(r.c)===low(n)).length;
-  d.replaceChildren(h('div',{},
-    h('div',{class:'ms'},h('label',{},'Sharing'),h('button',{type:'button',class:'ghost',style:'width:100%',onclick:e=>{e.stopPropagation();openShare()}},'Share or join this list')),
-    sect('Stores',knownStores,nS,v=>setStore(knownStores().find(x=>low(x)===low(v))||v,0),v=>forgetStore(v)),
-    sect('Groups',usedCats,nG,v=>setGroup(usedCats().find(x=>low(x)===low(v))||v,0),v=>dropGroup(v)),
-    (()=>{const box=h('div',{class:'ms'}),ls=h('div',{class:'msl'});
+  const aislesB=()=>{const box=h('div',{class:'ms'}),ls=h('div',{class:'msl'});
       const paint=()=>{const es=Object.values(am).filter(e=>!e.x).sort((a,b)=>nat(a.s,b.s)||nat(a.g,b.g));
         ls.replaceChildren(...(es.length?es.map(e=>h('div',{class:'mrow'},h('span',{class:'mn'},e.s+' · '+e.g),
           h('input',{class:'ai',value:e.a,maxlength:20,'aria-label':'Aisle for '+e.g+' at '+e.s,onchange:ev=>{setAisleMap(e.s,e.g,ev.target.value.trim());paint();render()}}),
           h('button',{type:'button',class:'x ghost','aria-label':'Remove aisle for '+e.g+' at '+e.s,onclick:()=>{setAisleMap(e.s,e.g,'');paint();render()}},'Remove'))):[h('div',{class:'hint'},'Learned when you give an item a store, a group and an aisle.')]))};
-      box.replaceChildren(h('label',{},'Aisle by group and store'),ls);paint();return box})(),
-    (()=>{let box;const msg=h('div',{class:'hint'}),fi=h('input',{type:'file',accept:'.json,application/json',hidden:true});
+      box.replaceChildren(ls);paint();return box};
+  const backupB=()=>{let box;const msg=h('div',{class:'hint'}),fi=h('input',{type:'file',accept:'.json,application/json',hidden:true});
       const exp=()=>{const recs=[...Object.values(items),...Object.values(hist).map(hrec),...Object.values(hs).map(srec),...Object.values(gr).map(grec),...Object.values(am).map(arec),...Object.values(rc).map(rrec)];
         const nm='provisions-backup-'+new Date().toISOString().slice(0,10)+'.json',blob=new Blob([JSON.stringify({app:'provisions',v:1,saved:new Date().toISOString(),recs})],{type:'application/json'}),file=new File([blob],nm,{type:'application/json'});
         const dl=()=>{const u=URL.createObjectURL(blob),a=h('a',{href:u,download:nm});document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)};
@@ -587,11 +592,23 @@ function openSettings(){
           const ch=merge(recs);render();msg.textContent=ch?'Restored from '+f.name+'. Newer changes on this phone were kept.':'Nothing to restore; this phone is already up to date.';
           pub(allRecs()).then(setStatus)}
         catch(e){msg.textContent='That file is not a Provisions backup.'}};
-      box=h('div',{class:'ms'},h('label',{},'Backup'),h('div',{class:'srow'},h('button',{type:'button',class:'ghost',style:'flex:1',onclick:exp},'Save backup'),h('button',{type:'button',class:'ghost',style:'flex:1',onclick:e=>{e.stopPropagation();fi.click()}},'Restore')),msg,fi);return box})(),
-    h('div',{class:'ms'},h('label',{},'Demo'),h('div',{class:'srow'},h('button',{type:'button',class:'ghost',style:'flex:1',onclick:()=>{location.href=location.pathname+(DEMO?'':'?demo')}},DEMO?'Exit demo':'Open demo'))),
-    h('div',{class:'acts'},h('span',{class:'sp'}),h('button',{type:'button',class:'pill',onclick:()=>d.close()},'Done'))));
-  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
-  d.setAttribute('tabindex','-1');d.showModal();d.focus();
+      box=h('div',{class:'ms'},h('div',{class:'srow'},h('button',{type:'button',class:'ghost',style:'flex:1',onclick:exp},'Save backup'),h('button',{type:'button',class:'ghost',style:'flex:1',onclick:e=>{e.stopPropagation();fi.click()}},'Restore')),msg,fi);return box};
+  const B={stores:['Stores',()=>sect('Stores',knownStores,nS,v=>setStore(knownStores().find(x=>low(x)===low(v))||v,0),v=>forgetStore(v)),()=>knownStores().length],
+    groups:['Groups',()=>sect('Groups',usedCats,nG,v=>setGroup(usedCats().find(x=>low(x)===low(v))||v,0),v=>dropGroup(v)),()=>usedCats().length],
+    aisles:['Aisles',aislesB,()=>Object.values(am).filter(e=>!e.x).length],backup:['Backup & restore',backupB,()=>'']};
+  const show=(...n)=>{d.replaceChildren(h('div',{class:'sset'},...n));if(!d.open){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();d.setAttribute('tabindex','-1');d.showModal();d.focus()}};
+  const head=(t,back)=>h('div',{class:'sh'},back?h('button',{type:'button',class:'x','aria-label':'Back',onclick:e=>{e.stopPropagation();go('menu')}},'\u2039'):null,h('span',{class:'st'},t),h('button',{type:'button',class:'x cl','aria-label':'Close',onclick:()=>d.close()},'\u2715'));
+  const row=(label,c,fn)=>h('button',{type:'button',class:'mm',onclick:e=>{e.stopPropagation();fn()}},h('span',{},label),h('span',{class:'mc'},(c?c+' ':'')+'\u203a'));
+  const go=p=>{
+    if(p!=='menu'){show(head(B[p][0],true),B[p][1]());return}
+    show(head('Settings',false),
+      h('div',{class:'mg'},row('Share or join this list','',openShare)),
+      h('div',{class:'lbl2'},'Organize'),
+      h('div',{class:'mg'},...['stores','groups','aisles'].map(k=>row(B[k][0],B[k][2](),()=>go(k)))),
+      h('div',{class:'lbl2'},'Data'),
+      h('div',{class:'mg'},row('Backup & restore','',()=>go('backup'))),
+      h('button',{type:'button',class:'demo',onclick:()=>{location.href=location.pathname+(DEMO?'':'?demo')}},DEMO?'Exit demo':'Open demo'))};
+  go('menu');
 }
 
 // ---- events ----

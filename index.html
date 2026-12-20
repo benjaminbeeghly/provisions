@@ -442,8 +442,7 @@ function draw(){
     const G=gl(r),hd=G!==(ix?gl(todo[ix-1]):null)&&G!==undefined?h('div',{class:'grp'},G):null;const el=(()=>{
     const meta=(shop?[r.q]:view?[r.q,r.b,mode==='cat'?'':cat(r)]:[r.q,r.s.map(p=>p[0]).join(' / ')]).filter(Boolean).join(' · ');
     return h('div',{class:'item'+(r.d?' done':''),'data-i':r.i},
-      h('button',{class:'body',type:'button','aria-label':(r.d?'Unmark ':'Tick off ')+r.n,onclick:()=>tickItem(r.i)},h('div',{class:'nm'},r.n),meta&&h('div',{class:'meta'},meta)),
-      !shop&&ib('Details for '+r.n,'M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4',()=>openEdit(r.i)),
+      h('button',{class:'body',type:'button','aria-label':(shop?(r.d?'Unmark ':'Tick off '):'Edit ')+r.n,onclick:()=>shop?tickItem(r.i):openEdit(r.i)},h('div',{class:'nm'},r.n),meta&&h('div',{class:'meta'},meta)),
       !shop&&ib('Delete '+r.n,'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v6M14 11v6',()=>delItem(r.i)));
   })();return hd?[hd,el]:[el]}):[h('div',{id:'empty'},vis.length?'Everything is in your cart.':'Nothing yet. Add an item below.')]));
 }

@@ -544,6 +544,18 @@ function openSettings(){
           h('input',{class:'ai',value:e.a,maxlength:20,'aria-label':'Aisle for '+e.g+' at '+e.s,onchange:ev=>{setAisleMap(e.s,e.g,ev.target.value.trim());paint();render()}}),
           h('button',{type:'button',class:'x ghost','aria-label':'Remove aisle for '+e.g+' at '+e.s,onclick:()=>{setAisleMap(e.s,e.g,'');paint();render()}},'Remove'))):[h('div',{class:'hint'},'Learned when you give an item a store, a group and an aisle.')]))};
       box.replaceChildren(h('label',{},'Aisle by group and store'),ls);paint();return box})(),
+    (()=>{let box;const msg=h('div',{class:'hint'}),fi=h('input',{type:'file',accept:'.json,application/json',hidden:true});
+      const exp=()=>{const recs=[...Object.values(items),...Object.values(hist).map(hrec),...Object.values(hs).map(srec),...Object.values(gr).map(grec),...Object.values(am).map(arec),...Object.values(rc).map(rrec)];
+        const blob=new Blob([JSON.stringify({app:'provisions',v:1,saved:new Date().toISOString(),recs})],{type:'application/json'}),u=URL.createObjectURL(blob),
+          a=h('a',{href:u,download:'provisions-backup-'+new Date().toISOString().slice(0,10)+'.json'});document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+        msg.textContent='Backup saved: '+Object.values(items).filter(r=>!r.x).length+' items, '+Object.values(hist).filter(e=>e.p&&!e.x).length+' staples, '+Object.values(rc).filter(r=>!r.x).length+' recipes.'};
+      fi.onchange=async()=>{const f=fi.files[0];fi.value='';if(!f)return;
+        try{const v=JSON.parse(await f.text());if(!v||v.app!=='provisions'||!Array.isArray(v.recs))throw 0;
+          const recs=toRecs(JSON.stringify(v.recs));if(!recs.length)throw 0;
+          const ch=merge(recs);render();msg.textContent=ch?'Restored from '+f.name+'. Newer changes on this phone were kept.':'Nothing to restore; this phone is already up to date.';
+          pub(allRecs()).then(setStatus)}
+        catch(e){msg.textContent='That file is not a Provisions backup.'}};
+      box=h('div',{class:'ms'},h('label',{},'Backup'),h('div',{class:'srow'},h('button',{type:'button',class:'ghost',style:'flex:1',onclick:exp},'Save backup'),h('button',{type:'button',class:'ghost',style:'flex:1',onclick:e=>{e.stopPropagation();fi.click()}},'Restore')),msg,fi);return box})(),
     h('div',{class:'acts'},h('span',{class:'sp'}),h('button',{type:'button',class:'pill',onclick:()=>d.close()},'Done'))));
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   d.setAttribute('tabindex','-1');d.showModal();d.focus();

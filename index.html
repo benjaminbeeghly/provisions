@@ -182,7 +182,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--accL);box-shadow:0 0 
 #shop[hidden]{display:none}
 #shop[aria-pressed=false] span:first-child,#shop[aria-pressed=true] span:last-child{background:var(--acc);color:var(--onacc);font-weight:600}
 .shop #list{padding-bottom:40px}
-.item{margin:0;border-radius:0;background:transparent!important;border:0;border-bottom:1px solid var(--line);box-shadow:none}
+.item{margin:0;border-radius:0;background:transparent!important;border:0;box-shadow:none}
 .body{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:38px;padding:4px 14px}
 .nm{font-size:16px;font-weight:500}
 .meta{white-space:nowrap;font-size:14px}
@@ -444,7 +444,7 @@ function draw(){
   $('#list').replaceChildren(...(todo.length?todo.flatMap((r,ix)=>{
     const k=sk(r),pv=ix?sk(todo[ix-1]):null,hd=[];
     if(!view&&(!pv||k.st!==pv.st))hd.push(h('div',{class:'grp'},k.st||'No store'));
-    if(k.ai&&(!pv||k.st!==pv.st||k.ai!==pv.ai))hd.push(h('div',{class:'grp ais'},/^\d+[a-z]?$/i.test(k.ai)?'Aisle '+k.ai:k.ai));
+    if(view&&k.ai&&(!pv||k.ai!==pv.ai))hd.push(h('div',{class:'grp ais'},/^\d+[a-z]?$/i.test(k.ai)?'Aisle '+k.ai:k.ai));
     const el=(()=>{
     const meta=r.q;
     return h('div',{class:'item'+(r.d?' done':''),'data-i':r.i},

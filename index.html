@@ -22,7 +22,6 @@ h1 svg{color:var(--acc);flex:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;min-width:44px;padding:0 12px;border-radius:10px}
 .pill{background:var(--acc);color:var(--onacc);font-weight:600}
 .ghost{border:1px solid var(--line)}
-#subrow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;color:var(--mut);font-size:14px}
 #sort{min-height:36px;min-width:0;font-size:14px;color:var(--mut);border:0;padding:0 4px}
 .cc{min-height:30px;padding:0 10px;font-size:14px;margin:0}
 .cc.on{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
@@ -204,7 +203,6 @@ input:focus,textarea:focus{outline:none;border-color:var(--accL);box-shadow:0 0 
 <header>
   <div class="top"><h1>Provisions<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="M12 9c-2.5 0-3.5-2-3.5-4 2.2 0 3.5 1.5 3.5 4z"/><path d="M12 9c2.5 0 3.5-2 3.5-4-2.2 0-3.5 1.5-3.5 4z"/><path d="M12 14c-2.5 0-3.5-2-3.5-4M12 14c2.5 0 3.5-2 3.5-4"/><path d="M12 19c-2.5 0-3.5-2-3.5-4M12 19c2.5 0 3.5-2 3.5-4"/><path d="M12 5V2.5"/></svg></h1><span id="dot" role="img" aria-label="Offline"></span><button class="ghost" id="recipe" type="button">Fare</button><button class="ghost" id="staples" type="button">Larder</button><button class="ghost" id="settings" type="button" aria-label="Settings">⚙</button></div>
   <div id="chips" role="tablist" aria-label="Store filter"></div>
-  <div id="subrow"><span id="sub"></span></div>
 </header>
 <button id="fab" type="button" aria-label="Add item">+</button>
 <button id="shop" type="button" aria-pressed="false" aria-label="Shop mode"><span>Plan</span><span>Shop</span></button>
@@ -435,7 +433,6 @@ function draw(){
     return view?(k.ai||'No aisle'):(k.st?k.st+' · '+(k.ai||'No aisle'):'No store')};
   document.body.classList.toggle('shop',shop);syncClr();$('#shop').setAttribute('aria-pressed',String(shop));
   const left=vis.filter(r=>!r.d).length;
-  $('#sub').textContent=vis.length?left+' to get'+(vis.length-left?' · '+(vis.length-left)+' in cart':''):'';
   $('#clear').hidden=!(showDone&&vis.some(r=>r.d));
   $('#list').replaceChildren(...(vis.length?vis.flatMap((r,ix)=>{
     const G=gl(r),hd=r.d?(ix&&vis[ix-1].d?null:h('div',{},h('hr',{class:'tline'}),h('button',{class:'tdiv',type:'button','aria-expanded':String(showDone),onclick:()=>{showDone=!showDone;draw()}},h('span',{},'In cart · '+vis.filter(x=>x.d).length),h('span',{class:'ch'},showDone?'▴':'▾')))):(G!==(ix?gl(vis[ix-1]):null)&&G!==undefined?h('div',{class:'grp'},G):null);const el=(()=>{

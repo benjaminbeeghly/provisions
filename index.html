@@ -29,6 +29,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-he
 .tdiv{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:40px;margin:0 0 4px;padding:0;background:none;border:0;color:var(--mut);font-size:13px}
 .tdiv .ch{color:var(--mut)}
 .grp{font-size:13px;font-weight:600;color:var(--mut);margin:14px 4px 2px;letter-spacing:.02em}
+#chips[hidden]{display:none}
 #chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px}
 #chips button{background:var(--chip);white-space:nowrap;min-height:36px;border-radius:18px}
 #chips button.sel{background:var(--accT);color:var(--acc);border:1px solid var(--accL);font-weight:600}
@@ -226,12 +227,16 @@ input:focus,textarea:focus{outline:none;border-color:var(--accL);box-shadow:0 0 
 <script>
 const $=s=>document.querySelector(s);
 const h=(t,a={},...k)=>{const e=document.createElement(t);for(const[n,v]of Object.entries(a)){if(n==='class')e.className=v;else if(n.startsWith('on'))e.addEventListener(n.slice(2),v);else if(v!==false&&v!=null)e.setAttribute(n,v===true?'':v)}for(const c of k.flat())if(c!=null&&c!==false)e.append(c);return e};
-const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k));if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+const DEMO=/[?&]demo\b/.test(location.search),DB={};
+const LS=(k,v)=>{if(DEMO){if(v===undefined)return k in DB?JSON.parse(JSON.stringify(DB[k])):null;if(v===null)delete DB[k];else DB[k]=v;return}try{if(v===undefined)return JSON.parse(localStorage.getItem(k));if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
 
 // ---- list key (the secret in the link) ----
-let key=(location.hash.match(/k=([a-z0-9]{16,})/)||[])[1]||LS('gl-key');
+if(DEMO){const t=Date.now(),I=(n,q,b,c,s,d)=>{const i=('d'+n.toLowerCase().replace(/[^a-z]/g,'')).slice(0,12)+'x1';return[i,{i,n,d:d||0,m:t,x:0,q,b,c,s}]};
+  DB['gl-items']=Object.fromEntries([I('Milk','1 gal','Organic Valley','Dairy',[['Giant','4']]),I('Eggs','1 dozen','','Dairy',[['Giant','4']]),I('Cheddar cheese','2 pack','Tillamook','Dairy',[['Giant','4']]),I('Bananas','','','Produce',[['Giant','Produce']]),I('Spinach','1 bag','','Produce',[['Giant','Produce']]),I('Chicken breasts','3 lb','','Meat',[['Giant','Meat'],['Costco','30']]),I('Pasta','2 box','Barilla','Pantry',[['Giant','7']]),I('Pasta sauce','1 jar','Rao\'s','Pantry',[['Giant','7']]),I('Olive oil','','Kirkland','Pantry',[['Costco','12']]),I('Paper towels','1 pack','','Household',[['Costco','22']]),I('Coffee','2 bag','','Pantry',[['Costco','14']]),I('Dish soap','','','Household',[]),I('Birthday candles','','','',[]),I('Butter','2 stick','','Dairy',[['Giant','4']],1),I('Rice','1 bag','','Pantry',[['Giant','7']],1)]);
+  if(/[?&]shop\b/.test(location.search))DB['gl-shop']=1;document.title='Provisions (demo)'}
+let key=DEMO?'demodemodemodemodemodemo':(location.hash.match(/k=([a-z0-9]{16,})/)||[])[1]||LS('gl-key');
 if(!key){key=[...crypto.getRandomValues(new Uint8Array(22))].map(x=>(x%36).toString(36)).join('')}
-LS('gl-key',key);try{history.replaceState(null,'','#k='+key)}catch(e){}
+if(!DEMO){LS('gl-key',key);try{history.replaceState(null,'','#k='+key)}catch(e){}}
 const BASE='https://ntfy.sh/glist-'+key;
 
 // ---- data ----
@@ -393,6 +398,7 @@ function ingLines(text){
 let online=false;
 function setStatus(v){online=v;const d=$('#dot');d.classList.toggle('on',v);d.setAttribute('aria-label',v?'Synced':'Offline')}
 async function pub(recs){
+  if(DEMO)return true;
   try{const out=[];let cur=[];const enc=new TextEncoder();
     for(const r of recs){const t=[...cur,r];if(cur.length&&enc.encode(JSON.stringify(t)).length>3500){out.push(cur);cur=[r]}else cur=t}
     if(cur.length)out.push(cur);
@@ -400,6 +406,7 @@ async function pub(recs){
     return true}catch(e){return false}
 }
 async function sync(){
+  if(DEMO)return;
   try{const r=await fetch(BASE+'/json?poll=1&since=all');if(!r.ok)throw 0;const rs=[];
     for(const l of(await r.text()).split('\n')){if(!l.trim())continue;try{const m=JSON.parse(l);if(m.event==='message')rs.push(...toRecs(m.message))}catch(e){}}
     const remote={};for(const x of rs)if(!(remote[x.i]>=x.m))remote[x.i]=x.m;
@@ -409,6 +416,7 @@ async function sync(){
 }
 let es;
 function live(){
+  if(DEMO)return;
   if(es)es.close();
   try{es=new EventSource(BASE+'/sse?since=all')}catch(e){return}
   es.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.event==='message'&&merge(toRecs(m.message)))render()}catch(x){}};
@@ -420,15 +428,16 @@ function edit(id,fn){const r=items[id];fn(r);r.m=Math.max(Date.now(),r.m+1);unhi
 let rq;const render=()=>{cancelAnimationFrame(rq);rq=requestAnimationFrame(draw)};
 const nat=(a,b)=>a.localeCompare(b,undefined,{numeric:true,sensitivity:'base'});
 let showDone=false,shop=!!LS('gl-shop');const ticks=[];
-const effMode=()=>'aisle';
+const effMode=()=>shop&&view?'aisle':'store';
 function draw(){
   const all=Object.values(items).filter(r=>!r.x);
   const stores=[...new Set(all.flatMap(r=>r.s.map(p=>p[0])))].sort(nat);
-  if(view&&!stores.includes(view))view='';
+  if(shop){if(!stores.includes(view))view=stores.includes(LS('gl-sv'))?LS('gl-sv'):(stores[0]||'')}else view='';
   $('#stores').replaceChildren(...knownStores().map(s=>h('option',{value:s})));
   $('#cats').replaceChildren(...knownCats().map(c=>h('option',{value:c})));
   $('#aisles').replaceChildren(...[...new Set(all.flatMap(r=>r.s.map(p=>p[1]).filter(Boolean)))].sort(nat).map(s=>h('option',{value:s})));
-  $('#chips').replaceChildren(...['',...stores].map(s=>h('button',{type:'button',class:s===view?'sel':'',role:'tab','aria-selected':s===view,onclick:()=>{view=s;draw()}},s||'All')));
+  $('#chips').hidden=!shop||!stores.length;
+  $('#chips').replaceChildren(...stores.map(s=>h('button',{type:'button',class:s===view?'sel':'',role:'tab','aria-selected':s===view,onclick:()=>{view=s;LS('gl-sv',s);draw()}},s)));
   const aisleOf=r=>{const p=r.s.find(p=>p[0]===view);return p?effAisle(r,p):''};
   const vis=all.filter(r=>!view||r.s.some(p=>p[0]===view)||!r.s.length);
   const mode=effMode();
@@ -443,7 +452,7 @@ function draw(){
   const todo=vis.filter(r=>!r.d);
   $('#list').replaceChildren(...(todo.length?todo.flatMap((r,ix)=>{
     const k=sk(r),pv=ix?sk(todo[ix-1]):null,hd=[];
-    if(!view&&(!pv||k.st!==pv.st))hd.push(h('div',{class:'grp'},k.st||'No store'));
+    if(!view&&stores.length&&(!pv||k.st!==pv.st))hd.push(h('div',{class:'grp'},k.st||'No store'));
     if(view&&k.ai&&(!pv||k.ai!==pv.ai))hd.push(h('div',{class:'grp ais'},/^\d+[a-z]?$/i.test(k.ai)?'Aisle '+k.ai:k.ai));
     const el=(()=>{
     const meta=r.q;
@@ -778,7 +787,7 @@ function openShare(){
 addEventListener('online',sync);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 draw();sync().then(live);
-if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))!DEMO&&navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>

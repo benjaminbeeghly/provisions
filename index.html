@@ -194,13 +194,13 @@ input:focus,textarea:focus{outline:none;border-color:var(--accL);box-shadow:0 0 
 #shop{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));height:44px;min-height:44px;min-width:0;padding:3px;display:flex;gap:2px;border-radius:999px;font-size:15px;background:var(--card);color:var(--mut);border:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.22)}
 #shop,#crt,#fab{z-index:6}
 #shop{max-width:calc(100vw - 136px);overflow:hidden}
-#shop .ps{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;border-radius:999px}
+#shop .ps{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;border-radius:999px;height:100%;min-width:0}
 #shop .ps::-webkit-scrollbar{display:none}
-#shop button{flex:0 0 auto;min-width:0;max-width:none;height:38px;min-height:0;padding:0 9px;border:0;border-radius:999px;background:transparent;color:inherit;font:inherit;white-space:nowrap}
+#shop button{flex:0 0 auto;min-width:0;max-width:none;height:auto;min-height:0;padding:0 9px;border:0;border-radius:999px;background:transparent;color:inherit;font:inherit;white-space:nowrap}
 #shop button[aria-pressed=true]{background:var(--acc);color:var(--onacc);font-weight:600}
-#shop::before,#shop::after{content:"";position:absolute;top:0;bottom:0;width:26px;pointer-events:none;opacity:0;transition:opacity .15s;z-index:1}
-#shop::before{left:0;background:linear-gradient(90deg,color-mix(in srgb,var(--fg) 24%,transparent),transparent)}
-#shop::after{right:0;background:linear-gradient(270deg,color-mix(in srgb,var(--fg) 24%,transparent),transparent)}
+#shop::before,#shop::after{content:"";position:absolute;top:0;bottom:0;width:36px;pointer-events:none;opacity:0;transition:opacity .15s;z-index:1}
+#shop::before{left:0;border-radius:999px 0 0 999px;border-left:2px solid var(--acc);background:linear-gradient(90deg,color-mix(in srgb,var(--acc) 34%,transparent),transparent)}
+#shop::after{right:0;border-radius:0 999px 999px 0;border-right:2px solid var(--acc);background:linear-gradient(270deg,color-mix(in srgb,var(--acc) 34%,transparent),transparent)}
 #shop.l::before,#shop.r::after{opacity:1}
 #shop[hidden]{display:none}
 .shop #list{padding-bottom:40px}

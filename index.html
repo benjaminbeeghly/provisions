@@ -440,10 +440,9 @@ function draw(){
   const todo=vis.filter(r=>!r.d);
   $('#list').replaceChildren(...(todo.length?todo.flatMap((r,ix)=>{
     const G=gl(r),hd=G!==(ix?gl(todo[ix-1]):null)&&G!==undefined?h('div',{class:'grp'},G):null;const el=(()=>{
-    const meta=(shop?[r.q]:view?[r.q,r.b,mode==='cat'?'':cat(r)]:[r.q,r.s.map(p=>p[0]).join(' / ')]).filter(Boolean).join(' · ');
+    const meta=r.q;
     return h('div',{class:'item'+(r.d?' done':''),'data-i':r.i},
-      h('button',{class:'body',type:'button','aria-label':(shop?(r.d?'Unmark ':'Tick off '):'Edit ')+r.n,onclick:()=>shop?tickItem(r.i):openEdit(r.i)},h('div',{class:'nm'},r.n),meta&&h('div',{class:'meta'},meta)),
-      !shop&&ib('Delete '+r.n,'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v6M14 11v6',()=>delItem(r.i)));
+      h('button',{class:'body',type:'button','aria-label':(shop?(r.d?'Unmark ':'Tick off '):'Edit ')+r.n,onclick:()=>shop?tickItem(r.i):openEdit(r.i)},h('div',{class:'nm'},r.n),meta&&h('div',{class:'meta'},meta)));
   })();return hd?[hd,el]:[el]}):[h('div',{id:'empty'},vis.length?'Everything is in your cart.':'Nothing yet. Add an item below.')]));
 }
 const lastA={};
@@ -515,7 +514,8 @@ function openEdit(id,sd){
       edit(id,x=>{x.n=nm.value.trim()||x.n;x.q=cl(qf.get(),20);x.b=b.value.trim();x.c=grp.trim();x.s=rows.filter(p=>p[0].trim()).map(p=>[canon(p[0].trim()),p[1].trim()])});learn(items[id]);{const nn=items[id].n;if(stp!==isStaple(nn))setStaple(nn,stp)}done()}},
     h('div',{class:'dtop'},h('span',{},'Item details'),h('button',{type:'button',class:'x','aria-label':'Close without saving',onclick:()=>{d.close();if(sd)openStaples()}},'✕')),
     h('div',{class:'r1'},nm,qf.el),sp.el,gp.el,ar,lf('Brand',b),sb,
-    h('div',{class:'acts two'},h('button',{type:'submit',class:'ghost'},'Save & close'),h('button',{type:'submit',class:'pill',onclick:()=>{again=true}},'Save & add another'))));
+    h('div',{class:'acts two'},h('button',{type:'submit',class:'ghost'},'Save & close'),h('button',{type:'submit',class:'pill',onclick:()=>{again=true}},'Save & add another')),
+    !sd&&items[id]?h('button',{type:'button',class:'ghost',style:'width:100%;margin-top:4px;border:0;color:#d9776e',onclick:()=>{d.close();delItem(id)}},'Delete item'):null));
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   d.setAttribute('tabindex','-1');if(!d.open)d.showModal();d.focus();if(sd&&!sd.n)nm.focus();
 }

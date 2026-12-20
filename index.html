@@ -503,18 +503,18 @@ function ingLines(text){
 }
 
 // ---- sync (ntfy) ----
-let online=false,pend=0,retryT=0,lastErr='',esT=0;
-const netErr=()=>navigator.onLine?'could not reach ntfy':'offline';
+let online=false,pend=0,retryT=0,lastErr='',esT=0,qr=0,qT=0;
+const netErr=e=>navigator.onLine?'could not reach ntfy'+(e&&e.message?': '+e.message:''):'offline';
 function setStatus(v){if(DEMO)return;online=v;const d=$('#dot'),m=$('#syncmsg');d.classList.toggle('on',v);d.classList.toggle('bad',!v);d.setAttribute('aria-label',v?'Synced':'Sync not working');
-  if(v){clearTimeout(pend);pend=0;m.hidden=true;clearInterval(retryT);retryT=0}
-  else{m.querySelector('span').textContent="Sync isn't working"+(lastErr?' ('+lastErr+')':'')+'. Changes are saved on this device.';if(m.hidden&&!pend)pend=setTimeout(()=>{pend=0;m.hidden=false},3000);if(!retryT)retryT=setInterval(()=>{if(!document.hidden)sync()},30000)}}
+  if(v){qr=0;clearTimeout(qT);qT=0;clearTimeout(pend);pend=0;m.hidden=true;clearInterval(retryT);retryT=0}
+  else{m.querySelector('span').textContent="Sync isn't working"+(lastErr?' ('+lastErr+')':'')+'. Changes are saved on this device.';if(qr<2&&!qT){const d=qr?6000:2000;qr++;qT=setTimeout(()=>{qT=0;sync()},d)}if(m.hidden&&!pend)pend=setTimeout(()=>{pend=0;m.hidden=false},10000);if(!retryT)retryT=setInterval(()=>{if(!document.hidden)sync()},30000)}}
 async function pub(recs){
   if(DEMO)return true;
   try{const out=[];let cur=[];const enc=new TextEncoder();
     for(const r of recs){const t=[...cur,r];if(cur.length&&enc.encode(JSON.stringify(t)).length>3500){out.push(cur);cur=[r]}else cur=t}
     if(cur.length)out.push(cur);
     for(const c of out){const x=await fetch(BASE,{method:'POST',body:JSON.stringify(c)});if(!x.ok){lastErr='ntfy returned '+x.status;return false}}
-    return true}catch(e){lastErr=netErr();return false}
+    return true}catch(e){lastErr=netErr(e);return false}
 }
 async function sync(){
   if(DEMO)return;
@@ -523,7 +523,7 @@ async function sync(){
     const remote={};for(const x of rs)if(!(remote[x.i]>=x.m))remote[x.i]=x.m;
     if(merge(rs))render();
     const need=allRecs().filter(x=>!(remote[x.i]>=x.m));
-    setStatus(need.length?await pub(need):true)}catch(e){if(e!==0)lastErr=netErr();setStatus(false)}
+    setStatus(need.length?await pub(need):true)}catch(e){if(e!==0)lastErr=netErr(e);setStatus(false)}
 }
 let es;
 function live(){

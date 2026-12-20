@@ -371,6 +371,8 @@ function parse(line){
     q=q.replace(/([a-z]+)$/i,u=>SH[u.toLowerCase()]||u.toLowerCase());
     s=s.slice(0,m.index)+' '+s.slice(m.index+m[0].length);if(hasU)s=s.replace(/^\s*of\s+/i,' ')}
   let n=s.replace(/\s+/g,' ').trim()||line.trim();
+  q=q.replace(/(\d)([a-z])/i,'$1 $2');
+  if(/(?:lb|oz|kg|g|L|ml|gal|qt|pt)$/.test(q))n=n.replace(/^(?:bags?|sacks?|boxe?s?|containers?|cartons?|jars?|bottles?|cans?|tubs?|jugs?|packs?|packages?)(?:\s+of)?\s+(?=\S)/i,'').replace(/\s+(?:bags?|sacks?|boxe?s?|containers?|cartons?|jugs?|tubs?)$/i,'')||n;
   if(!b)({n,b}=splitNB(n));
   return{n,q,b,s:st.filter(p=>p[0])};
 }

@@ -18,7 +18,7 @@ h1{font-size:20px;margin:0;display:flex;align-items:center;gap:6px}
 h1 svg{color:var(--acc);flex:none}
 #dot{width:8px;height:8px;border-radius:50%;background:var(--mut);margin-right:auto;flex:none}
 .top .ghost{min-height:40px}
-#settings{display:flex;align-items:center;justify-content:center;padding:0 11px}#settings svg{display:block}
+
 #storesel[hidden]{display:none}
 #storesel{display:flex;align-items:center;gap:6px;justify-content:center}
 #storesel .sv{min-width:0}
@@ -242,11 +242,12 @@ dialog{border-color:transparent}
 .irow input[type=checkbox]{-webkit-appearance:none;appearance:none;width:26px;height:26px;min-height:26px;padding:0;border:0;border-radius:7px;background:var(--fill2)}
 .irow input[type=checkbox]:checked{background-color:var(--acc);background-size:80%;background-position:center;background-repeat:no-repeat;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E")}
 @media(prefers-color-scheme:dark){.irow input[type=checkbox]:checked{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2310200f' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E")}}
+#recipe,#staples,#settings{width:40px;min-width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--mut)}#recipe[hidden],#staples[hidden]{display:none}.top svg{display:block}
 </style>
 </head>
 <body>
 <header>
-  <div class="top"><h1>Provisions</h1><span id="dot" role="img" aria-label="Offline"></span><button class="ghost" id="recipe" type="button">Fare</button><button class="ghost" id="staples" type="button">Larder</button><button id="storesel" class="ghost" type="button" hidden aria-haspopup="dialog"></button><button class="ghost" id="settings" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="M12 9c-2.5 0-3.5-2-3.5-4 2.2 0 3.5 1.5 3.5 4z"/><path d="M12 9c2.5 0 3.5-2 3.5-4-2.2 0-3.5 1.5-3.5 4z"/><path d="M12 14c-2.5 0-3.5-2-3.5-4M12 14c2.5 0 3.5-2 3.5-4"/><path d="M12 19c-2.5 0-3.5-2-3.5-4M12 19c2.5 0 3.5-2 3.5-4"/><path d="M12 5V2.5"/></svg></button></div>
+  <div class="top"><h1>Provisions</h1><span id="dot" role="img" aria-label="Offline"></span><button class="ghost" id="recipe" type="button" aria-label="Fare"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5V21.5"/><path d="M9 8h6"/></svg></button><button class="ghost" id="staples" type="button" aria-label="Larder"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg></button><button id="storesel" class="ghost" type="button" hidden aria-haspopup="dialog"></button><button class="ghost" id="settings" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
 <div id="syncmsg" role="status" hidden><span>Sync isn't working. Changes are saved on this device.</span><button type="button">Retry</button></div>
 </header>
 <button id="fab" type="button" aria-label="Add item">+</button>

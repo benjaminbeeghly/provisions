@@ -546,9 +546,10 @@ function openSettings(){
       box.replaceChildren(h('label',{},'Aisle by group and store'),ls);paint();return box})(),
     (()=>{let box;const msg=h('div',{class:'hint'}),fi=h('input',{type:'file',accept:'.json,application/json',hidden:true});
       const exp=()=>{const recs=[...Object.values(items),...Object.values(hist).map(hrec),...Object.values(hs).map(srec),...Object.values(gr).map(grec),...Object.values(am).map(arec),...Object.values(rc).map(rrec)];
-        const blob=new Blob([JSON.stringify({app:'provisions',v:1,saved:new Date().toISOString(),recs})],{type:'application/json'}),u=URL.createObjectURL(blob),
-          a=h('a',{href:u,download:'provisions-backup-'+new Date().toISOString().slice(0,10)+'.json'});document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
-        msg.textContent='Backup saved: '+Object.values(items).filter(r=>!r.x).length+' items, '+Object.values(hist).filter(e=>e.p&&!e.x).length+' staples, '+Object.values(rc).filter(r=>!r.x).length+' recipes.'};
+        const nm='provisions-backup-'+new Date().toISOString().slice(0,10)+'.json',blob=new Blob([JSON.stringify({app:'provisions',v:1,saved:new Date().toISOString(),recs})],{type:'application/json'}),file=new File([blob],nm,{type:'application/json'});
+        const dl=()=>{const u=URL.createObjectURL(blob),a=h('a',{href:u,download:nm});document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)};
+        const done=()=>{msg.textContent='Backup saved: '+Object.values(items).filter(r=>!r.x).length+' items, '+Object.values(hist).filter(e=>e.p&&!e.x).length+' staples, '+Object.values(rc).filter(r=>!r.x).length+' recipes.'};
+        if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file],title:'Provisions backup'}).then(done).catch(e=>{if(e&&e.name!=='AbortError'){dl();done()}});else{dl();done()}};
       fi.onchange=async()=>{const f=fi.files[0];fi.value='';if(!f)return;
         try{const v=JSON.parse(await f.text());if(!v||v.app!=='provisions'||!Array.isArray(v.recs))throw 0;
           const recs=toRecs(JSON.stringify(v.recs));if(!recs.length)throw 0;

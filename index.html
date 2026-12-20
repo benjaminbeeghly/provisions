@@ -562,7 +562,7 @@ function usedCats(){const m=new Map();const add=c=>{c=(c||'').trim();if(!c)retur
 const knownCats=usedCats;
 function orderedCats(){const rk=c=>{const e=gr[c.toLowerCase()];return e&&e.o!=null?e.o:1e6};return usedCats().sort((a,b)=>rk(a)-rk(b)||nat(a,b))}
 const usedG=c=>Object.values(items).some(r=>!r.x&&low(r.c)===low(c));
-function setGroupOrder(names){const l=[...names,...orderedCats().filter(c=>!names.some(x=>low(x)===low(c)))],ch=[];
+function setGroupOrder(names){const l=names,ch=[];
   l.forEach((c,ix)=>{const k=c.toLowerCase(),o=gr[k];if(!o||o.o!==ix){gr[k]={n:o?o.n:c,m:Math.max(Date.now(),(o?o.m:0)+1),x:o?o.x:0,o:ix};ch.push(grec(gr[k]))}});
   if(ch.length){LS('gl-gr',gr);pub(ch).then(setStatus)}}
 function setStoreOrder(names){const ch=[];names.forEach((c,ix)=>{const k=c.toLowerCase(),o=hs[k];if(!o||o.o!==ix){hs[k]={n:o?o.n:c,m:Math.max(Date.now(),(o?o.m:0)+1),x:o?o.x:0,o:ix};ch.push(srec(hs[k]))}});
@@ -700,7 +700,7 @@ function openSettings(){
       up=()=>{hd.removeEventListener('pointermove',mvf);hd.removeEventListener('pointerup',up);hd.removeEventListener('pointercancel',up);row.style.transform='';row.classList.remove('lift');commit()};
       hd.addEventListener('pointermove',mvf);hd.addEventListener('pointerup',up);hd.addEventListener('pointercancel',up)};
     const key=(row,e)=>{const d=e.key==='ArrowUp'?-1:e.key==='ArrowDown'?1:0;if(!d)return;e.preventDefault();const o=drags(),i=o.indexOf(row),t=o[i+d];if(!t)return;d<0?ls.insertBefore(row,t):ls.insertBefore(t,row);ord(drags().map(x=>x.dataset.n));paint();render();const nb=[...ls.querySelectorAll('.hd')].find(b=>b.dataset.n===row.dataset.n);if(nb)nb.focus()};
-    const paint=()=>ls.replaceChildren(...(names().length?names().map(n=>{const c=count(n),can=ord&&(c>0||title==='Stores'),row=h('div',{class:'mrow'+(can?' dr':''),'data-n':n},h('span',{class:'mn'},n),
+    const paint=()=>ls.replaceChildren(...(names().length?names().map(n=>{const c=count(n),can=!!ord,row=h('div',{class:'mrow'+(can?' dr':''),'data-n':n},h('span',{class:'mn'},n),
       c?h('span',{class:'mc'},c+(c===1?' item':' items')):h('button',{type:'button',class:'x ghost','aria-label':'Remove '+n,onclick:()=>{del(n);paint();render()}},'Remove'));
       if(can){const hd=h('button',{type:'button',class:'hd','aria-label':'Reorder '+n+'. Drag, or use up and down arrows.','data-n':n});hd.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14M5 15h14"/></svg>';
         hd.addEventListener('pointerdown',e=>grab(row,e));hd.addEventListener('keydown',e=>key(row,e));row.append(hd)}
@@ -725,7 +725,7 @@ function openSettings(){
         catch(e){msg.textContent='That file is not a Provisions backup.'}};
       box=h('div',{class:'ms'},h('div',{class:'srow'},h('button',{type:'button',class:'ghost',style:'flex:1',onclick:exp},'Save backup'),h('button',{type:'button',class:'ghost',style:'flex:1',onclick:e=>{e.stopPropagation();fi.click()}},'Restore')),msg,fi);return box};
   const B={stores:['Stores',()=>sect('Stores',knownStores,nS,v=>setStore(knownStores().find(x=>low(x)===low(v))||v,0),v=>forgetStore(v),setStoreOrder),()=>knownStores().length],
-    groups:['Groups',()=>sect('Groups',()=>{const o=orderedCats();return[...o.filter(usedG),...o.filter(c=>!usedG(c))]},nG,v=>setGroup(usedCats().find(x=>low(x)===low(v))||v,0),v=>dropGroup(v),setGroupOrder),()=>usedCats().length],
+    groups:['Groups',()=>sect('Groups',orderedCats,nG,v=>setGroup(usedCats().find(x=>low(x)===low(v))||v,0),v=>dropGroup(v),setGroupOrder),()=>usedCats().length],
     aisles:['Aisles',aislesB,()=>Object.values(am).filter(e=>!e.x).length],backup:['Backup & restore',backupB,()=>'']};
   const show=(...n)=>{d.replaceChildren(h('div',{class:'sset'},...n));if(!d.open){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();d.setAttribute('tabindex','-1');d.showModal();d.focus()}};
   const head=(t,back)=>h('div',{class:'sh'},back?h('button',{type:'button',class:'x','aria-label':'Back',onclick:e=>{e.stopPropagation();go('menu')}},'\u2039'):null,h('span',{class:'st'},t),h('button',{type:'button',class:'x cl','aria-label':'Close',onclick:()=>d.close()},'\u2715'));

@@ -60,9 +60,10 @@ form#add:not(.closed) #line{order:0}form#add:not(.closed) #xadd{order:1}form#add
 form#add.closed #xadd{display:none}
 #fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:44px;height:44px;border-radius:50%;background:var(--acc);color:var(--bg);font-size:28px;line-height:1;border:0;box-shadow:0 2px 8px rgba(0,0,0,.4);display:grid;place-items:center;padding:0}
 #fab[hidden]{display:none}
-#clr{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:44px;height:44px;border-radius:50%;background:var(--card);color:var(--mut);border:1px solid var(--line);display:grid;place-items:center;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.3)}
-#clr[hidden]{display:none}
-#clr svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#clr,#und{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:44px;height:44px;border-radius:50%;background:var(--card);color:var(--mut);border:1px solid var(--line);display:grid;place-items:center;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+#clr[hidden],#und[hidden]{display:none}
+#und:disabled{opacity:.4}
+#clr svg,#und svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .btn-danger{background:#b4443c;color:#fff;font-weight:600}
 dialog{border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--fg);width:min(92vw,460px);padding:14px;max-height:90vh;overflow:auto}
 .irow{display:flex;gap:6px;align-items:center;margin:6px 0}
@@ -201,6 +202,7 @@ form#add:not(.closed){background:radial-gradient(90% 30% at 88% 0,rgba(110,190,1
   <div id="subrow"><span id="sub"></span><button class="ghost" id="shop" type="button" aria-pressed="false">Shop</button></div>
 </header>
 <button id="fab" type="button" aria-label="Add item">+</button>
+<button id="und" type="button" aria-label="Undo last tick" hidden disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.500a5.500 5.500 0 0 1 0 11H11"/></svg></button>
 <button id="clr" type="button" aria-label="Clear list" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v6M14 11v6"/></svg></button>
 <main><div id="list"></div><button class="ghost" id="clear" type="button" hidden>Clear cart</button></main>
 <form id="add" class="closed"><div id="sug" hidden></div><div id="toast" hidden role="status"></div><textarea id="line" rows="1" placeholder="Add an item (press Enter)" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" aria-label="Add item"></textarea><button id="xadd" type="button" aria-label="Close">✕</button></form>
@@ -402,7 +404,7 @@ function edit(id,fn){const r=items[id];fn(r);r.m=Math.max(Date.now(),r.m+1);unhi
 // ---- view ----
 let rq;const render=()=>{cancelAnimationFrame(rq);rq=requestAnimationFrame(draw)};
 const nat=(a,b)=>a.localeCompare(b,undefined,{numeric:true,sensitivity:'base'});
-let showDone=false,shop=!!LS('gl-shop');
+let showDone=false,shop=!!LS('gl-shop');const ticks=[];
 const effMode=()=>'aisle';
 function draw(){
   const all=Object.values(items).filter(r=>!r.x);
@@ -439,7 +441,7 @@ function draw(){
   })();return r.d&&!showDone?(hd?[hd]:[]):hd?[hd,el]:[el]}):[h('div',{id:'empty'},'Nothing yet. Add an item below.')]));
 }
 const lastA={};
-function tickItem(id){const r=items[id];if(!r)return;const on=!r.d;edit(id,x=>x.d=x.d?0:1);
+function tickItem(id){const r=items[id];if(!r)return;const on=!r.d;ticks.push({id,prev:r.d?1:0});if(ticks.length>30)ticks.shift();edit(id,x=>x.d=x.d?0:1);
   if(!on||!view)return;const p=r.s.find(p=>p[0]===view);if(!p)return;
   const a=effAisle(r,p);if(a){lastA[view]=a;return}askAisle(id,view)}
 function askAisle(id,store){const r=items[id],d=$('#dlg'),stop=e=>e.preventDefault();
@@ -628,7 +630,7 @@ line.addEventListener('beforeinput',e=>{if(e.inputType==='insertLineBreak'){e.pr
 line.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#add').requestSubmit()}});
 line.addEventListener('beforeinput',e=>{if(e.inputType==='insertLineBreak'){e.preventDefault();$('#add').requestSubmit()}});
 const addForm=$('#add'),fab=$('#fab');
-const syncClr=()=>{$('#clr').hidden=shop||!addForm.classList.contains('closed')||!Object.values(items).some(r=>!r.x)};
+const syncClr=()=>{const closed=addForm.classList.contains('closed');$('#clr').hidden=shop||!closed||!Object.values(items).some(r=>!r.x);const u=$('#und');u.hidden=!shop||!closed;u.disabled=!ticks.some(t=>items[t.id]&&!items[t.id].x)};
 const closeAdd=()=>{line.value='';grow();sug.hidden=true;addForm.classList.add('closed');fab.hidden=false;syncClr();if(document.activeElement===line)line.blur()};
 const openAdd=()=>{addForm.classList.remove('closed');fab.hidden=true;syncClr();line.focus()};
 fab.addEventListener('click',openAdd);
@@ -721,6 +723,7 @@ $('#dlg').addEventListener('click',e=>{const d=e.currentTarget,r=d.getBoundingCl
  L.addEventListener('pointerup',end);L.addEventListener('pointercancel',()=>reset())}
 $('#settings').addEventListener('click',openSettings);
 $('#staples').addEventListener('click',openStaples);
+$('#und').addEventListener('click',()=>{let t;while((t=ticks.pop())){const r=items[t.id];if(r&&!r.x){edit(t.id,x=>x.d=t.prev);break}}syncClr()});
 $('#clr').addEventListener('click',()=>{
   const live=Object.values(items).filter(r=>!r.x);if(!live.length)return;const n=live.length,d=live.filter(r=>r.d).length,dl=$('#dlg');
   dlgShow(h('div',{class:'keep'},h('div',{style:'font-weight:600;font-size:17px;margin:2px 0 6px'},'Clear the whole list?'),

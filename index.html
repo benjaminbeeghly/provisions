@@ -587,6 +587,7 @@ function openSettings(){
           pub(allRecs()).then(setStatus)}
         catch(e){msg.textContent='That file is not a Provisions backup.'}};
       box=h('div',{class:'ms'},h('label',{},'Backup'),h('div',{class:'srow'},h('button',{type:'button',class:'ghost',style:'flex:1',onclick:exp},'Save backup'),h('button',{type:'button',class:'ghost',style:'flex:1',onclick:e=>{e.stopPropagation();fi.click()}},'Restore')),msg,fi);return box})(),
+    h('div',{class:'ms'},h('label',{},'Demo'),h('div',{class:'srow'},h('button',{type:'button',class:'ghost',style:'flex:1',onclick:()=>{location.href=location.pathname+(DEMO?'':'?demo')}},DEMO?'Exit demo':'Open demo'))),
     h('div',{class:'acts'},h('span',{class:'sp'}),h('button',{type:'button',class:'pill',onclick:()=>d.close()},'Done'))));
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   d.setAttribute('tabindex','-1');d.showModal();d.focus();

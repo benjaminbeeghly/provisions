@@ -324,13 +324,15 @@ function merge(recs){let ch=false;for(const r of recs){
 for(const r of Object.values(items))remember(r);
 
 // ---- parsing: "Ground beef 2 lb (Brand) @Wegmans/Meat @Costco/12" ----
+function splitNB(v){const i=v.indexOf(':'),r=i>0?v.slice(i+1).trim():'';return r?{n:v.slice(0,i).trim(),b:r}:{n:v.trim(),b:''}}
 function parse(line){
   let s=' '+line+' ',b='',st=[];
   s=s.replace(/\(([^)]*)\)/,(_,x)=>{b=x.trim();return' '});
   s=s.replace(/\s@(\S+)/g,(_,x)=>{const[a,...r]=x.split('/');st.push([a.replace(/_/g,' '),r.join('/').replace(/_/g,' ')]);return' '});
   let q='';const ms=[...s.matchAll(/(?:^|\s)(x\d+|\d+(?:\.\d+)?(?:\s*(?:lbs?|oz|kg|g|l|ml|ct|pk|pack|dozen|doz|gal|qt|pt|cups?|tbsp|tsp|cans?|bags?|box|boxes|bunch|loaf|jars?|bottles?))?)(?=\s|$)/gi)];
   if(ms.length){const m=ms[ms.length-1];q=m[1].replace(/^x/i,'×').replace(/\s+/g,' ');s=s.slice(0,m.index)+' '+s.slice(m.index+m[0].length)}
-  const n=s.replace(/\s+/g,' ').trim()||line.trim();
+  let n=s.replace(/\s+/g,' ').trim()||line.trim();
+  if(!b)({n,b}=splitNB(n));
   return{n,q,b,s:st.filter(p=>p[0])};
 }
 const canon=n=>{const l=n.toLowerCase();for(const r of Object.values(items))for(const p of r.s)if(p[0].toLowerCase()===l)return p[0];return n};
@@ -533,9 +535,7 @@ function qfield(val,label,onchange){
   return{el:h('div',{class:'qf'},ni,us,ui),get,ni}}
 function openEdit(id,sd){
   const r=sd?{n:sd.n||'',q:sd.q||'',b:sd.b||'',c:sd.c||'',s:(sd.s||[]).map(p=>[...p])}:items[id],d=$('#dlg');let rows=r.s.map(p=>[...p]),grp=r.c||'';const reg=[];
-  const nm=h('input',{value:r.n,maxlength:80,required:true,placeholder:'Item','aria-label':'Item'}),qf=qfield(r.q,'Quantity'),q=qf.ni,b=h('input',{value:r.b,maxlength:40,placeholder:'Brand','aria-label':'Brand',list:'brandl',autocomplete:'off'}),bdl=h('datalist',{id:'brandl'});
-  const brandsFor=()=>{const k=nm.value.trim().toLowerCase(),e=hist[k];return uniqB([...(e?(e.bl||[e.b]):[]),...Object.values(items).filter(x=>!x.x&&x.n.toLowerCase()===k).map(x=>x.b)])};
-  const pb=()=>bdl.replaceChildren(...brandsFor().map(v=>h('option',{value:v})));nm.addEventListener('input',pb);pb();
+  const nm=h('input',{value:r.n+(r.b?': '+r.b:''),maxlength:120,required:true,placeholder:'Item or Item: Brand','aria-label':'Item, optionally followed by a colon and brand'}),qf=qfield(r.q,'Quantity'),q=qf.ni;
   let again=false,stp=sd?true:isStaple(r.n);const ar=h('div',{class:'col'});
   const sb=h('button',{type:'button',class:'ghost stp',onclick:()=>{stp=!stp;ps()}});
   const ps=()=>{sb.setAttribute('aria-pressed',String(stp));sb.replaceChildren(h('span',{},(stp?'\u2605':'\u2606')+'  Staple'),h('span',{class:'sh'},'Offer when adding staples'))};ps();
@@ -548,15 +548,15 @@ function openEdit(id,sd){
   const se=h('div',{class:'hint',style:'color:#d9776e;margin:-4px 0 6px',hidden:true},'Choose a store');
   const done=()=>{d.close();if(again){again=false;if(sd){openEdit(null,{})}else{line.value='';openAdd()}}else if(sd)openStaples()};
   d.replaceChildren(h('form',{onsubmit:e=>{e.preventDefault();
-      if(sd){const N0=nm.value.trim();if(!N0)return;const N=N0[0].toUpperCase()+N0.slice(1,80),k=N.toLowerCase(),sv=rows.filter(p=>p[0].trim()).map(p=>[canon(p[0].trim()),p[1].trim()]);
+      if(sd){const nb=splitNB(nm.value),N0=nb.n;if(!N0)return;const N=N0[0].toUpperCase()+N0.slice(1,80),k=N.toLowerCase(),sv=rows.filter(p=>p[0].trim()).map(p=>[canon(p[0].trim()),p[1].trim()]);
         if(!sv.length){se.hidden=false;again=false;return}
         if(sd.n&&sd.n.toLowerCase()!==k)setStaple(sd.n,0);
-        const o=hist[k],rec={n:N,q:cl(qf.get(),20),b:b.value.trim(),c:grp.trim(),s:sv};
+        const o=hist[k],rec={n:N,q:cl(qf.get(),20),b:nb.b,c:grp.trim(),s:sv};
         hist[k]={...(o||{}),...rec,m:Math.max(Date.now(),(o?o.m:0)+1),p:stp?1:0,x:0,bl:uniqB([rec.b,...(o&&(o.bl||[o.b])||[])])};unhide(sv);learn(rec);saveHist();pub([hrec(hist[k])]).then(setStatus);done();return}
       if(!rows.some(p=>p[0].trim())){se.hidden=false;again=false;return}
-      edit(id,x=>{x.n=nm.value.trim()||x.n;x.q=cl(qf.get(),20);x.b=b.value.trim();x.c=grp.trim();x.s=rows.filter(p=>p[0].trim()).map(p=>[canon(p[0].trim()),p[1].trim()])});learn(items[id]);{const nn=items[id].n;if(stp!==isStaple(nn))setStaple(nn,stp)}done()}},
+      const nb=splitNB(nm.value);edit(id,x=>{x.n=nb.n||x.n;x.q=cl(qf.get(),20);x.b=nb.n?nb.b:x.b;x.c=grp.trim();x.s=rows.filter(p=>p[0].trim()).map(p=>[canon(p[0].trim()),p[1].trim()])});learn(items[id]);{const nn=items[id].n;if(stp!==isStaple(nn))setStaple(nn,stp)}done()}},
     h('div',{class:'dtop'},h('span',{},'Item details'),h('button',{type:'button',class:'x','aria-label':'Close without saving',onclick:()=>{d.close();if(sd)openStaples()}},'✕')),
-    h('div',{class:'r1'},nm,qf.el),sp.el,se,gp.el,ar,lf('Brand',b),bdl,sb,
+    h('div',{class:'r1'},nm,qf.el),sp.el,se,gp.el,ar,sb,
     h('div',{class:'acts two'},h('button',{type:'submit',class:'ghost'},'Save & close'),h('button',{type:'submit',class:'pill',onclick:()=>{again=true}},'Save & add another')),
     !sd&&items[id]?h('button',{type:'button',class:'ghost',style:'width:100%;margin-top:4px;border:0;color:#d9776e',onclick:()=>{d.close();delItem(id)}},'Delete item'):null));
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
@@ -679,12 +679,12 @@ function showToast(ids,quiet){
 }
 function suggest(){
   const t=line.value.split(/[,\n]/).pop().trim().toLowerCase();
-  const l=e=>e.n.toLowerCase(),kk=e=>l(e)+'|'+(e.b||'').toLowerCase();
+  const l=e=>e.n.toLowerCase(),lb=e=>(e.n+(e.b?': '+e.b:'')).toLowerCase(),kk=e=>l(e)+'|'+(e.b||'').toLowerCase();
   const act=new Map(Object.values(items).filter(r=>!r.x&&!r.d).map(r=>[kk(r),r])),known=new Set(Object.keys(hist));
   const pool=Object.values(hist).filter(e=>!e.x).flatMap(e=>{const bs=uniqB([e.b,...(e.bl||[])]);return bs.length>1?bs.map(b=>({...e,b})):[e]});
   let c;
   if(t.length<4)c=[];
-  else{const f=[...pool,...CATALOG.filter(e=>!known.has(l(e)))].filter(e=>l(e).includes(t));c=[...f.filter(e=>l(e).startsWith(t)),...f.filter(e=>!l(e).startsWith(t))]}
+  else{const f=[...pool,...CATALOG.filter(e=>!known.has(l(e)))].filter(e=>lb(e).includes(t));c=[...f.filter(e=>lb(e).startsWith(t)),...f.filter(e=>!lb(e).startsWith(t))]}
 
   c=[...c.filter(e=>!act.has(kk(e))),...c.filter(e=>act.has(kk(e)))].slice(0,6);
   sug.hidden=!c.length||document.activeElement!==line;if(!sug.hidden)toast.hidden=true;

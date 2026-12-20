@@ -59,10 +59,14 @@ form#add:not(.closed) #line{order:0}form#add:not(.closed) #xadd{order:1}form#add
 form#add.closed #xadd{display:none}
 #fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:44px;height:44px;border-radius:50%;background:var(--acc);color:var(--onacc);font-size:28px;line-height:1;border:0;box-shadow:0 2px 8px rgba(0,0,0,.22);display:grid;place-items:center;padding:0}
 #fab[hidden]{display:none}
-#clr,#und{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:44px;height:44px;border-radius:50%;background:var(--card);color:var(--mut);border:1px solid var(--line);display:grid;place-items:center;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.3)}
-#clr[hidden],#und[hidden]{display:none}
+#clr,#und,#crt{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:44px;height:44px;border-radius:50%;background:var(--card);color:var(--mut);border:1px solid var(--line);display:grid;place-items:center;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+#clr[hidden],#und[hidden],#crt[hidden]{display:none}
+#crt{left:68px}
+#crt b{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--acc);color:var(--onacc);font-size:11px;font-weight:700;line-height:18px;text-align:center;box-sizing:border-box}
+.crow{display:flex;justify-content:space-between;gap:12px;width:100%;min-height:44px;align-items:center;padding:0 4px;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;color:var(--fg);font-size:16px;text-align:left}
+.crow .cq{color:var(--mut);font-size:14px;flex:none}
 #und:disabled{opacity:.4}
-#clr svg,#und svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#clr svg,#und svg,#crt svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .btn-danger{background:#b4443c;color:#fff;font-weight:600}
 dialog{border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--fg);width:min(92vw,460px);padding:14px;max-height:90vh;overflow:auto}
 .irow{display:flex;gap:6px;align-items:center;margin:6px 0}
@@ -159,7 +163,7 @@ h1{font-weight:650;letter-spacing:-.015em}
 .tline{border-top-color:rgba(255,255,255,.07)}
 .pill{background:var(--acc);color:var(--onacc)}
 .irow input[type=checkbox]{accent-color:#5a8a73}
-#fab,#clr,#und,#shop{box-shadow:0 2px 8px rgba(0,0,0,.4)}
+#fab,#clr,#und,#crt,#shop{box-shadow:0 2px 8px rgba(0,0,0,.4)}
 .pko.on,.cc.on,.chip.on{background:var(--accT);color:var(--acc)}
 #fab{background:var(--acc);color:var(--onacc)}
 dialog{background:#101514;border-color:rgba(255,255,255,.09);box-shadow:0 24px 60px rgba(0,0,0,.6)}
@@ -174,7 +178,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--accL);box-shadow:0 0 
 }
 
 #shop{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));height:44px;min-height:44px;min-width:0;padding:3px;display:flex;gap:2px;border-radius:999px;font-size:15px;background:var(--card);color:var(--mut);border:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.22)}
-#shop span{display:grid;place-items:center;padding:0 16px;border-radius:999px;min-width:56px}
+#shop span{display:grid;place-items:center;padding:0 12px;border-radius:999px;min-width:50px}
 #shop[hidden]{display:none}
 #shop[aria-pressed=false] span:first-child,#shop[aria-pressed=true] span:last-child{background:var(--acc);color:var(--onacc);font-weight:600}
 .shop #list{padding-bottom:40px}
@@ -207,8 +211,9 @@ input:focus,textarea:focus{outline:none;border-color:var(--accL);box-shadow:0 0 
 <button id="fab" type="button" aria-label="Add item">+</button>
 <button id="shop" type="button" aria-pressed="false" aria-label="Shop mode"><span>Plan</span><span>Shop</span></button>
 <button id="und" type="button" aria-label="Undo last tick" hidden disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.500a5.500 5.500 0 0 1 0 11H11"/></svg></button>
+<button id="crt" type="button" aria-label="Open cart" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.200l2.300 10.500h9.300L19.500 7H6"/><circle cx="9.500" cy="19" r="1.200"/><circle cx="16.500" cy="19" r="1.200"/></svg><b></b></button>
 <button id="clr" type="button" aria-label="Clear list" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v6M14 11v6"/></svg></button>
-<main><div id="list"></div><button class="ghost" id="clear" type="button" hidden>Clear cart</button></main>
+<main><div id="list"></div></main>
 <form id="add" class="closed"><div id="sug" hidden></div><div id="toast" hidden role="status"></div><textarea id="line" rows="1" placeholder="Add an item (press Enter)" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" aria-label="Add item"></textarea><button id="xadd" type="button" aria-label="Close">✕</button></form>
 <datalist id="stores"></datalist><datalist id="aisles"></datalist><datalist id="cats"></datalist>
 <dialog id="dlg"></dialog>
@@ -432,16 +437,15 @@ function draw(){
     if(mode==='store')return k.st||'No store';
     return view?(k.ai||'No aisle'):(k.st?k.st+' · '+(k.ai||'No aisle'):'No store')};
   document.body.classList.toggle('shop',shop);syncClr();$('#shop').setAttribute('aria-pressed',String(shop));
-  const left=vis.filter(r=>!r.d).length;
-  $('#clear').hidden=!(showDone&&vis.some(r=>r.d));
-  $('#list').replaceChildren(...(vis.length?vis.flatMap((r,ix)=>{
-    const G=gl(r),hd=r.d?(ix&&vis[ix-1].d?null:h('div',{},h('hr',{class:'tline'}),h('button',{class:'tdiv',type:'button','aria-expanded':String(showDone),onclick:()=>{showDone=!showDone;draw()}},h('span',{},'In cart · '+vis.filter(x=>x.d).length),h('span',{class:'ch'},showDone?'▴':'▾')))):(G!==(ix?gl(vis[ix-1]):null)&&G!==undefined?h('div',{class:'grp'},G):null);const el=(()=>{
+  const todo=vis.filter(r=>!r.d);
+  $('#list').replaceChildren(...(todo.length?todo.flatMap((r,ix)=>{
+    const G=gl(r),hd=G!==(ix?gl(todo[ix-1]):null)&&G!==undefined?h('div',{class:'grp'},G):null;const el=(()=>{
     const meta=(shop?[r.q]:view?[r.q,r.b,mode==='cat'?'':cat(r)]:[r.q,r.s.map(p=>p[0]).join(' / ')]).filter(Boolean).join(' · ');
     return h('div',{class:'item'+(r.d?' done':''),'data-i':r.i},
       h('button',{class:'body',type:'button','aria-label':(r.d?'Unmark ':'Tick off ')+r.n,onclick:()=>tickItem(r.i)},h('div',{class:'nm'},r.n),meta&&h('div',{class:'meta'},meta)),
       !shop&&ib('Details for '+r.n,'M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4',()=>openEdit(r.i)),
       !shop&&ib('Delete '+r.n,'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10 11v6M14 11v6',()=>delItem(r.i)));
-  })();return r.d&&!showDone?(hd?[hd]:[]):hd?[hd,el]:[el]}):[h('div',{id:'empty'},'Nothing yet. Add an item below.')]));
+  })();return hd?[hd,el]:[el]}):[h('div',{id:'empty'},vis.length?'Everything is in your cart.':'Nothing yet. Add an item below.')]));
 }
 const lastA={};
 function tickItem(id){const r=items[id];if(!r)return;const on=!r.d;ticks.push({id,prev:r.d?1:0});if(ticks.length>30)ticks.shift();edit(id,x=>x.d=x.d?0:1);
@@ -633,7 +637,7 @@ line.addEventListener('beforeinput',e=>{if(e.inputType==='insertLineBreak'){e.pr
 line.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#add').requestSubmit()}});
 line.addEventListener('beforeinput',e=>{if(e.inputType==='insertLineBreak'){e.preventDefault();$('#add').requestSubmit()}});
 const addForm=$('#add'),fab=$('#fab');
-const syncClr=()=>{const closed=addForm.classList.contains('closed');$('#shop').hidden=!closed;$('#clr').hidden=shop||!closed||!Object.values(items).some(r=>!r.x);const u=$('#und');u.hidden=!shop||!closed;u.disabled=!ticks.some(t=>items[t.id]&&!items[t.id].x)};
+const syncClr=()=>{const closed=addForm.classList.contains('closed');$('#shop').hidden=!closed;$('#clr').hidden=shop||!closed||!Object.values(items).some(r=>!r.x);const u=$('#und');u.hidden=!shop||!closed;const cn=cartList().length,ct=$('#crt');ct.hidden=!closed||!cn;ct.querySelector('b').textContent=cn;ct.setAttribute('aria-label','Open cart, '+cn);u.disabled=!ticks.some(t=>items[t.id]&&!items[t.id].x)};
 const closeAdd=()=>{line.value='';grow();sug.hidden=true;addForm.classList.add('closed');fab.hidden=false;syncClr();if(document.activeElement===line)line.blur()};
 const openAdd=()=>{addForm.classList.remove('closed');fab.hidden=true;syncClr();line.focus()};
 fab.addEventListener('click',openAdd);
@@ -644,7 +648,15 @@ $('#add').addEventListener('submit',e=>{
   e.preventDefault();const parts=line.value.split(/[,\n]+/).map(x=>x.trim()).filter(Boolean);if(!parts.length)return;line.value='';grow();sug.hidden=true;
   const ids=parts.map(t=>{const p=parse(t);return addItem(p.n,{q:p.q,b:p.b,s:p.s})}).filter(Boolean);if(ids.length)showToast(ids);
 });
-$('#clear').addEventListener('click',()=>{const t=Date.now();const ch=[];for(const r of Object.values(items))if(!r.x&&r.d&&(!view||r.s.some(p=>p[0]===view)||!r.s.length)){r.x=1;r.m=Math.max(t,r.m+1);ch.push(r)}if(ch.length){save();render();pub(ch).then(setStatus)}});
+const cartList=()=>Object.values(items).filter(r=>!r.x&&r.d&&(!view||r.s.some(p=>p[0]===view)||!r.s.length)).sort((a,b)=>a.n.localeCompare(b.n));
+function openCart(){const dl=$('#dlg'),body=h('div');
+  const paint=()=>{const l=cartList();if(!l.length){dl.close();return}
+    body.replaceChildren(h('div',{style:'font-weight:600;font-size:17px;margin:2px 0 8px'},'In cart · '+l.length),
+      ...l.map(r=>h('button',{type:'button',class:'crow','aria-label':'Put back '+r.n,onclick:e=>{e.stopPropagation();edit(r.i,x=>x.d=0);paint()}},h('span',{},r.n),r.q&&h('span',{class:'cq'},r.q))),
+      h('div',{class:'acts',style:'margin-top:12px'},h('button',{type:'button',class:'ghost',style:'flex:1',onclick:()=>{const t=Date.now(),ch=cartList();ch.forEach(r=>{r.x=1;r.m=Math.max(t,r.m+1)});if(ch.length){save();render();pub(ch).then(setStatus)}dl.close()}},'Clear cart'),
+        h('button',{type:'button',style:'flex:1',onclick:()=>dl.close()},'Done')))};
+  paint();dlgShow(body)}
+$('#crt').addEventListener('click',openCart);
 // ---- recipe library (saved on this device only) ----
 const recList=()=>Object.values(rc).filter(r=>!r.x);
 const saveRec=()=>LS('gl-rc',rc);

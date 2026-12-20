@@ -229,6 +229,19 @@ input:focus,textarea:focus{outline:none;border-color:var(--accL);box-shadow:0 0 
 .hd .dtop{margin:0 0 8px}
 .hd .srow button{white-space:nowrap;flex:none}
 @media(prefers-color-scheme:dark){.stk{background:#101514}}
+/* flat tonal style: filled controls, no borders; sage = primary */
+:root{--fill:color-mix(in srgb,var(--fg) 8%,var(--bg));--fill2:color-mix(in srgb,var(--fg) 15%,var(--bg))}
+.ghost,input,textarea,select.qu,.lf,#clr,#und,#crt,#shop,.stp,.pkp{border-color:transparent;background:var(--fill);box-shadow:none}
+.lf input{background:none}
+input:focus,textarea:focus{border-color:transparent;box-shadow:0 0 0 2px var(--acc)}
+.lf input:focus{box-shadow:none}.lf:focus-within{box-shadow:0 0 0 2px var(--acc)}
+.mg{background:var(--fill)}
+dialog{border-color:transparent}
+#fab{box-shadow:none}
+.stp[aria-pressed=true]{color:var(--acc);border-color:transparent;background:color-mix(in srgb,var(--acc) 16%,var(--bg))}
+.irow input[type=checkbox]{-webkit-appearance:none;appearance:none;width:26px;height:26px;min-height:26px;padding:0;border:0;border-radius:7px;background:var(--fill2)}
+.irow input[type=checkbox]:checked{background-color:var(--acc);background-size:80%;background-position:center;background-repeat:no-repeat;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E")}
+@media(prefers-color-scheme:dark){.irow input[type=checkbox]:checked{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2310200f' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E")}}
 </style>
 </head>
 <body>
@@ -728,7 +741,7 @@ function openCart(){const dl=$('#dlg'),body=h('div');
     body.replaceChildren(h('div',{style:'font-weight:600;font-size:17px;margin:2px 0 8px'},'In cart · '+l.length),
       ...l.map(r=>h('button',{type:'button',class:'crow','aria-label':'Put back '+r.n,onclick:e=>{e.stopPropagation();edit(r.i,x=>x.d=0);paint()}},h('span',{},r.n),r.q&&h('span',{class:'cq'},r.q))),
       h('div',{class:'acts',style:'margin-top:12px'},h('button',{type:'button',class:'ghost',style:'flex:1',onclick:()=>{clearCart();dl.close()}},'Clear cart'),
-        h('button',{type:'button',style:'flex:1',onclick:()=>dl.close()},'Done')))};
+        h('button',{type:'button',class:'pill',style:'flex:1',onclick:()=>dl.close()},'Done')))};
   paint();dlgShow(body)}
 $('#crt').addEventListener('click',openCart);
 $('#syncmsg button').addEventListener('click',()=>sync());

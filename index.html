@@ -66,9 +66,9 @@ form#add.closed #xadd{display:none}
 dialog{border:1px solid var(--line);border-radius:16px;background:var(--bg);color:var(--fg);width:min(92vw,460px);padding:14px;max-height:90vh;overflow:auto}
 .irow{display:flex;gap:6px;align-items:center;margin:6px 0}
 .irow input[type=checkbox]{width:26px;height:26px;min-height:26px;flex:none;margin:0 6px 0 2px;accent-color:var(--acc)}
-.irow .iq{width:132px;flex:none}
-.irow .qf .qn{width:48px}
-.irow .qf .qu{width:80px}
+.irow .iq{width:144px;flex:none}
+.irow .qf .qn{width:64px}
+.irow .qf .qu{width:76px}
 dialog::backdrop{background:#0008}
 dialog label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 .srow{display:flex;gap:6px;margin:6px 0}
@@ -96,7 +96,11 @@ dialog label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 .mc{color:var(--mut);font-size:13px}
 .r1{display:flex;gap:6px;margin-bottom:6px}
 .qf{display:flex;gap:4px;flex:none}
-.qf .qn{width:52px;flex:none;padding-left:8px;padding-right:8px}
+.svb{display:flex;align-items:center;gap:6px;margin:8px 0;color:var(--mut)}
+.svb .sp{flex:1}
+.svb .stb{min-width:44px;padding:0}
+.svb .sv{min-width:36px;text-align:center;color:inherit;font-weight:600}
+.qf .qn{width:64px;flex:none;padding-left:8px;padding-right:8px}
 .qf .qu{width:76px;flex:none;padding-left:6px;padding-right:6px}
 select.qu{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px}
 .r1>input:first-child{flex:1;min-width:0}
@@ -226,6 +230,7 @@ function clean(r){
   if(!r||typeof r.i!=='string'||!/^[a-z0-9]{4,20}$/.test(r.i)||typeof r.m!=='number'||!isFinite(r.m))return null;
   return{i:r.i,t:r.t==='h'||r.t==='s'||r.t==='g'||r.t==='a'||r.t==='r'?r.t:undefined,n:cl(r.n,80),d:r.d?1:0,m:r.m,x:r.x?1:0,q:cl(r.q,20),b:cl(r.b,40),c:cl(r.c,24).trim(),
     s:(Array.isArray(r.s)?r.s:[]).slice(0,6).map(p=>[cl(p&&p[0],30),cl(p&&p[1],20)]).filter(p=>p[0]),
+    v:r.t==='r'?(n=>n>0&&n<=99?Math.round(n):0)(+r.v):undefined,u:r.t==='r'?(/^https:\/\/[^\s<>"']{4,190}$/.test(r.u||'')?r.u:''):undefined,
     l:r.t==='r'?fitIng((Array.isArray(r.l)?r.l:[]).map(p=>[cl(p&&p[0],80).trim(),cl(p&&p[1],20).trim()]).filter(p=>p[0])):undefined};
 }
 // a recipe must fit in one sync message (about 3 KB of ingredients)
@@ -244,7 +249,7 @@ const H=s=>{let a=5381,b=52711;for(const c of s){a=(a*33^c.charCodeAt(0))>>>0;b=
 let rc=LS('gl-rc')||{};
 {const old=LS('gl-rec');if(Array.isArray(old)){for(const r of old)rc['r'+r.id]={i:'r'+r.id,n:r.name,ing:r.ing,m:r.m||Date.now(),x:0};LS('gl-rc',rc);LS('gl-rec',null)}
  const cut=Date.now()-60*864e5;for(const k in rc)if(rc[k].x&&rc[k].m<cut)delete rc[k]}
-const rrec=e=>({i:e.i,t:'r',n:e.n,l:e.ing.map(x=>[x.n,x.q||'']),m:e.m,x:e.x?1:0,q:'',b:'',s:[],d:0});
+const rrec=e=>({i:e.i,t:'r',n:e.n,l:e.ing.map(x=>[x.n,x.q||'']),m:e.m,x:e.x?1:0,q:'',b:'',s:[],d:0,v:e.sv||0,u:e.u||''});
 const hrec=e=>({i:'h'+H(e.n.toLowerCase()),t:'h',n:e.n,q:e.q||'',b:e.b||'',c:e.c||'',s:e.s||[],m:e.m,x:e.x?1:0,d:e.p?1:0});
 const akey=(s,g)=>String(s).trim().toLowerCase()+'|'+String(g).trim().toLowerCase();
 const arec=e=>({i:'a'+H(akey(e.s,e.g)),t:'a',n:e.s,c:e.g,b:e.a,q:'',s:[],m:e.m,x:e.x?1:0,d:0});
@@ -269,7 +274,7 @@ function saveHist(){const ks=Object.keys(hist);if(ks.length>600)ks.filter(k=>!hi
 function allRecs(){return[...Object.values(items),...Object.values(hist).sort((a,b)=>b.m-a.m).filter((e,i)=>i<300||e.p).map(hrec),...Object.values(hs).map(srec),...Object.values(gr).map(grec),...Object.values(am).map(arec),...Object.values(rc).map(rrec)]}
 function merge(recs){let ch=false;for(const r of recs){
   if(r.t==='h'){const k=r.n.toLowerCase(),o=hist[k];if(k&&(!o||r.m>o.m)){hist[k]={n:r.n,q:r.q,b:r.b,c:r.c||'',s:r.s,m:r.m,x:r.x,p:r.d?1:0};ch=true}}
-  else if(r.t==='r'){const o=rc[r.i];if(r.n&&(!o||r.m>o.m)){rc[r.i]={i:r.i,n:r.n,ing:(r.l||[]).map(p=>({n:p[0],q:p[1]})),m:r.m,x:r.x};LS('gl-rc',rc);ch=true}}
+  else if(r.t==='r'){const o=rc[r.i];if(r.n&&(!o||r.m>o.m)){rc[r.i]={i:r.i,n:r.n,ing:(r.l||[]).map(p=>({n:p[0],q:p[1]})),sv:r.v||0,u:r.u||'',m:r.m,x:r.x};LS('gl-rc',rc);ch=true}}
   else if(r.t==='a'){const k=akey(r.n,r.c),o=am[k];if(r.n&&r.c&&(!o||r.m>o.m)){am[k]={s:r.n,g:r.c,a:r.b,m:r.m,x:r.x};LS('gl-am',am);ch=true}}
   else if(r.t==='g'){const k=r.n.toLowerCase(),o=gr[k];if(k&&(!o||r.m>o.m)){gr[k]={n:r.n,m:r.m,x:r.x};LS('gl-gr',gr);ch=true}}
   else if(r.t==='s'){const k=r.n.toLowerCase(),o=hs[k];if(k&&(!o||r.m>o.m)){hs[k]={n:r.n,m:r.m,x:r.x};LS('gl-hs',hs);ch=true}}
@@ -566,6 +571,9 @@ function openSettings(){
 // add: plain names; remembered details are filled in; several at once with commas or new lines
 const line=$('#line'),sug=$('#sug'),toast=$('#toast');let tt;
 const PL=new Set(['cup','can','clove','stick','slice','head','piece','bag','jar','bottle','box','sprig','stalk']);
+function scaleQty(q,f){q=String(q||'').trim();if(!q||Math.abs(f-1)<1e-9)return q;const p=pNum(q);if(!p)return q;const t=p.v*f;if(!(t>0))return q;let u=p.u;const bu=u.toLowerCase().replace(/s$/,'');if(u&&PL.has(bu))u=t>1.0001?bu+'s':bu;return cl(fmtN(t)+(u?' '+u:''),20)}
+const goodUrl=u=>/^https:\/\/[^\s<>"']{4,190}$/.test(u||'');
+const findServ=t=>{const m=String(t).match(/(?:serves|servings?|yields?|makes)\s*:?\s*(\d{1,2})\b/i);return m?+m[1]:0},findUrl=t=>{const m=String(t).match(/https:\/\/[^\s<>"')\]]+/);return m&&goodUrl(m[0])?m[0]:''};
 function fmtN(x){const w=Math.floor(x+1e-9),f=x-w;
   for(const[v,t]of[[0,''],[1/8,'1/8'],[1/4,'1/4'],[1/3,'1/3'],[3/8,'3/8'],[1/2,'1/2'],[5/8,'5/8'],[2/3,'2/3'],[3/4,'3/4'],[7/8,'7/8'],[1,'+']])
     if(Math.abs(f-v)<0.02)return t==='+'?String(w+1):t?(w?w+' '+t:t):String(w);
@@ -655,8 +663,19 @@ function ingRows(rows,onchange,hints){
 }
 function openRecipe(rec,pick){
   const on=new Map(Object.values(items).filter(r=>!r.x).map(r=>[r.n.toLowerCase(),r]));
-  const rows=rec.ing.map(x=>({n:x.n,q:x.q||'',c:true,on:on.get(x.n.toLowerCase())||null}));
+  const rows=rec.ing.map(x=>({n:x.n,q:x.q||'',base:x.q||'',c:true,on:on.get(x.n.toLowerCase())||null}));
   const name=h('input',{value:rec.n,maxlength:80,'aria-label':'Recipe name'}),out=h('div');
+  let S=rec.sv||0,T=S||1,F=1;const MS=[.5,1,2,3,4];
+  const setF=nf=>{rows.forEach(r=>{if(r.q===scaleQty(r.base,F))r.q=scaleQty(r.base,nf)});F=nf};
+  const mk=h('input',{value:S||'',inputmode:'numeric',maxlength:2,placeholder:'?','aria-label':'Recipe makes how many servings',style:'width:56px;flex:none;text-align:center'}),lab=h('span',{class:'sv'});
+  const paintS=()=>{lab.textContent=S?T:'\u00d7'+MS[Math.max(0,MS.indexOf(F))]};
+  const step=d=>{if(S){T=Math.max(1,Math.min(99,T+d));setF(T/S)}else{const i=Math.max(0,MS.indexOf(F))+d;if(i<0||i>=MS.length)return;setF(MS[i])}paintS();draw()};
+  mk.oninput=()=>{const n=Math.round(+mk.value);setF(1);S=n>0&&n<=99?n:0;T=S||1;paintS();draw()};
+  paintS();
+  const url=h('input',{value:rec.u||'',maxlength:190,inputmode:'url',placeholder:'Source link (https://\u2026)','aria-label':'Source link'});
+  const openU=h('button',{type:'button',class:'ghost',onclick:e=>{e.stopPropagation();if(goodUrl(url.value.trim()))window.open(url.value.trim(),'_blank','noopener')}},'Open');
+  const syncU=()=>{openU.disabled=!goodUrl(url.value.trim())};url.addEventListener('input',syncU);syncU();
+  const bar=h('div',{class:'svb'},h('span',{},'Makes'),mk,h('span',{class:'sp'}),h('span',{},'For'),h('button',{type:'button',class:'ghost stb','aria-label':'Fewer',onclick:()=>step(-1)},'\u2212'),lab,h('button',{type:'button',class:'ghost stb','aria-label':'More',onclick:()=>step(1)},'+'));
   let arm=false;
   const add=h('button',{type:'button',class:'pill',onclick:()=>{
     const ids=rows.filter(r=>r.c&&r.n.trim()).map(r=>addItem(r.n,{q:r.q.trim(),add:true})).filter(Boolean);$('#dlg').close();if(ids.length)showToast(ids)}},'Add');
@@ -665,27 +684,27 @@ function openRecipe(rec,pick){
   const del=h('button',{type:'button',class:'ghost danger',onclick:()=>{if(!arm){arm=true;del.textContent='Tap again to delete';return}
     rec.x=1;touch(rec);openLibrary(pick)}},'Delete');
   const keep=h('button',{type:'button',class:'ghost',onclick:()=>{const nm=name.value.trim();if(!nm)return;
-    rec.n=nm;rec.ing=fitIng(rows.filter(r=>r.n.trim()).map(r=>[r.n.trim(),r.q.trim()])).map(p=>({n:p[0],q:p[1]}));touch(rec);keep.textContent='Saved'}},'Save changes');
-  dlgShow(h('label',{},'Recipe'),name,out,
+    rec.n=nm;rec.sv=S;rec.u=goodUrl(url.value.trim())?url.value.trim():'';rec.ing=fitIng(rows.filter(r=>r.n.trim()).map(r=>[r.n.trim(),(r.q===scaleQty(r.base,F)?r.base:r.q).trim()])).map(p=>({n:p[0],q:p[1]}));touch(rec);keep.textContent='Saved'}},'Save changes');
+  dlgShow(h('label',{},'Recipe'),name,h('div',{class:'srow'},url,openU),bar,out,
     h('div',{class:'acts'},h('button',{type:'button',class:'ghost',onclick:()=>openLibrary(pick)},'Back'),h('span',{class:'sp'}),add),h('div',{class:'acts'},del,h('span',{class:'sp'}),keep));
 }
 function openImport(){
   setTimeout(()=>{const d=$('#dlg').firstChild;if(d)d.classList.add('keep')});
-  const ta=h('textarea',{rows:7,placeholder:'Paste a recipe page or its ingredient list','aria-label':'Recipe ingredients'}),out=h('div'),name=h('input',{maxlength:80,placeholder:'Recipe name','aria-label':'Recipe name'});
+  const ta=h('textarea',{rows:7,placeholder:'Paste a recipe page or its ingredient list','aria-label':'Recipe ingredients'}),out=h('div'),name=h('input',{maxlength:80,placeholder:'Recipe name','aria-label':'Recipe name'}),sv=h('input',{inputmode:'numeric',maxlength:2,placeholder:'Servings','aria-label':'Servings',style:'width:96px;flex:none'}),su=h('input',{maxlength:190,inputmode:'url',placeholder:'Source link','aria-label':'Source link'});
   let rows=[];
   const save=h('button',{type:'button',class:'pill',disabled:true,onclick:()=>{
     const nm=name.value.trim(),ing=rows.filter(r=>r.c&&r.n.trim()).map(r=>({n:r.n.trim(),q:r.q.trim()}));
     if(!nm){name.focus();return}if(!ing.length)return;
-    const id='r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);rc[id]={i:id,n:nm,ing:fitIng(ing.map(x=>[x.n,x.q])).map(p=>({n:p[0],q:p[1]})),m:Date.now(),x:0};touch(rc[id]);openLibrary(false)}},'Save recipe');
+    const id='r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);rc[id]={i:id,n:nm,ing:fitIng(ing.map(x=>[x.n,x.q])).map(p=>({n:p[0],q:p[1]})),sv:(n=>n>0&&n<=99?n:0)(Math.round(+sv.value)),u:goodUrl(su.value.trim())?su.value.trim():'',m:Date.now(),x:0};touch(rc[id]);openLibrary(false)}},'Save recipe');
   const draw=()=>{const n=rows.filter(r=>r.c).length;save.disabled=!n;out.replaceChildren(...ingRows(rows,draw,false))};
   dlgShow(h('label',{},'Select all on a recipe page and paste it, or paste just the ingredients. The app finds the ingredient list and ignores the rest.'),ta,
-    h('div',{class:'acts'},h('button',{type:'button',class:'ghost',onclick:()=>{rows=ingLines(ta.value).map(r=>({...r,c:!r.lead}));
+    h('div',{class:'acts'},h('button',{type:'button',class:'ghost',onclick:()=>{rows=ingLines(ta.value).map(r=>({...r,c:!r.lead}));if(!sv.value){const n=findServ(ta.value);if(n)sv.value=n}if(!su.value){su.value=findUrl(ta.value)}
       if(!rows.length)out.replaceChildren(h('div',{class:'hint'},'No ingredient lines found.'));else draw()}},'Preview')),
-    h('label',{},'Name'),name,out,h('div',{class:'acts'},h('span',{class:'sp'}),h('button',{type:'button',class:'ghost',onclick:()=>openLibrary(false)},'Back'),save));
+    h('label',{},'Name'),name,h('div',{class:'srow'},sv,su),out,h('div',{class:'acts'},h('span',{class:'sp'}),h('button',{type:'button',class:'ghost',onclick:()=>openLibrary(false)},'Back'),save));
 }
 $('#recipe').addEventListener('click',()=>openLibrary(false));
 $('#dlg').addEventListener('click',e=>{const d=e.currentTarget,r=d.getBoundingClientRect();
-  if((e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)&&!d.querySelector('.keep'))d.close()});
+  if(e.target.isConnected&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)&&!d.querySelector('.keep'))d.close()});
 // swipe a row left to delete (with Undo)
 {let row=null,x0=0,y0=0,dx=0,on=false;
  const reset=()=>{if(row){row.style.transition='transform .15s';row.style.transform='';row.style.opacity=''}row=null;on=false;dx=0};

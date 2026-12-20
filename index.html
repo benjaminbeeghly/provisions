@@ -18,7 +18,6 @@ h1{font-size:20px;margin:0;display:flex;align-items:center;gap:6px}
 h1 svg{color:var(--acc);flex:none}
 .top .ghost{min-height:44px}
 
-#shop .sv{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:150px}
 .mm.cur{color:var(--acc);font-weight:600}.mm.cur .mc{color:var(--acc)}
 #syncmsg{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:8px 0 0;padding:8px 12px;border-radius:10px;font-size:13px;color:#7a5d00;background:rgba(201,154,0,.16)}
 #syncmsg[hidden]{display:none}
@@ -193,9 +192,11 @@ input:focus,textarea:focus{outline:none;border-color:var(--accL);box-shadow:0 0 
 }
 
 #shop{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));height:44px;min-height:44px;min-width:0;padding:3px;display:flex;gap:2px;border-radius:999px;font-size:15px;background:var(--card);color:var(--mut);border:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.22)}
-#shop span{display:grid;place-items:center;padding:0 12px;border-radius:999px;min-width:50px}
+#shop,#crt,#fab{z-index:6}
+#shop{max-width:calc(100vw - 136px)}
+#shop button{flex:1 1 auto;min-width:0;max-width:96px;height:38px;min-height:0;padding:0 10px;border:0;border-radius:999px;background:transparent;color:inherit;font:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#shop button[aria-pressed=true]{background:var(--acc);color:var(--onacc);font-weight:600}
 #shop[hidden]{display:none}
-#shop[aria-pressed=false] span:first-child,#shop[aria-pressed=true] span:last-child{background:var(--acc);color:var(--onacc);font-weight:600}
 .shop #list{padding-bottom:40px}
 .item{margin:0;border-radius:0;background:transparent!important;border:0;box-shadow:none}
 .body{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:38px;padding:4px 14px}
@@ -255,7 +256,7 @@ h1{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Noto Seri
 <div id="syncmsg" role="status" hidden><span>Sync isn't working. Changes are saved on this device.</span><button type="button">Retry</button></div>
 </header>
 <button id="fab" type="button" aria-label="Add item">+</button>
-<button id="shop" type="button" aria-pressed="true" aria-label="Store"><span>All</span></button>
+<div id="shop" role="group" aria-label="Store"></div>
 <button id="crt" type="button" aria-label="Open cart" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.200l2.300 10.500h9.300L19.500 7H6"/><circle cx="9.500" cy="19" r="1.200"/><circle cx="16.500" cy="19" r="1.200"/></svg><b></b></button>
 <main><div id="list"></div></main>
 <form id="add" class="closed"><div id="sug" hidden></div><div id="toast" hidden role="status"></div><textarea id="line" rows="1" placeholder="Add an item (press Enter)" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" aria-label="Add item"></textarea><button id="xadd" type="button" aria-label="Close">✕</button></form>
@@ -487,6 +488,19 @@ let rq;const render=()=>{cancelAnimationFrame(rq);rq=requestAnimationFrame(draw)
 const nat=(a,b)=>a.localeCompare(b,undefined,{numeric:true,sensitivity:'base'});
 let showDone=false;const shop=true,ticks=[];
 const effMode=()=>shop&&view?'aisle':'az';
+const pillStores=stores=>{let p=(LS('gl-pill')||[]).filter(x=>stores.includes(x));
+  const cnt=n=>Object.values(items).filter(r=>!r.x&&r.s.some(q=>q[0]===n)).length;
+  for(const n of [...stores].sort((a,b)=>cnt(b)-cnt(a)||nat(a,b))){if(p.length>=3)break;if(!p.includes(n))p.push(n)}
+  if(view&&stores.includes(view)&&!p.includes(view)){const u=LS('gl-use')||{};let k=0;p.forEach((n,i)=>{if((u[n]||0)<(u[p[k]]||0))k=i});p[k]=view}
+  LS('gl-pill',p);return p};
+function setView(v){view=v;LS('gl-sv',v);if(v){const u=LS('gl-use')||{};u[v]=Date.now();LS('gl-use',u)}draw();keepAwake()}
+function drawPill(stores){const p=pillStores(stores),ss=$('#shop');
+  const seg=(label,v)=>h('button',{type:'button','aria-pressed':String(view===v),onclick:()=>{if(view===v&&v&&stores.length>3){moreStores(stores);return}setView(v)}},label);
+  ss.replaceChildren(seg('All',''),...p.map(n=>seg(n,n)))}
+function moreStores(stores){const d=$('#dlg');
+  dlgShow(h('div',{class:'keep'},h('div',{style:'font-weight:600;font-size:17px;margin:2px 0 10px'},'Switch store'),
+    ...stores.slice().sort(nat).map(n=>h('button',{type:'button',class:'ghost',style:'width:100%;margin-bottom:6px'+(n===view?';font-weight:600':''),onclick:e=>{e.stopPropagation();d.close();setView(n)}},n)),
+    h('div',{class:'acts',style:'margin-top:6px'},h('button',{type:'button',class:'ghost',style:'flex:1',onclick:()=>d.close()},'Cancel'))))}
 function draw(){
   const all=Object.values(items).filter(r=>!r.x);
   const stores=[...new Set(all.flatMap(r=>r.s.map(p=>p[0])))].sort(nat);
@@ -494,7 +508,7 @@ function draw(){
   $('#stores').replaceChildren(...knownStores().map(s=>h('option',{value:s})));
   $('#cats').replaceChildren(...knownCats().map(c=>h('option',{value:c})));
   $('#aisles').replaceChildren(...[...new Set(all.flatMap(r=>r.s.map(p=>p[1]).filter(Boolean)))].sort(nat).map(s=>h('option',{value:s})));
-  const ss=$('#shop');ss.replaceChildren(h('span',{class:'sv'},view||'All'));ss.setAttribute('aria-label','Showing '+(view||'all stores')+(stores.length?'. Tap for next':''));
+  drawPill(stores);
   const aisleOf=r=>{const p=r.s.find(p=>p[0]===view);return p?effAisle(r,p):''};
   const vis=all.filter(r=>!view||r.s.some(p=>p[0]===view)||!r.s.length);
   const mode=effMode();
@@ -640,7 +654,7 @@ function startTour(){
     {s:['#list .item .body'],t:'Tick it off',d:'Tap an item to move it to your cart. Swipe it either way to remove it; Undo appears.'},
     {s:['#list .item .tick'],t:'Edit',d:'The pencil opens quantity, store, aisle and group.'},
     {s:['#recipe','#staples'],t:'Fare and Larder',d:'Fare keeps your recipes. Larder keeps your staples, the things you buy again and again.'},
-    {s:['#shop'],t:'Pick a store',d:'Tap to cycle All and each store. A store sorts by aisle and keeps the screen awake.',pre:()=>{if(!view)$('#shop').click()}},
+    {s:['#shop'],t:'Pick a store',d:'Tap All or a store. A store sorts by aisle and keeps the screen awake. Tap the selected store again to see more.',pre:()=>{if(!view){const b=$('#shop button:nth-child(2)');b&&b.click()}}},
     {s:['#crt'],t:'Your cart',d:'Ticked items wait here. Tap one to put it back, or empty the cart when you are done.',pre:()=>{const f=first();if(f)edit(f.dataset.i,x=>x.d=1)}},
     {s:['#settings'],t:'Settings',d:'Share the list with someone, manage stores, groups and aisles, and back up. The wheat by the title turns yellow if sync stops.'},
     {s:[],t:'That is it',d:'You can explore this demo, or go back to your list.',last:true}
@@ -886,7 +900,6 @@ $('#staples').addEventListener('click',openStaples);
 let wl=null;
 async function keepAwake(){try{if(view&&!wl&&navigator.wakeLock&&!document.hidden){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}else if(!view&&wl){const w=wl;wl=null;await w.release()}}catch{wl=null}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)keepAwake()});
-$('#shop').addEventListener('click',()=>{const o=['',...storeList()];view=o[(o.indexOf(view)+1)%o.length];LS('gl-sv',view);draw();keepAwake()});
 keepAwake();
 function openShare(){
   const web=/^https?:$/.test(location.protocol),link=web?location.origin+location.pathname+'#k='+key:key,d=$('#dlg');

@@ -113,6 +113,7 @@ dialog label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 .mrow button{min-height:40px;color:var(--bad,#e5766b)}
 .mrow .ai{width:76px;min-height:40px;flex:none;margin:0}
 .mrow .x{font-size:14px;min-width:0;padding:0 10px}
+.mrow button.mv{color:var(--fg);min-width:40px;font-size:18px;padding:0}.mrow button.mv:disabled{opacity:.3}
 .mn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .mc{color:var(--mut);font-size:13px}
 .r1{display:flex;gap:6px;margin-bottom:6px}
@@ -326,7 +327,7 @@ const mapAisle=(s,g)=>{const e=g&&s?am[akey(s,g)]:null;return e&&!e.x?e.a:''};
 const effAisle=(r,p)=>p[1]||mapAisle(p[0],r.c);
 function setAisleMap(s,g,a){const k=akey(s,g),o=am[k];am[k]={s,g,a,m:Math.max(Date.now(),(o?o.m:0)+1),x:a?0:1};LS('gl-am',am);pub([arec(am[k])]).then(setStatus)}
 function learn(r){if(!r||!r.c)return;for(const[st,ai]of r.s)if(st&&ai&&mapAisle(st,r.c)!==ai)setAisleMap(st,r.c,ai)}
-const grec=e=>({i:'g'+H(e.n.toLowerCase()),t:'g',n:e.n,q:'',b:'',c:'',s:[],m:e.m,x:e.x?1:0,d:0});
+const grec=e=>({i:'g'+H(e.n.toLowerCase()),t:'g',n:e.n,q:e.o!=null?String(e.o):'',b:'',c:'',s:[],m:e.m,x:e.x?1:0,d:0});
 const srec=e=>({i:'s'+H(e.n.toLowerCase()),t:'s',n:e.n,q:'',b:'',s:[],m:e.m,x:e.x?1:0,d:0});
 const isHidden=n=>{const e=hs[n.toLowerCase()];return!!(e&&e.x)};
 function remember(r){const k=r.n.toLowerCase();if(!k)return;const o=hist[k];if(!o||r.m>=o.m)hist[k]={n:r.n,q:r.q,b:r.b,c:r.c||'',s:r.s,m:r.m,p:o?o.p:(CATMAP.get(k)&&CATMAP.get(k).st?1:0),bl:uniqB([r.b,...(o&&(o.bl||[o.b])||[])])}}
@@ -335,7 +336,7 @@ function setStaple(n,on){const k=n.toLowerCase();let o=hist[k];if(!o){const c=CA
 function forgetItem(n){const k=n.toLowerCase(),o=hist[k]||{n,q:'',b:'',s:[],m:0};hist[k]={...o,m:Math.max(Date.now(),o.m+1),x:1};saveHist();pub([hrec(hist[k])]).then(setStatus)}
 function setStore(n,x){const k=n.toLowerCase(),o=hs[k];hs[k]={n,m:Math.max(Date.now(),(o?o.m:0)+1),x};LS('gl-hs',hs);pub([srec(hs[k])]).then(setStatus)}
 function forgetStore(n){setStore(n,1)}
-function setGroup(n,x){const k=n.toLowerCase(),o=gr[k];gr[k]={n,m:Math.max(Date.now(),(o?o.m:0)+1),x};LS('gl-gr',gr);pub([grec(gr[k])]).then(setStatus)}
+function setGroup(n,x){const k=n.toLowerCase(),o=gr[k];gr[k]={n,m:Math.max(Date.now(),(o?o.m:0)+1),x,o:o?o.o:undefined};LS('gl-gr',gr);pub([grec(gr[k])]).then(setStatus)}
 function dropGroup(n){setGroup(n,1);const ch=[];for(const e of Object.values(hist))if(low(e.c)===low(n)){e.c='';e.m=Math.max(Date.now(),e.m+1);ch.push(hrec(e))}
   if(ch.length){saveHist();pub(ch).then(setStatus)}}
 function unhide(s){for(const p of s)if(isHidden(p[0]))setStore(p[0],0)}
@@ -345,7 +346,7 @@ function merge(recs){let ch=false;for(const r of recs){
   if(r.t==='h'){const k=r.n.toLowerCase(),o=hist[k];if(k&&(!o||r.m>o.m)){hist[k]={n:r.n,q:r.q,b:r.b,c:r.c||'',s:r.s,m:r.m,x:r.x,p:r.d?1:0,bl:uniqB([...(r.bl||[]),r.b,...(o&&o.bl||[])])};ch=true}}
   else if(r.t==='r'){const o=rc[r.i];if(r.n&&(!o||r.m>o.m)){rc[r.i]={i:r.i,n:r.n,ing:(r.l||[]).map(p=>({n:p[0],q:p[1]})),sv:r.v||0,u:r.u||'',m:r.m,x:r.x};LS('gl-rc',rc);ch=true}}
   else if(r.t==='a'){const k=akey(r.n,r.c),o=am[k];if(r.n&&r.c&&(!o||r.m>o.m)){am[k]={s:r.n,g:r.c,a:r.b,m:r.m,x:r.x};LS('gl-am',am);ch=true}}
-  else if(r.t==='g'){const k=r.n.toLowerCase(),o=gr[k];if(k&&(!o||r.m>o.m)){gr[k]={n:r.n,m:r.m,x:r.x};LS('gl-gr',gr);ch=true}}
+  else if(r.t==='g'){const k=r.n.toLowerCase(),o=gr[k];if(k&&(!o||r.m>o.m)){gr[k]={n:r.n,m:r.m,x:r.x,o:r.q!==''&&r.q!=null&&!isNaN(+r.q)?+r.q:undefined};LS('gl-gr',gr);ch=true}}
   else if(r.t==='s'){const k=r.n.toLowerCase(),o=hs[k];if(k&&(!o||r.m>o.m)){hs[k]={n:r.n,m:r.m,x:r.x};LS('gl-hs',hs);ch=true}}
   else{const o=items[r.i];if(!o||r.m>o.m){items[r.i]=r;remember(r);ch=true}}}
   if(ch){save();saveHist()}return ch}
@@ -493,7 +494,7 @@ function edit(id,fn){const r=items[id];fn(r);r.m=Math.max(Date.now(),r.m+1);unhi
 let rq;const render=()=>{cancelAnimationFrame(rq);rq=requestAnimationFrame(draw)};
 const nat=(a,b)=>a.localeCompare(b,undefined,{numeric:true,sensitivity:'base'});
 let showDone=false;const shop=true,ticks=[];
-const effMode=()=>shop&&view?'aisle':'az';
+const effMode=()=>view?'aisle':'grp';
 function setView(v){view=v;LS('gl-sv',v);draw();keepAwake()}
 function pillEdges(){const p=$('#shop'),c=p.firstChild;if(!c)return;p.classList.toggle('l',c.scrollLeft>2);p.classList.toggle('r',c.scrollLeft+c.clientWidth<c.scrollWidth-2)}
 function drawPill(stores){const ss=$('#shop'),old=ss.firstChild?ss.firstChild.scrollLeft:0;
@@ -517,14 +518,17 @@ function draw(){
   const cmap=new Map(usedCats().map(c=>[c.toLowerCase(),c])),cat=r=>{const c=(r.c||'').trim();return c?cmap.get(c.toLowerCase())||c:''};
   const sk=r=>{const p=view?r.s.find(p=>p[0]===view):r.s[0];return{st:view||!p?'':p[0],ai:p?effAisle(r,p):''}};
   const cmpE=(x,y)=>(!!x-!!y)||nat(x,y);
+  const gOrd=new Map(orderedCats().map((c,i)=>[c.toLowerCase(),i])),rkG=r=>{const c=cat(r);return c?(gOrd.has(c.toLowerCase())?gOrd.get(c.toLowerCase()):1e5):1e6};
   vis.sort((a,b)=>{if(a.d-b.d)return a.d-b.d;
+    if(mode==='grp'){const c=rkG(a)-rkG(b);if(c)return c;return nat(a.n,b.n)||nat(a.b||'',b.b||'')}
     if(mode==='cat'){const c=cmpE(cat(a),cat(b));if(c)return c;return nat(a.n,b.n)}
     if(mode!=='az'){const x=sk(a),y=sk(b),c=cmpE(x.st,y.st)||(mode==='aisle'?cmpE(x.ai,y.ai):0);if(c)return c}
     return nat(a.n,b.n)||nat(a.b||'',b.b||'')});
   document.body.classList.toggle('shop',shop);syncClr();
-  const todo=vis.filter(r=>!r.d);
+  const todo=vis.filter(r=>!r.d),anyCat=todo.some(r=>cat(r));
   $('#list').replaceChildren(...(todo.length?todo.flatMap((r,ix)=>{
     const k=sk(r),pv=ix?sk(todo[ix-1]):null,hd=[];
+    if(!view&&anyCat){const g=cat(r)||'Other',pg=ix?(cat(todo[ix-1])||'Other'):null;if(g!==pg)hd.push(h('div',{class:'grp ais'},g))}
     if(view&&k.ai&&(!pv||k.ai!==pv.ai))hd.push(h('div',{class:'grp ais'},/^\d+[a-z]?$/i.test(k.ai)?'Aisle '+k.ai:k.ai));
     const el=(()=>{
     const meta=r.q;
@@ -555,6 +559,12 @@ function delItem(id){const it=items[id];if(!it)return;const nm=it.n;edit(id,x=>x
 function usedCats(){const m=new Map();const add=c=>{c=(c||'').trim();if(!c)return;const k=c.toLowerCase(),o=m.get(k);if(!o||(o[0]!==o[0].toUpperCase()&&c[0]===c[0].toUpperCase()))m.set(k,c)};
   for(const r of Object.values(items))if(!r.x)add(r.c);for(const e of Object.values(gr))if(!e.x)add(e.n);return[...m.values()].sort(nat)}
 const knownCats=usedCats;
+function orderedCats(){const rk=c=>{const e=gr[c.toLowerCase()];return e&&e.o!=null?e.o:1e6};return usedCats().sort((a,b)=>rk(a)-rk(b)||nat(a,b))}
+const usedG=c=>Object.values(items).some(r=>!r.x&&low(r.c)===low(c));
+function moveGroup(n,d){const l=orderedCats(),u=l.filter(usedG),ui=u.findIndex(x=>low(x)===low(n)),t=u[ui+d];if(ui<0||!t)return;
+  const i=l.findIndex(x=>low(x)===low(n)),j=l.findIndex(x=>low(x)===low(t));[l[i],l[j]]=[l[j],l[i]];
+  const ch=[];l.forEach((c,ix)=>{const k=c.toLowerCase(),o=gr[k];if(!o||o.o!==ix){gr[k]={n:o?o.n:c,m:Math.max(Date.now(),(o?o.m:0)+1),x:o?o.x:0,o:ix};ch.push(grec(gr[k]))}});
+  if(ch.length){LS('gl-gr',gr);pub(ch).then(setStatus)}}
 function knownStores(){const s=new Map();const add=(p,live)=>{const k=p[0].toLowerCase();if(k&&!s.has(k)&&(live||!isHidden(k)))s.set(k,p[0])};
   for(const r of Object.values(items))r.s.forEach(p=>add(p,!r.x));for(const e of Object.values(hist))if(!e.x)e.s.forEach(p=>add(p,false));for(const e of Object.values(hs))if(!e.x)add([e.n],false);return[...s.values()].sort(nat)}
 const lf=(t,inp)=>h('label',{class:'lf'},h('span',{},t),inp);
@@ -677,9 +687,11 @@ function startTour(){
 }
 function openSettings(){
   const d=$('#dlg');
-  const sect=(title,names,count,add,del)=>{const box=h('div',{class:'ms'}),ls=h('div',{class:'msl'}),inp=h('input',{placeholder:'New '+title.toLowerCase().replace(/s$/,''),maxlength:30,'aria-label':'New '+title.toLowerCase().replace(/s$/,'')});
-    const paint=()=>ls.replaceChildren(...(names().length?names().map(n=>{const c=count(n);return h('div',{class:'mrow'},h('span',{class:'mn'},n),
-      c?h('span',{class:'mc'},c+(c===1?' item':' items')):h('button',{type:'button',class:'x ghost','aria-label':'Remove '+n,onclick:()=>{del(n);paint();render()}},'Remove'))}):[h('div',{class:'hint'},'None yet.')]));
+  const sect=(title,names,count,add,del,mv)=>{const box=h('div',{class:'ms'}),ls=h('div',{class:'msl'}),inp=h('input',{placeholder:'New '+title.toLowerCase().replace(/s$/,''),maxlength:30,'aria-label':'New '+title.toLowerCase().replace(/s$/,'')});
+    const paint=()=>ls.replaceChildren(...(names().length?names().map((n,ix,arr)=>{const c=count(n),can=mv&&c>0;return h('div',{class:'mrow'},h('span',{class:'mn'},n),
+      c?h('span',{class:'mc'},c+(c===1?' item':' items')):h('button',{type:'button',class:'x ghost','aria-label':'Remove '+n,onclick:()=>{del(n);paint();render()}},'Remove'),
+      can?h('button',{type:'button',class:'x ghost mv','aria-label':'Move '+n+' up',disabled:ix===0,onclick:()=>{mv(n,-1);paint();render()}},'\u2191'):null,
+      can?h('button',{type:'button',class:'x ghost mv','aria-label':'Move '+n+' down',disabled:!(arr[ix+1]&&count(arr[ix+1])>0),onclick:()=>{mv(n,1);paint();render()}},'\u2193'):null)}):[h('div',{class:'hint'},'None yet.')]));
     const go=()=>{const v=inp.value.trim();if(!v)return;add(v);inp.value='';paint();render()};
     inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}});
     box.replaceChildren(h('div',{class:'srow'},inp,h('button',{type:'button',class:'ghost',onclick:go},'Add')),ls);paint();return box};
@@ -700,7 +712,7 @@ function openSettings(){
         catch(e){msg.textContent='That file is not a Provisions backup.'}};
       box=h('div',{class:'ms'},h('div',{class:'srow'},h('button',{type:'button',class:'ghost',style:'flex:1',onclick:exp},'Save backup'),h('button',{type:'button',class:'ghost',style:'flex:1',onclick:e=>{e.stopPropagation();fi.click()}},'Restore')),msg,fi);return box};
   const B={stores:['Stores',()=>sect('Stores',knownStores,nS,v=>setStore(knownStores().find(x=>low(x)===low(v))||v,0),v=>forgetStore(v)),()=>knownStores().length],
-    groups:['Groups',()=>sect('Groups',usedCats,nG,v=>setGroup(usedCats().find(x=>low(x)===low(v))||v,0),v=>dropGroup(v)),()=>usedCats().length],
+    groups:['Groups',()=>sect('Groups',()=>{const o=orderedCats();return[...o.filter(usedG),...o.filter(c=>!usedG(c))]},nG,v=>setGroup(usedCats().find(x=>low(x)===low(v))||v,0),v=>dropGroup(v),moveGroup),()=>usedCats().length],
     aisles:['Aisles',aislesB,()=>Object.values(am).filter(e=>!e.x).length],backup:['Backup & restore',backupB,()=>'']};
   const show=(...n)=>{d.replaceChildren(h('div',{class:'sset'},...n));if(!d.open){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();d.setAttribute('tabindex','-1');d.showModal();d.focus()}};
   const head=(t,back)=>h('div',{class:'sh'},back?h('button',{type:'button',class:'x','aria-label':'Back',onclick:e=>{e.stopPropagation();go('menu')}},'\u2039'):null,h('span',{class:'st'},t),h('button',{type:'button',class:'x cl','aria-label':'Close',onclick:()=>d.close()},'\u2715'));

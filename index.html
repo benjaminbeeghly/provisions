@@ -425,7 +425,7 @@ function parseIng(raw){
     else{const um=rest.match(/^([a-zA-Z]+)\.?,?(?:\s+|$)/);
       if(um&&UNITS[um[1].toLowerCase()]){q+=' '+UNITS[um[1].toLowerCase()];rest=rest.slice(um[0].length).replace(/^plus\s+(?:\d+ )?\d+(?:\/\d+)?\s*[a-zA-Z]+\s+/i,'')}
       else{const cm=rest.match(/^(\S+(?:\s\S+)?)\s+(cloves?|stalks?|sprigs?|ribs?|heads?|sticks?)(?:,.*)?$/i);if(cm&&!/^\d+\//.test(q)){q+=' '+cm[2].toLowerCase();rest=cm[1]}}}}
-  const opt=/\boptional\b/i.test(s);
+  const opt=/\boptional\b/i.test(s)||(!q&&/\bfor (?:serving|garnish(?:ing)?|topping|dusting)\b/i.test(s));
   rest=rest.replace(/^of\s+/i,'').replace(/\s*\([^)]*\)/g,'').split(',')[0]
     .replace(/\b(to taste|for (serving|garnish|topping|dusting|frying|greasing|the pan|brushing)|optional|divided|as needed)\b.*$/i,'').replace(/[\s.;:]+$/,'').trim();
   rest=cleanName(rest);
@@ -435,8 +435,11 @@ function parseIng(raw){
 const DESC=/^(?:juice|zest|rind|only|each|cut |for |to |plus |more|optional|divided|chopped|diced|sliced|minced|crushed|peeled|about |or |and |such as|see |if |use |preferably|at room|room temp)/i;
 const BASIC=/^(?:(?:kosher |sea |table |coarse )?salt|(?:ground |black |white |cracked )*pepper|salt (?:and|&) (?:black )?pepper|(?:cold |hot |warm |boiling |ice |tap )?water|ice(?: cubes)?|(?:nonstick |non-stick )?(?:cooking )?spray|nonstick cooking spray)$/i;
 const isBasic=(n,q,kn)=>BASIC.test(String(n).trim())||(!q&&/^[A-Z][\w'-]*(?:[ -](?:[A-Z][\w'-]*|and|of|with|for|the|to)){0,4}$/.test(String(n).trim())&&!(kn&&kn.has(nkey(n))))||/\((?:recipe|see) (?:below|note)/i.test(String(n));
-const sing=w=>w.length>3&&/ies$/.test(w)?w.slice(0,-3)+'y':/(?:o|ch|sh|x|ss)es$/.test(w)?w.slice(0,-2):/[^su]s$/.test(w)?w.slice(0,-1):w;
+const sing=w=>w==='peppers'?w:w.length>3&&/ies$/.test(w)?w.slice(0,-3)+'y':/(?:o|ch|sh|x|ss)es$/.test(w)?w.slice(0,-2):/[^su]s$/.test(w)?w.slice(0,-1):w;
 const nkey=n=>{const w=String(n).toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean);if(w.length)w[w.length-1]=sing(w[w.length-1]);return w.join(' ')};
+const FATW=/^whole\s+(?=milk$)/i;
+function userName(n){const l=String(n).toLowerCase(),mine=k=>Object.values(items).find(r=>!r.x&&r.n.toLowerCase()===k)||(hist[k]&&!hist[k].x?hist[k]:null);
+  if(mine(l))return n;const m=FATW.exec(n);if(!m)return n;const e=mine(n.slice(m[0].length).toLowerCase());return e?e.n:n}
 function knownNames(){const m=new Map();const add=(n,w)=>{if(!n)return;const k=nkey(n);if(k&&!m.has(k))m.set(k,n)};
   for(const r of Object.values(items))if(!r.x)add(r.n);for(const e of Object.values(hist))if(!e.x)add(e.n);for(const e of CATMAP.values())add(e.n);return m}
 const STOP=/^(instructions?|directions?|method|steps?|preparation|notes?|nutrition|equipment|reviews?|comments?)\b/i;
@@ -820,7 +823,8 @@ const line=$('#line'),sug=$('#sug'),toast=$('#toast');let tt;
 const PL=new Set(['cup','can','clove','stick','slice','head','piece','bag','jar','bottle','box','sprig','stalk']);
 function scaleQty(q,f){q=String(q||'').trim();if(!q||Math.abs(f-1)<1e-9)return q;const p=pNum(q);if(!p)return q;const t=p.v*f;if(!(t>0))return q;let u=p.u;const bu=u.toLowerCase().replace(/s$/,'');if(u&&PL.has(bu))u=t>1.0001?bu+'s':bu;return cl(fmtN(t)+(u?' '+u:''),20)}
 const goodUrl=u=>/^https:\/\/[^\s<>"']{4,190}$/.test(u||'');
-const findServ=t=>{const m=String(t).match(/(?:serves|servings?|yields?|makes)\s*:?\s*(\d{1,2})\b/i);return m?+m[1]:0},findUrl=t=>{const m=String(t).match(/https:\/\/[^\s<>"')\]]+/);return m&&goodUrl(m[0])?m[0]:''};
+const findServ=t=>{t=String(t);const sp='[\\s:"\'\u201c\u201d]*';let m=t.match(new RegExp('(?:serves|servings?)'+sp+'(?:about\\s+)?(\\d{1,2})\\b','i'));if(m)return+m[1];
+  const re=new RegExp('(?:yields?|makes)'+sp+'(?:about\\s+)?(\\d{1,2})\\b\\s*([a-z]*)','gi');while((m=re.exec(t)))if(+m[1]>=2||/^(?:servings?|portions?|people)$/i.test(m[2]))return+m[1];return 0},findUrl=t=>{const m=String(t).match(/https:\/\/[^\s<>"')\]]+/);return m&&goodUrl(m[0])?m[0]:''};
 function fmtN(x){const w=Math.floor(x+1e-9),f=x-w;
   for(const[v,t]of[[0,''],[1/8,'1/8'],[1/4,'1/4'],[1/3,'1/3'],[3/8,'3/8'],[1/2,'1/2'],[5/8,'5/8'],[2/3,'2/3'],[3/4,'3/4'],[7/8,'7/8'],[1,'+']])
     if(Math.abs(f-v)<0.02)return t==='+'?String(w+1):t?(w?w+' '+t:t):String(w);
@@ -945,7 +949,7 @@ function ingRows(rows,onchange,hints){
 }
 function openRecipe(rec,pick){
   const on=new Map(Object.values(items).filter(r=>!r.x).map(r=>[nkey(r.n),r])),kn=knownNames();
-  const rows=rec.ing.map(x=>{const k=nkey(x.n),o=on.get(k)||null,nm=o?o.n:(kn.get(k)||x.n);return{n:nm,q:x.q||'',base:x.q||'',c:!isBasic(x.n,x.q,kn),on:o}});
+  const rows=rec.ing.map(x=>{const xn=userName(x.n),k=nkey(xn),o=on.get(k)||null,nm=o?o.n:(kn.get(k)||xn);return{n:nm,q:x.q||'',base:x.q||'',c:!isBasic(x.n,x.q,kn),on:o}});
   const name=h('input',{value:rec.n,maxlength:80,'aria-label':'Recipe name'}),out=h('div');
   let S=rec.sv||0,T=S||1,F=1;const MS=[.5,1,2,3,4];
   const setF=nf=>{rows.forEach(r=>{if(r.q===scaleQty(r.base,F))r.q=scaleQty(r.base,nf)});F=nf};

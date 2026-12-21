@@ -734,10 +734,10 @@ function startTour(){
     {s:['#fab'],t:'Add items',d:'Tap + and type. Put a note after a colon, like Cereal: Life. Add several at once with commas.'},
     {s:['#list .item .body'],t:'Tick it off',d:'Tap an item to move it to your cart. Swipe it either way to remove it; Undo appears.'},
     {s:['#list .item .tick'],t:'Edit',d:'The pencil opens quantity, store, aisle and group.'},
-    {s:['#recipe','#staples'],t:'Fare and Larder',d:'Fare keeps your recipes. Larder keeps your staples, the things you buy again and again.'},
+    {s:['#recipe','#staples'],t:'Fare and Larder',d:'Fare keeps your recipes. Import one from a link or paste it. Larder keeps your staples, the things you buy again and again.'},
     {s:['#shop'],t:'Pick a store',d:'Tap All or a store. A store sorts by aisle and keeps the screen awake. With many stores, swipe the pill.',pre:()=>{if(!view){const b=$('#shop button:nth-child(2)');b&&b.click()}}},
     {s:['#crt'],t:'Your cart',d:'Ticked items wait here. Tap one to put it back, or empty the cart when you are done.',pre:()=>{const f=first();if(f)edit(f.dataset.i,x=>x.d=1)}},
-    {s:['#settings'],t:'Settings',d:'Share the list with someone, manage stores, groups and aisles, and back up. The wheat by the title turns yellow if sync stops.'},
+    {s:['#settings'],t:'Settings',d:'Share the list with someone, manage stores, groups and aisles (drag the handles to reorder), and back up. If sync stops, the wheat by the title turns yellow and a banner offers Retry. The Sync log is here too.'},
     {s:[],t:'That is it',d:'You can explore this demo, or go back to your list.',last:true}
   ];
   let i=0;

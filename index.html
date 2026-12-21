@@ -672,8 +672,8 @@ function openEdit(id,sd){
   const nm=h('input',{value:r.n+(r.b?': '+r.b:''),maxlength:120,required:true,placeholder:'Item or Item: Brand','aria-label':'Item, optionally followed by a colon and brand'}),qf=qfield(r.q,'Quantity'),q=qf.ni;
   let again=false,stp=sd?true:isStaple(r.n);const ar=h('div',{class:'col'}),ac=h('div',{class:'ac'}),trio=h('div',{class:'trio'});
   const sb=h('button',{type:'button',class:'stc',onclick:()=>{stp=!stp;ps()}});
-  const JAR='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8"/><path d="M7 6h10v2l1 2v9a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-9l1-2z"/><path d="M6 13h12"/></svg>';
-  const ps=()=>{sb.setAttribute('aria-pressed',String(stp));sb.innerHTML=JAR+'<span>Staple</span>'};ps();
+  const JAR='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8"/><path d="M7 6h10v2l1 2v9a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-9l1-2z"/><path d="M6 13h12"/></svg>',JARF=JAR.replace('<path d="M7 6h10','<path fill="currentColor" d="M7 6h10').replace('<path d="M6 13h12"/>','<path d="M6 13h12" style="stroke:color-mix(in srgb,var(--acc) 16%,var(--bg))"/>');
+  const ps=()=>{sb.setAttribute('aria-pressed',String(stp));sb.innerHTML=(stp?JARF:JAR)+'<span>Staple</span>'};ps();
   const fill=()=>{for(const p of rows)if(p[0].trim()&&(!p[1]||p[2]==='a')){const a=mapAisle(p[0],grp);if(a){p[1]=a;p[2]='a'}else if(p[2]==='a'){p[1]='';p[2]=''}}};
   const da=()=>{const named=rows.filter(p=>p[0].trim());trio.classList.toggle('two',named.length>1);ac.hidden=named.length>1;
     if(named.length<2)ac.replaceChildren(lf('Aisle',h('input',{list:'aisles',placeholder:named.length?'Aisle':'\u2014',disabled:!named.length,value:named.length?named[0][1]:'',maxlength:20,'aria-label':'Aisle or section',oninput:e=>{named[0][1]=e.target.value;named[0][2]=''}})));

@@ -195,6 +195,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--accL);box-shadow:0 0 
 
 #shop{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom));height:44px;min-height:44px;min-width:0;padding:3px;display:flex;gap:2px;border-radius:999px;font-size:15px;background:var(--card);color:var(--mut);border:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.22)}
 #shop,#crt,#fab{z-index:6}
+.slg{font:12px/1.6 ui-monospace,monospace;color:var(--mut);word-break:break-word;margin:8px 0}
 #dock{position:fixed;left:0;right:0;bottom:0;height:calc(76px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line);z-index:4;pointer-events:none}
 form#add{z-index:5}
 #shop{max-width:calc(100vw - 136px);overflow:hidden}
@@ -504,8 +505,10 @@ function ingLines(text){
 
 // ---- sync (ntfy) ----
 let online=false,pend=0,retryT=0,lastErr='',esT=0,qr=0,qT=0;
+const SLOG=(()=>{try{const a=JSON.parse(localStorage.getItem('gl-slog')||'[]');return Array.isArray(a)?a.slice(-20):[]}catch{return[]}})();
+function slog(k,d){if(DEMO)return;SLOG.push([Date.now(),k,String(d).slice(0,80),document.visibilityState==='visible'?'app open':'app hidden',navigator.onLine?'online':'offline']);while(SLOG.length>20)SLOG.shift();try{localStorage.setItem('gl-slog',JSON.stringify(SLOG))}catch{}}
 const netErr=e=>navigator.onLine?'could not reach ntfy'+(e&&e.message?': '+e.message:''):'offline';
-function setStatus(v){if(DEMO)return;online=v;const d=$('#dot'),m=$('#syncmsg');d.classList.toggle('on',v);d.classList.toggle('bad',!v);d.setAttribute('aria-label',v?'Synced':'Sync not working');
+function setStatus(v){if(DEMO)return;if(v&&!online&&SLOG.length&&SLOG[SLOG.length-1][1]!=='ok')slog('ok','sync back');online=v;const d=$('#dot'),m=$('#syncmsg');d.classList.toggle('on',v);d.classList.toggle('bad',!v);d.setAttribute('aria-label',v?'Synced':'Sync not working');
   if(v){qr=0;clearTimeout(qT);qT=0;clearTimeout(pend);pend=0;m.hidden=true;clearInterval(retryT);retryT=0}
   else{m.querySelector('span').textContent="Sync isn't working"+(lastErr?' ('+lastErr+')':'')+'. Changes are saved on this device.';if(qr<2&&!qT){const d=qr?6000:2000;qr++;qT=setTimeout(()=>{qT=0;sync()},d)}if(m.hidden&&!pend)pend=setTimeout(()=>{pend=0;m.hidden=false},10000);if(!retryT)retryT=setInterval(()=>{if(!document.hidden)sync()},30000)}}
 async function pub(recs){
@@ -513,17 +516,17 @@ async function pub(recs){
   try{const out=[];let cur=[];const enc=new TextEncoder();
     for(const r of recs){const t=[...cur,r];if(cur.length&&enc.encode(JSON.stringify(t)).length>3500){out.push(cur);cur=[r]}else cur=t}
     if(cur.length)out.push(cur);
-    for(const c of out){const x=await fetch(BASE,{method:'POST',body:JSON.stringify(c)});if(!x.ok){lastErr='ntfy returned '+x.status;return false}}
-    return true}catch(e){lastErr=netErr(e);return false}
+    for(const c of out){const x=await fetch(BASE,{method:'POST',body:JSON.stringify(c)});if(!x.ok){lastErr='ntfy returned '+x.status;slog('send','HTTP '+x.status);return false}}
+    return true}catch(e){lastErr=netErr(e);slog('send',e&&e.message||e);return false}
 }
 async function sync(){
   if(DEMO)return;
-  try{const r=await fetch(BASE+'/json?poll=1&since=all');if(!r.ok){lastErr='ntfy returned '+r.status;throw 0}const rs=[];
+  try{const r=await fetch(BASE+'/json?poll=1&since=all');if(!r.ok){lastErr='ntfy returned '+r.status;slog('check','HTTP '+r.status);throw 0}const rs=[];
     for(const l of(await r.text()).split('\n')){if(!l.trim())continue;try{const m=JSON.parse(l);if(m.event==='message')rs.push(...toRecs(m.message))}catch(e){}}
     const remote={};for(const x of rs)if(!(remote[x.i]>=x.m))remote[x.i]=x.m;
     if(merge(rs))render();
     const need=allRecs().filter(x=>!(remote[x.i]>=x.m));
-    setStatus(need.length?await pub(need):true)}catch(e){if(e!==0)lastErr=netErr(e);setStatus(false)}
+    setStatus(need.length?await pub(need):true)}catch(e){if(e!==0){lastErr=netErr(e);slog('check',e&&e.message||e)}setStatus(false)}
 }
 let es;
 function live(){
@@ -533,7 +536,7 @@ function live(){
   es.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.event==='message'&&merge(toRecs(m.message)))render()}catch(x){}};
   es.onopen=()=>setStatus(true);
   // a dropped live connection is normal on phones; the browser reconnects. Only a failed check counts as a sync failure.
-  es.onerror=()=>{clearTimeout(esT);esT=setTimeout(()=>{if(document.hidden)return;if(es&&es.readyState===2)live();sync()},2500)};
+  es.onerror=()=>{slog('live','connection dropped');clearTimeout(esT);esT=setTimeout(()=>{if(document.hidden)return;if(es&&es.readyState===2)live();sync()},2500)};
 }
 function edit(id,fn){const r=items[id];fn(r);r.m=Math.max(Date.now(),r.m+1);unhide(r.s);remember(r);saveHist();save();render();pub([r]).then(setStatus)}
 
@@ -771,9 +774,12 @@ function openSettings(){
           pub(allRecs()).then(setStatus)}
         catch(e){msg.textContent='That file is not a Provisions backup.'}};
       box=h('div',{class:'ms'},h('div',{class:'srow'},h('button',{type:'button',class:'ghost',style:'flex:1',onclick:exp},'Save backup'),h('button',{type:'button',class:'ghost',style:'flex:1',onclick:e=>{e.stopPropagation();fi.click()}},'Restore')),msg,fi);return box};
+  const slogB=()=>{const box=h('div',{class:'ms'}),ls=h('div',{class:'slg'});
+    const paint=()=>ls.replaceChildren(...(SLOG.length?SLOG.slice().reverse().map(e=>h('div',{},new Date(e[0]).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'})+'  '+e[1]+'  '+e[2]+'  ('+e[3]+', '+e[4]+')')):[h('div',{class:'hint'},'No sync problems recorded.')]));
+    box.replaceChildren(h('div',{class:'hint'},'Last 20 events, newest first. Live: the instant-update connection dropped (normal, it reconnects). Send or check: a request to ntfy failed.'),ls,h('div',{class:'acts'},h('span',{class:'sp'}),h('button',{type:'button',class:'ghost',onclick:()=>{SLOG.length=0;try{localStorage.removeItem('gl-slog')}catch{}paint()}},'Clear')));paint();return box};
   const B={stores:['Stores',()=>sect('Stores',knownStores,nS,v=>setStore(knownStores().find(x=>low(x)===low(v))||v,0),v=>forgetStore(v),setStoreOrder),()=>knownStores().length],
     groups:['Groups',()=>sect('Groups',orderedCats,nG,v=>setGroup(usedCats().find(x=>low(x)===low(v))||v,0),v=>dropGroup(v),setGroupOrder),()=>usedCats().length],
-    aisles:['Aisles',aislesB,()=>Object.values(am).filter(e=>!e.x).length],backup:['Backup & restore',backupB,()=>'']};
+    aisles:['Aisles',aislesB,()=>Object.values(am).filter(e=>!e.x).length],backup:['Backup & restore',backupB,()=>''],slog:['Sync log',slogB,()=>'']};
   const show=(...n)=>{d.replaceChildren(h('div',{class:'sset'},...n));if(!d.open){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();d.setAttribute('tabindex','-1');d.showModal();d.focus()}};
   const head=(t,back)=>h('div',{class:'sh'},back?h('button',{type:'button',class:'x','aria-label':'Back',onclick:e=>{e.stopPropagation();go('menu')}},'\u2039'):null,h('span',{class:'st'},t),h('button',{type:'button',class:'x cl','aria-label':'Close',onclick:()=>d.close()},'\u2715'));
   const row=(label,c,fn)=>h('button',{type:'button',class:'mm',onclick:e=>{e.stopPropagation();fn()}},h('span',{},label),h('span',{class:'mc'},(c?c+' ':'')+'\u203a'));
@@ -784,7 +790,7 @@ function openSettings(){
       h('div',{class:'lbl2'},'Organize'),
       h('div',{class:'mg'},...['stores','groups','aisles'].map(k=>row(B[k][0],B[k][2](),()=>go(k)))),
       h('div',{class:'lbl2'},'Data'),
-      h('div',{class:'mg'},row('Backup & restore','',()=>go('backup'))),
+      h('div',{class:'mg'},row('Backup & restore','',()=>go('backup')),row('Sync log','',()=>go('slog'))),
       h('button',{type:'button',class:'demo',onclick:()=>{location.href=location.pathname+(DEMO?'':'?demo&tour')}},DEMO?'Exit demo':'Take the tour'))};
   go('menu');
 }

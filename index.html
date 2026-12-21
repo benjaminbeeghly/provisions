@@ -437,6 +437,7 @@ const BASIC=/^(?:(?:kosher |sea |table |coarse )?salt|(?:ground |black |white |c
 const isBasic=(n,q,kn)=>BASIC.test(String(n).trim())||(!q&&/^[A-Z][\w'-]*(?:[ -](?:[A-Z][\w'-]*|and|of|with|for|the|to)){0,4}$/.test(String(n).trim())&&!(kn&&kn.has(nkey(n))))||/\((?:recipe|see) (?:below|note)/i.test(String(n));
 const sing=w=>w==='peppers'?w:w.length>3&&/ies$/.test(w)?w.slice(0,-3)+'y':/(?:o|ch|sh|x|ss)es$/.test(w)?w.slice(0,-2):/[^su]s$/.test(w)?w.slice(0,-1):w;
 const nkey=n=>{const w=String(n).toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(Boolean);if(w.length)w[w.length-1]=sing(w[w.length-1]);return w.join(' ')};
+const capN=t=>String(t).replace(/^\s*\S/,m=>m.toUpperCase());
 const FATW=/^whole\s+(?=milk$)/i;
 function userName(n){const l=String(n).toLowerCase(),mine=k=>Object.values(items).find(r=>!r.x&&r.n.toLowerCase()===k)||(hist[k]&&!hist[k].x?hist[k]:null);
   if(mine(l))return n;const m=FATW.exec(n);if(!m)return n;const e=mine(n.slice(m[0].length).toLowerCase());return e?e.n:n}
@@ -949,7 +950,7 @@ function ingRows(rows,onchange,hints){
 }
 function openRecipe(rec,pick){
   const on=new Map(Object.values(items).filter(r=>!r.x).map(r=>[nkey(r.n),r])),kn=knownNames();
-  const rows=rec.ing.map(x=>{const xn=userName(x.n),k=nkey(xn),o=on.get(k)||null,nm=o?o.n:(kn.get(k)||xn);return{n:nm,q:x.q||'',base:x.q||'',c:!isBasic(x.n,x.q,kn),on:o}});
+  const rows=rec.ing.map(x=>{const xn=userName(x.n),k=nkey(xn),o=on.get(k)||null,nm=o?o.n:(kn.get(k)||capN(xn));return{n:nm,q:x.q||'',base:x.q||'',c:!isBasic(x.n,x.q,kn),on:o}});
   const name=h('input',{value:rec.n,maxlength:80,'aria-label':'Recipe name'}),out=h('div');
   let S=rec.sv||0,T=S||1,F=1;const MS=[.5,1,2,3,4];
   const setF=nf=>{rows.forEach(r=>{if(r.q===scaleQty(r.base,F))r.q=scaleQty(r.base,nf)});F=nf};
@@ -986,7 +987,7 @@ function openImport(pre){
     if(!nm){name.focus();return}if(!ing.length)return;
     const id='r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);rc[id]={i:id,n:nm,ing:fitIng(ing.map(x=>[x.n,x.q])).map(p=>({n:p[0],q:p[1]})),sv:(n=>n>0&&n<=99?n:0)(Math.round(+sv.value)),u:goodUrl(su.value.trim())?su.value.trim():'',m:Date.now(),x:0};touch(rc[id]);openLibrary(false)}},'Save recipe');
   const draw=()=>{const n=rows.filter(r=>r.c).length;save.disabled=!n;out.replaceChildren(...ingRows(rows,draw,false))};
-  const prev=()=>{const kn0=knownNames();rows=ingLines(ta.value).map(r=>({...r,c:!r.lead&&!r.o&&!isBasic(r.n,r.q,kn0)}));if(!sv.value){const n=findServ(ta.value);if(n)sv.value=n}if(!su.value){su.value=findUrl(ta.value)}
+  const prev=()=>{const kn0=knownNames();rows=ingLines(ta.value).map(r=>({...r,c:!r.lead&&!r.o&&!isBasic(r.n,r.q,kn0),n:r.lead?r.n:capN(r.n)}));if(!sv.value){const n=findServ(ta.value);if(n)sv.value=n}if(!su.value){su.value=findUrl(ta.value)}
       if(!rows.length)out.replaceChildren(h('div',{class:'hint'},'No ingredient lines found.'));else draw()};
   const doGo=async()=>{const u=lk.value.trim();if(!/^https?:\/\/\S{4,}$/.test(u)){lkMsg.textContent='Paste a full link starting with https://';return}
     go.disabled=true;lkMsg.textContent='Fetching…';

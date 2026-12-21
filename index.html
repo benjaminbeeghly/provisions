@@ -187,7 +187,7 @@ dialog::backdrop{background:rgba(4,7,6,.62);-webkit-backdrop-filter:blur(3px);ba
 input,textarea{background:rgba(255,255,255,.035);border-color:rgba(255,255,255,.09)}
 *{-webkit-tap-highlight-color:transparent}
 button:focus,button:focus-visible,select:focus{outline:none}
-button:active:not(:disabled){filter:brightness(.85)}
+button:active:not(:disabled){box-shadow:inset 0 0 0 999px color-mix(in srgb,currentColor 20%,transparent)}
 input:focus,textarea:focus{outline:none;border-color:var(--accL);box-shadow:0 0 0 3px var(--accT)}
 .lf,.rec,.pkp{background:rgba(255,255,255,.035);border-color:rgba(255,255,255,.08)}
 #toast{background:#1b2321;color:var(--fg);border:1px solid rgba(255,255,255,.09)}

@@ -968,7 +968,7 @@ function openRecipe(rec,pick){
     h('div',{class:'acts'},h('button',{type:'button',class:'ghost',onclick:()=>openLibrary(pick)},'Back'),h('span',{class:'sp'}),add),h('div',{class:'acts'},del,h('span',{class:'sp'}),keep));
 }
 const RELAY='https://provisions-recipes.benjamin-beeghly.workers.dev/';
-function openImport(){
+function openImport(pre){
   setTimeout(()=>{dlgBack=()=>openLibrary(false)});
   setTimeout(()=>{const d=$('#dlg').firstChild;if(d)d.classList.add('keep')});
   const ta=h('textarea',{rows:7,placeholder:'Paste a recipe page or its ingredient list','aria-label':'Recipe ingredients'}),out=h('div'),name=h('input',{maxlength:80,placeholder:'Recipe name','aria-label':'Recipe name'}),sv=h('input',{inputmode:'numeric',maxlength:2,placeholder:'Servings','aria-label':'Servings',style:'width:96px;flex:none'}),su=h('input',{maxlength:190,inputmode:'url',placeholder:'Source link','aria-label':'Source link'});
@@ -981,16 +981,17 @@ function openImport(){
   const draw=()=>{const n=rows.filter(r=>r.c).length;save.disabled=!n;out.replaceChildren(...ingRows(rows,draw,false))};
   const prev=()=>{const kn0=knownNames();rows=ingLines(ta.value).map(r=>({...r,c:!r.lead&&!r.o&&!isBasic(r.n,r.q,kn0)}));if(!sv.value){const n=findServ(ta.value);if(n)sv.value=n}if(!su.value){su.value=findUrl(ta.value)}
       if(!rows.length)out.replaceChildren(h('div',{class:'hint'},'No ingredient lines found.'));else draw()};
-  const go=h('button',{type:'button',class:'ghost',onclick:async()=>{const u=lk.value.trim();if(!/^https?:\/\/\S{4,}$/.test(u)){lkMsg.textContent='Paste a full link starting with https://';return}
+  const doGo=async()=>{const u=lk.value.trim();if(!/^https?:\/\/\S{4,}$/.test(u)){lkMsg.textContent='Paste a full link starting with https://';return}
     go.disabled=true;lkMsg.textContent='Fetching…';
     try{const r=await fetch(RELAY+'?url='+encodeURIComponent(u)),j=await r.json();if(!r.ok||!j.ingredients)throw new Error(j.error||'Could not read that page.');
       ta.value=j.ingredients.join('\n');if(j.title)name.value=j.title.slice(0,80);sv.value=j.servings||'';su.value=goodUrl(j.source||u)?(j.source||u):'';lkMsg.textContent='';prev()}
     catch(e){lkMsg.textContent=(e&&e.message&&!/fetch|network|load failed/i.test(e.message)?e.message:'Could not reach the link service.')+' Paste the recipe below instead.'}
-    go.disabled=false}},'Fetch');
+    go.disabled=false},go=h('button',{type:'button',class:'ghost',onclick:doGo},'Fetch');
   dlgShow(h('label',{},'Recipe link'),h('div',{class:'srow'},lk,go),lkMsg,
     h('label',{},'Or select all on a recipe page and paste it, or paste just the ingredients.'),ta,
     h('div',{class:'acts'},h('button',{type:'button',class:'ghost',onclick:prev},'Preview')),
     h('label',{},'Name'),name,h('div',{class:'srow'},sv,su),out,h('div',{class:'acts'},h('span',{class:'sp'}),h('button',{type:'button',class:'ghost',onclick:()=>openLibrary(false)},'Back'),save));
+  if(pre&&pre.link){lk.value=pre.link;doGo()}else if(pre&&pre.text){ta.value=pre.text;prev()}
 }
 const storeList=()=>[...new Set(Object.values(items).filter(r=>!r.x).flatMap(r=>r.s.map(p=>p[0])))].sort(nat);
 $('#recipe').addEventListener('click',()=>openLibrary(false));
@@ -1034,7 +1035,12 @@ function openShare(){dlgBack=null;
 }
 addEventListener('online',()=>{sync();if(TR==='cf')liveCF()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){sync();if(TR==='cf')liveCF()}});
-draw();sync().then(live);bkNudge();if(TOUR&&DEMO)setTimeout(startTour,350);
+draw();sync().then(live);bkNudge();
+// opened from the phone's Share menu (manifest share_target): send a shared link or text to the recipe importer
+{const q=new URLSearchParams(location.search);if(!DEMO&&(q.has('url')||q.has('text'))){const all=[q.get('url'),q.get('text'),q.get('title')].filter(Boolean).join(' '),m=all.match(/https?:\/\/[^\s<>"']{4,}/);
+  try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
+  setTimeout(()=>openImport(m?{link:m[0]}:{text:(q.get('text')||q.get('title')||'').slice(0,20000)}),300)}}
+if(TOUR&&DEMO)setTimeout(startTour,350);
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))!DEMO&&navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>

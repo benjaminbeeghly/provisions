@@ -284,8 +284,8 @@ h1{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Noto Seri
 <script>
 const $=s=>document.querySelector(s);
 const h=(t,a={},...k)=>{const e=document.createElement(t);for(const[n,v]of Object.entries(a)){if(n==='class')e.className=v;else if(n.startsWith('on'))e.addEventListener(n.slice(2),v);else if(v!==false&&v!=null)e.setAttribute(n,v===true?'':v)}for(const c of k.flat())if(c!=null&&c!==false)e.append(c);return e};
-const DEMO=/[?&]demo\b/.test(location.search),DB={};
-const LS=(k,v)=>{if(DEMO){if(v===undefined)return k in DB?JSON.parse(JSON.stringify(DB[k])):null;if(v===null)delete DB[k];else DB[k]=v;return}try{if(v===undefined)return JSON.parse(localStorage.getItem(k));if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+const DEMO=/[?&]demo\b/.test(location.search),FRESH=!DEMO&&/[?&]fresh\b/.test(location.search),DB={};
+const LS=(k,v)=>{if(DEMO||FRESH){if(v===undefined)return k in DB?JSON.parse(JSON.stringify(DB[k])):null;if(v===null)delete DB[k];else DB[k]=v;return}try{if(v===undefined)return JSON.parse(localStorage.getItem(k));if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
 
 // ---- list key (the secret in the link) ----
 if(DEMO){const t=Date.now(),I=(n,q,b,c,s,d)=>{const i=('d'+n.toLowerCase().replace(/[^a-z]/g,'')).slice(0,12)+'x1';return[i,{i,n,d:d||0,m:t,x:0,q,b,c,s}]};
@@ -849,7 +849,7 @@ function openSettings(){
       h('div',{class:'mg'},...['stores','groups','aisles'].map(k=>row(B[k][0],B[k][2](),()=>go(k)))),
       h('div',{class:'lbl2'},'Data'),
       h('div',{class:'mg'},row('Backup & restore','',()=>go('backup')),row('Sync log','',()=>go('slog'))),
-      h('button',{type:'button',class:'demo',onclick:()=>{location.href=location.pathname+(DEMO?'':'?demo')}},DEMO?'Exit demo':'See a demo'))};
+      h('button',{type:'button',class:'demo',onclick:()=>{location.href=location.pathname+(DEMO||FRESH?'':'?demo')}},DEMO?'Exit demo':FRESH?'Exit test list':'See a demo'))};
   go('menu');
 }
 

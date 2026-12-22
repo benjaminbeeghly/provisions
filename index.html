@@ -254,15 +254,16 @@ h1{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Noto Seri
 #dot{display:flex;margin-right:auto;color:var(--fg)}
 #dot.bad{color:#d9a400}
 @media(prefers-color-scheme:dark){#dot.bad{color:#f0c030}}
-#tour{position:fixed;inset:0;z-index:100}
-#tour .tsp{position:absolute;border-radius:16px;box-shadow:0 0 0 100vmax rgba(0,0,0,.66);outline:2px solid var(--acc);display:none;pointer-events:none;transition:all .2s}
-#tour .tcd{position:absolute;left:16px;right:16px;max-width:420px;margin:0 auto;background:var(--bg);color:var(--fg);border-radius:16px;padding:16px;box-shadow:0 12px 40px rgba(0,0,0,.5)}
-#dlg .tbar{background:color-mix(in srgb,var(--acc) 16%,var(--bg));border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);border-radius:14px;padding:12px 14px;margin-bottom:12px}
-.tbar .tt{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Noto Serif","Droid Serif",serif;font-weight:600;font-size:18px;margin-bottom:4px}
-.tbar .td{font-size:14px;color:var(--mut);line-height:1.4}.tbar .tn{flex:1;text-align:center;color:var(--mut);font-size:13px}.tbar .tb button{min-height:44px}
-#tour .tt{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Noto Serif","Droid Serif",serif;font-weight:600;font-size:20px;margin-bottom:6px}
-#tour .td{font-size:15px;color:var(--mut);line-height:1.4}
-#tour .tb,.tbar .tb{display:flex;align-items:center;gap:8px;margin-top:14px}#tour .tn{flex:1;text-align:center;color:var(--mut);font-size:13px}#tour .tb button{min-height:44px}
+#coach{position:fixed;left:12px;right:12px;max-width:440px;margin:0 auto;z-index:30;background:var(--bg);color:var(--fg);border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#coach.cin{position:static;max-width:none;margin:10px 0 0;flex:0 0 100%;order:4;z-index:auto;box-shadow:none}#coach.cbot{bottom:calc(env(safe-area-inset-bottom) + 88px)}
+#coach .ct,.gcard .ct,.gtip .gt{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Noto Serif","Droid Serif",serif;font-weight:600;font-size:17px;margin-bottom:3px}
+#coach .cd,.gcard .cd,.gtip .gd{font-size:14px;color:var(--mut);line-height:1.4}
+#coach .cb,.gcard .cb{display:flex;align-items:center;gap:8px;margin-top:10px}#coach .cb button,.gcard .cb button{min-height:40px}#coach .cn,.gcard .cn{flex:1;text-align:center;color:var(--mut);font-size:13px}
+#dlg .gtip{background:color-mix(in srgb,var(--acc) 16%,var(--bg));border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);border-radius:14px;padding:10px 14px;margin-bottom:12px}
+.gcard{text-align:left;margin:22px auto 0;max-width:360px;border:1px solid var(--line);border-radius:16px;padding:14px;color:var(--fg)}
+.glr{display:flex;align-items:center;gap:12px;width:100%;margin-bottom:6px;justify-content:flex-start;text-align:left}.glr .gk{width:24px;text-align:center;color:var(--acc);font-weight:600}
+.gp{outline:2px solid var(--acc);outline-offset:3px}
+@media(prefers-reduced-motion:no-preference){.gp{animation:gp 1.6s ease-in-out infinite}}@keyframes gp{50%{outline-offset:6px}}
 </style>
 </head>
 <body>
@@ -282,13 +283,13 @@ h1{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Noto Seri
 <script>
 const $=s=>document.querySelector(s);
 const h=(t,a={},...k)=>{const e=document.createElement(t);for(const[n,v]of Object.entries(a)){if(n==='class')e.className=v;else if(n.startsWith('on'))e.addEventListener(n.slice(2),v);else if(v!==false&&v!=null)e.setAttribute(n,v===true?'':v)}for(const c of k.flat())if(c!=null&&c!==false)e.append(c);return e};
-const DEMO=/[?&]demo\b/.test(location.search),TOUR=/[?&]tour\b/.test(location.search),DB={};
+const DEMO=/[?&]demo\b/.test(location.search),DB={};
 const LS=(k,v)=>{if(DEMO){if(v===undefined)return k in DB?JSON.parse(JSON.stringify(DB[k])):null;if(v===null)delete DB[k];else DB[k]=v;return}try{if(v===undefined)return JSON.parse(localStorage.getItem(k));if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
 
 // ---- list key (the secret in the link) ----
 if(DEMO){const t=Date.now(),I=(n,q,b,c,s,d)=>{const i=('d'+n.toLowerCase().replace(/[^a-z]/g,'')).slice(0,12)+'x1';return[i,{i,n,d:d||0,m:t,x:0,q,b,c,s}]};
-  DB['gl-items']=TOUR?{}:Object.fromEntries([I('Milk','1 gal','Organic Valley','Dairy',[['Giant','4']]),I('Eggs','1 dozen','','Dairy',[['Giant','4']]),I('Cheddar cheese','2 pack','Tillamook','Dairy',[['Giant','4']]),I('Bananas','','','Produce',[['Giant','Produce']]),I('Spinach','1 bag','','Produce',[['Giant','Produce']]),I('Chicken breasts','3 lb','','Meat',[['Giant','Meat'],['Costco','30']]),I('Pasta','2 box','Barilla','Pantry',[['Giant','7']]),I('Pasta sauce','1 jar','Rao\'s','Pantry',[['Giant','7']]),I('Olive oil','','Kirkland','Pantry',[['Costco','12']]),I('Paper towels','1 pack','','Household',[['Costco','22']]),I('Coffee','2 bag','','Pantry',[['Costco','14']]),I('Dish soap','','','Household',[]),I('Birthday candles','','','',[]),I('Butter','2 stick','','Dairy',[['Giant','4']],1),I('Rice','1 bag','','Pantry',[['Giant','7']],1)]);
-  const SN=TOUR?['Greenway','Bulkmart']:['Giant','Costco'],GN=['Produce','Dairy','Meat','Seafood','Deli','Bakery','Frozen','Pantry','Canned goods','Breakfast','Snacks','Beverages','Household','Personal care'];
+  DB['gl-items']=Object.fromEntries([I('Milk','1 gal','Organic Valley','Dairy',[['Giant','4']]),I('Eggs','1 dozen','','Dairy',[['Giant','4']]),I('Cheddar cheese','2 pack','Tillamook','Dairy',[['Giant','4']]),I('Bananas','','','Produce',[['Giant','Produce']]),I('Spinach','1 bag','','Produce',[['Giant','Produce']]),I('Chicken breasts','3 lb','','Meat',[['Giant','Meat'],['Costco','30']]),I('Pasta','2 box','Barilla','Pantry',[['Giant','7']]),I('Pasta sauce','1 jar','Rao\'s','Pantry',[['Giant','7']]),I('Olive oil','','Kirkland','Pantry',[['Costco','12']]),I('Paper towels','1 pack','','Household',[['Costco','22']]),I('Coffee','2 bag','','Pantry',[['Costco','14']]),I('Dish soap','','','Household',[]),I('Birthday candles','','','',[]),I('Butter','2 stick','','Dairy',[['Giant','4']],1),I('Rice','1 bag','','Pantry',[['Giant','7']],1)]);
+  const SN=['Giant','Costco'],GN=['Produce','Dairy','Meat','Seafood','Deli','Bakery','Frozen','Pantry','Canned goods','Breakfast','Snacks','Beverages','Household','Personal care'];
   DB['gl-hs']=Object.fromEntries(SN.map(n=>[n.toLowerCase(),{n,m:1,x:0}]));DB['gl-gr']=Object.fromEntries(GN.map(n=>[n.toLowerCase(),{n,m:1,x:0}]));DB['gl-seed']=1;
   DB['gl-rc']={rdemo1:{i:'rdemo1',n:'Pasta night',ing:[['Spaghetti','1 lb'],['Pasta sauce','1 jar'],['Garlic','3 cloves'],['Parmesan','1/2 cup'],['Olive oil','2 tbsp'],['Basil','1 bunch']].map(p=>({n:p[0],q:p[1]})),sv:4,u:'',m:t,x:0}};
   if(/[?&]shop\b/.test(location.search))DB['gl-sv']=SN[1];document.title='Provisions (demo)'}
@@ -325,9 +326,8 @@ function toRecs(s){try{const v=JSON.parse(s);return(Array.isArray(v)?v:[v]).map(
 // history entries (t:'h') and hidden stores (t:'s') sync as records too; x:1 means forgotten / hidden
 let hist=LS('gl-hist')||{},hs=LS('gl-hs')||{},gr=LS('gl-gr')||{},am=LS('gl-am')||{};
 const low=x=>String(x==null?'':x).trim().toLowerCase();
-// first-run starter stores and groups (old timestamp, so any real edit or removal wins when synced)
+// first-run starter groups (old timestamp, so any real edit or removal wins when synced)
 if(!LS('gl-seed')){
-  for(const n of['Giant','Target',"MOM's"])if(!hs[n.toLowerCase()])hs[n.toLowerCase()]={n,m:1,x:0};
   for(const n of['Produce','Dairy','Meat','Seafood','Deli','Bakery','Frozen','Pantry','Canned goods','Breakfast','Snacks','Beverages','Household','Personal care'])if(!gr[n.toLowerCase()])gr[n.toLowerCase()]={n,m:1,x:0};
   LS('gl-hs',hs);LS('gl-gr',gr);LS('gl-seed',1)}
 const H=s=>{let a=5381,b=52711;for(const c of s){a=(a*33^c.charCodeAt(0))>>>0;b=(b*31+c.charCodeAt(0))>>>0}return a.toString(36)+b.toString(36)};
@@ -347,7 +347,7 @@ const srec=e=>({i:'s'+H(e.n.toLowerCase()),t:'s',n:e.n,q:e.o!=null?String(e.o):'
 const isHidden=n=>{const e=hs[n.toLowerCase()];return!!(e&&e.x)};
 function remember(r){const k=r.n.toLowerCase();if(!k)return;const o=hist[k];if(!o||r.m>=o.m)hist[k]={n:r.n,q:r.q,b:r.b,c:r.c||'',s:r.s,m:r.m,p:o?o.p:(CATMAP.get(k)&&CATMAP.get(k).st?1:0),bl:uniqB([r.b,...(o&&(o.bl||[o.b])||[])])}}
 const isStaple=n=>{const k=String(n).toLowerCase(),e=hist[k];if(e)return!!(e.p&&!e.x);const c=CATMAP.get(k);return!!(c&&c.st)};
-function setStaple(n,on){const k=n.toLowerCase();let o=hist[k];if(!o){const c=CATMAP.get(k);o=hist[k]={n:c?c.n:n[0].toUpperCase()+n.slice(1,80),q:'',b:'',c:c?c.c:'',s:[],m:1}}hist[k]={...o,p:on?1:0,m:Math.max(Date.now(),o.m+1),x:0};saveHist();pub([hrec(hist[k])]).then(setStatus)}
+function setStaple(n,on){if(on)gmark('staples');const k=n.toLowerCase();let o=hist[k];if(!o){const c=CATMAP.get(k);o=hist[k]={n:c?c.n:n[0].toUpperCase()+n.slice(1,80),q:'',b:'',c:c?c.c:'',s:[],m:1}}hist[k]={...o,p:on?1:0,m:Math.max(Date.now(),o.m+1),x:0};saveHist();pub([hrec(hist[k])]).then(setStatus)}
 function forgetItem(n){const k=n.toLowerCase(),o=hist[k]||{n,q:'',b:'',s:[],m:0};hist[k]={...o,m:Math.max(Date.now(),o.m+1),x:1};saveHist();pub([hrec(hist[k])]).then(setStatus)}
 function setStore(n,x){const k=n.toLowerCase(),o=hs[k];hs[k]={n,m:Math.max(Date.now(),(o?o.m:0)+1),x,o:o?o.o:undefined};LS('gl-hs',hs);pub([srec(hs[k])]).then(setStatus)}
 function forgetStore(n){setStore(n,1)}
@@ -614,7 +614,8 @@ function draw(){
     return h('div',{class:'item'+(r.d?' done':''),'data-i':r.i},
       h('button',{class:'body',type:'button','aria-label':'Tick off '+r.n,onclick:()=>tickItem(r.i)},h('div',{class:'nm2'},h('div',{class:'nm'},r.n,r.b&&h('span',{class:'brand'},': '+r.b))),meta&&h('div',{class:'meta'},meta)),
       ib('Edit '+r.n,'M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4',()=>openEdit(r.i)));
-  })();return [...hd,el]}):[vis.length?h('div',{id:'empty'},'Everything is in your cart.',h('div',{},h('button',{type:'button',class:'pill',style:'margin-top:14px',onclick:clearCart},'Empty cart'))):h('div',{id:'empty'},'Nothing yet. Add an item below.')]));
+  })();return [...hd,el]}):[vis.length?h('div',{id:'empty'},'Everything is in your cart.',h('div',{},h('button',{type:'button',class:'pill',style:'margin-top:14px',onclick:clearCart},'Empty cart'))):h('div',{id:'empty'},'Nothing yet. Add an item below.',gShow()?gCard():null)]));
+  try{gcheck()}catch(e){}
 }
 const lastA={};
 function tickItem(id){const r=items[id];if(!r)return;const on=!r.d;ticks.push({id,prev:r.d?1:0});if(ticks.length>30)ticks.shift();edit(id,x=>x.d=x.d?0:1);
@@ -630,7 +631,7 @@ function askAisle(id,store){const r=items[id],d=$('#dlg');
     h('div',{class:'dtop'},h('span',{},r.n+' \u00b7 aisle at '+store)),inp,chips,
     h('div',{class:'acts'},h('button',{type:'button',class:'ghost',onclick:()=>fin('')},'Skip'),h('button',{type:'submit',class:'pill',style:'flex:1','aria-label':'Save aisle'},'\u2713'))));
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
-  d.setAttribute('tabindex','-1');d.showModal();inp.focus()}
+  d.setAttribute('tabindex','-1');d.showModal();inp.focus();gtip('aisle')}
 const ib=(label,path,fn)=>{const b=h('button',{class:'tick',type:'button','aria-label':label,onclick:fn});b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg>';return b};
 function delItem(id){const it=items[id];if(!it)return;const nm=it.n;edit(id,x=>x.x=1);clearTimeout(tt);
   toast.replaceChildren(h('span',{},'Deleted '+nm),h('button',{type:'button',onclick:()=>{edit(id,x=>x.x=0);toast.hidden=true}},'Undo'));toast.hidden=false;tt=setTimeout(()=>toast.hidden=true,6000)}
@@ -698,12 +699,12 @@ function openEdit(id,sd){
         const o=hist[k],rec={n:N,q:cl(qf.get(),20),b:nb.b,c:grp.trim(),s:sv};
         hist[k]={...(o||{}),...rec,m:Math.max(Date.now(),(o?o.m:0)+1),p:stp?1:0,x:0,bl:uniqB([rec.b,...(o&&(o.bl||[o.b])||[])])};unhide(sv);learn(rec);saveHist();pub([hrec(hist[k])]).then(setStatus);done();return}
       if(!rows.some(p=>p[0].trim())){se.hidden=false;again=false;return}
-      const nb=splitNB(nm.value);edit(id,x=>{x.n=nb.n||x.n;x.q=cl(qf.get(),20);x.b=nb.n?nb.b:x.b;x.c=grp.trim();x.s=rows.filter(p=>p[0].trim()).map(p=>[canon(p[0].trim()),p[1].trim()])});learn(items[id]);{const nn=items[id].n;if(stp!==isStaple(nn))setStaple(nn,stp)}done()}},
+      const nb=splitNB(nm.value),c0=items[id].c||'';edit(id,x=>{x.n=nb.n||x.n;x.q=cl(qf.get(),20);x.b=nb.n?nb.b:x.b;x.c=grp.trim();x.s=rows.filter(p=>p[0].trim()).map(p=>[canon(p[0].trim()),p[1].trim()])});learn(items[id]);{const nn=items[id].n;if(stp!==isStaple(nn))setStaple(nn,stp)}gmark('details');if(c0!==grp.trim())gmark('groups');done()}},
     h('div',{class:'dtop'},h('span',{},'Item details'),h('div',{class:'dtr'},sb,h('button',{type:'button',class:'x','aria-label':'Close without saving',onclick:()=>{d.close();if(sd)openStaples()}},'✕'))),
     h('div',{class:'r1'},nm,qf.el),trio,se,ar,
     h('div',{class:'acts two'},h('button',{type:'submit',class:'ghost'},'Done'),h('button',{type:'submit',class:'pill',onclick:()=>{again=true}},'Add another'))));
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
-  d.setAttribute('tabindex','-1');if(!d.open)d.showModal();dlgBack=sd?()=>{d.close();openStaples()}:null;d.focus();if(sd&&!sd.n)nm.focus();
+  d.setAttribute('tabindex','-1');if(!d.open)d.showModal();dlgBack=sd?()=>{d.close();openStaples()}:null;d.focus();if(sd&&!sd.n)nm.focus();if(!sd)gtip('details');
 }
 function openStaples(){
   const on=new Map(Object.values(items).filter(r=>!r.x).map(r=>[r.n.toLowerCase(),r]));
@@ -720,10 +721,11 @@ function openStaples(){
       h('button',{type:'button',class:'x ghost','aria-label':'Remove '+r.n+' from staples',onclick:()=>{setStaple(r.n,0);rows.splice(rows.indexOf(r),1);draw()}},'\u2715')),
       r.on?h('div',{class:'hint'},r.on.d?'In your cart; will be added back':r.on.q?'On your list: '+r.on.q+'. Quantity will be added.':'Already on your list'):null]).filter(Boolean)
       :[]))};
-  add.onclick=()=>{const ids=rows.filter(r=>r.c).map(r=>addItem(r.n,{q:r.q.trim(),add:true})).filter(Boolean);$('#dlg').close();if(ids.length)finishAdd(ids,true)};
+  add.onclick=()=>{const ids=rows.filter(r=>r.c).map(r=>addItem(r.n,{q:r.q.trim(),add:true})).filter(Boolean);if(ids.length)gmark('staples');$('#dlg').close();if(ids.length)finishAdd(ids,true)};
   all.onclick=()=>{const v=!rows.every(r=>!r.c);rows.forEach(r=>r.c=!v);draw()};
   draw();
   dlgShow(h('div',{class:'hd stk'},h('div',{class:'dtop'},h('span',{},'Staples'+(view?' at '+view:'')),h('button',{type:'button',class:'x','aria-label':'Close',onclick:()=>$('#dlg').close()},'\u2715')),h('div',{class:'srow'},h('button',{type:'button',class:'ghost',style:'width:100%',onclick:e=>{e.stopPropagation();openEdit(null,{})}},'+ New staple'))),out,h('div',{class:'acts stk'},all,add));
+  gtip('staples');
 }
 function saveBackup(done){const recs=[...Object.values(items),...Object.values(hist).map(hrec),...Object.values(hs).map(srec),...Object.values(gr).map(grec),...Object.values(am).map(arec),...Object.values(rc).map(rrec)];
   const nm='provisions-backup-'+new Date().toISOString().slice(0,10)+'.json',blob=new Blob([JSON.stringify({app:'provisions',v:1,saved:new Date().toISOString(),recs})],{type:'application/json'}),file=new File([blob],nm,{type:'application/json'});
@@ -738,49 +740,57 @@ function bkNudge(){
   const dd=Math.floor((now-since)/D);
   m.querySelector('span').textContent=last?'Last backup was '+dd+' days ago.':'This list has never been backed up.';
   m.hidden=false}
-function startTour(){
-  const el=h('div',{id:'tour'}),sp=h('div',{class:'tsp'}),tt=h('div',{class:'tt'}),td=h('div',{class:'td'}),tn=h('span',{class:'tn'}),skip=h('button',{type:'button',class:'ghost'},'Skip'),nx=h('button',{type:'button',class:'pill'},'Next');
-  const cd=h('div',{class:'tcd'},tt,td,h('div',{class:'tb'},skip,tn,nx));el.append(sp,cd);document.body.append(el);
-  const first=()=>$('#list .item'),dlg=$('#dlg');
-  let typing=null;
-  const endTyping=()=>{if(typing){clearInterval(typing.iv);line.value=typing.text;grow();typing=null}};
-  const typeIn=text=>{let n=1;line.value=text.slice(0,1);grow();typing={text,iv:setInterval(()=>{n++;line.value=text.slice(0,n);grow();if(n>=text.length){clearInterval(typing.iv);typing=null}},38)}};
-  const pill=n=>{const b=[...$('#shop').querySelectorAll('button')].find(x=>x.textContent.trim()===n);if(b)b.click()};
-  const steps=[
-    {t:'Welcome to Provisions',d:'A grocery list two people share, with no accounts. This demo starts empty, like a new list. Nothing here is saved or synced.'},
-    {s:['#fab'],t:'Add items',d:'Tap + to open the add line.'},
-    {s:['#line','#xadd'],t:'Type a few',d:'Separate items with commas. @Store sets the store, and a note after a colon is a brand.',pre:()=>{openAdd();line.blur();typeIn('Milk @Greenway, Eggs @Greenway, 2 lb chicken breasts @Bulkmart, Cereal: Life @Greenway')}},
-    {s:['#list'],t:'Your list',d:'Items group by type. Tap an item to tick it into your cart, swipe it either way to remove it (Undo appears), and use the pencil to edit quantity, store, aisle and group.',pre:()=>{endTyping();if(line.value.trim())$('#add').requestSubmit();closeAdd()}},
-    {s:['#shop'],t:'Pick a store',d:'Tap All or a store. A store shows only its items, sorted by aisle, and keeps the screen awake. With many stores, swipe the pill.',pre:()=>pill('Greenway')},
-    {dlg:true,t:'Aisles',d:'The first time you tick an item with no aisle, it asks. Tap a chip or type one, or Skip. Next time it remembers, and the list sorts by aisle.',pre:()=>{const f=first();if(f)tickItem(f.dataset.i)}},
-    {s:['#crt'],t:'Your cart',d:'Ticked items wait here. Tap one to put it back, or empty the cart when you are done.'},
-    {dlg:true,t:'Larder',d:'Larder keeps staples, the things you buy again and again. About 100 starters are listed. Untick what you do not buy, then add the rest in one tap.',pre:()=>{pill('All');openStaples()}},
-    {dlg:true,t:'Fare',d:'Fare keeps recipes. Tap one to scale the servings and add its ingredients. Import one from a link or paste it, or share a recipe page from Chrome to Provisions.',pre:()=>openLibrary(false)},
-    {dlg:true,t:'Share',d:'Send this link to the person you share with. Opening it joins the same list, and changes appear on both phones. Anyone with the link can edit, so send it only to people you trust.',pre:()=>openShare()},
-    {s:['#settings'],t:'Settings',d:'Manage stores, groups and aisles (drag the handles to reorder), and back up. If sync stops, the wheat by the title turns yellow and a banner offers Retry. The Sync log is here too.'},
-    {s:[],t:'That is it',d:'You can explore this demo, or go back to your list.',last:true}
-  ];
-  let i=0,adv=false;
-  const rect=sels=>{const r=sels.map(q=>$(q)).filter(e=>e&&!e.hidden&&e.getClientRects().length).map(e=>e.getBoundingClientRect());if(!r.length)return null;const l=Math.min(...r.map(x=>x.left)),t=Math.min(...r.map(x=>x.top)),rr=Math.max(...r.map(x=>x.right)),b=Math.max(...r.map(x=>x.bottom));return{l,t,w:rr-l,h:b-t}};
-  const close=()=>{endTyping();el.remove();popTrap()};
-  const leaveDlg=()=>{if(dlg.open){adv=true;dlg.close();adv=false}};
-  const card=st=>{const r=st.s&&st.s.length?rect(st.s):null;
-    if(r){const p=6;Object.assign(sp.style,{display:'block',left:(r.l-p)+'px',top:(r.t-p)+'px',width:(r.w+2*p)+'px',height:(r.h+2*p)+'px'});
-      const low=r.t+r.h/2>innerHeight*.5;cd.style.top=low?'max(16px,env(safe-area-inset-top))':'auto';cd.style.bottom=low?'auto':'24px'}
-    else{sp.style.display='none';cd.style.top='auto';cd.style.bottom='24px'}
-    tt.textContent=st.t;td.textContent=st.d;tn.textContent=st.last?'':(i+1)+' / '+steps.length;
-    skip.textContent=st.last?'Explore the demo':'Skip';nx.textContent=st.last?'Back to my list':(i===steps.length-2?'Finish':'Next');el.style.display=''};
-  const bar=st=>{el.style.display='none';
-    const b=h('div',{class:'tbar'},h('div',{class:'tt'},st.t),h('div',{class:'td'},st.d),h('div',{class:'tb'},h('button',{type:'button',class:'ghost',onclick:()=>{leaveDlg();i=steps.length-1;show()}},'Skip'),h('span',{class:'tn'},(i+1)+' / '+steps.length),h('button',{type:'button',class:'pill',onclick:()=>{leaveDlg();i++;show()}},'Next')));
-    dlg.prepend(b);
-    dlg.addEventListener('close',()=>{if(!adv&&el.isConnected)card(st)},{once:true})};
-  const show=()=>{endTyping();const st=steps[i];st.pre&&st.pre();
-    setTimeout(()=>{if(!el.isConnected)return;if(st.dlg&&dlg.open)bar(st);else card(st)},220)};
-  nx.onclick=()=>{if(steps[i].last){location.href=location.pathname;return}i++;show()};
-  skip.onclick=()=>{if(steps[i].last)close();else{leaveDlg();i=steps.length-1;show()}};
-  show();
-  const tb=()=>pushTrap(()=>{skip.onclick();if(el.isConnected)tb()});tb();
-}
+// ---- getting started: short lessons that finish when the person does the thing ----
+const LESSONS=[
+ {id:'add',t:'Add an item',pos:'top',pt:'#fab',d:'Tap + and type something you need, then press Enter. It asks which store: type one you shop at.',tip:'Type the name of a store you shop at, then tap Add. Items remember their stores.'},
+ {id:'details',t:'Fill in the details',pos:'bot',pt:'#list .item .tick',d:'Tap the pencil beside an item. Set a quantity, brand, store, aisle or group, then tap Done.',tip:'Fill in what you know: quantity, brand, store, aisle, group. The jar marks a staple. Tap Done when finished.'},
+ {id:'line',t:'One-line shortcut',pos:'top',pt:'#fab',d:'Skip the popup. Type it all at once, like 2 lb chicken @Market, Cereal: Life. @ sets a store, a colon adds a brand, commas separate items.'},
+ {id:'suggest',t:'Suggestions',pos:'top',pt:'#fab',d:'Type 4 letters of an item, like milk or bana, and tap a suggestion. Items you added before come first, then a built-in catalog.'},
+ {id:'store',t:'Switch stores',pos:'bot',pt:'#shop',d:'Tap a store at the bottom to see only its items. Tap All to see everything.'},
+ {id:'aisle',t:'Aisles',pos:'bot',pt:'#shop',d:'Tap a store, then tick an item. Type its aisle when asked. Next time the list sorts by aisle.',tip:'Type the aisle or section, or tap a chip. Skip is fine.'},
+ {id:'groups',t:'Groups',pos:'bot',pt:'#settings',d:'Change an item\u2019s group in its pencil popup. Or tap the gear, then Groups, to add groups and drag them into the order you walk the store.',tip:'Add a group, or drag a handle to reorder. The All view follows this order.'},
+ {id:'staples',t:'Staples',pos:'bot',pt:'#staples',d:'Staples are things you buy again and again. Tap the jar at the top, untick what you do not buy, and add the rest in one tap.',tip:'Untick what you do not buy, then tap Add.'},
+ {id:'recipes',t:'Recipes',pos:'bot',pt:'#recipe',d:'Tap the pot at the top, then Import recipe. Paste a link and tap Fetch, or paste the ingredients and tap Preview, then Save.',tip:'Tap Import recipe. A link needs Fetch; pasted ingredients need Preview. Save keeps it here.'},
+ {id:'share',t:'Share the list',pos:'bot',pt:'#settings',d:'Tap the gear, then Share or join. Send the link to the person you share with. Opening it joins this list.',tip:'Tap Send / copy. Whoever opens the link joins this list.'}
+];
+let G=LS('gl-guide')||{d:{}};if(!G.d)G.d={};
+const saveG=()=>LS('gl-guide',G);
+const gLive=()=>Object.values(items).filter(r=>!r.x);
+const gDer={add:()=>gLive().length>0,store:()=>!!view,aisle:()=>gLive().some(r=>r.s.some(p=>p[1])),recipes:()=>recList().length>0};
+function gmark(id){if(G.d[id])return;G.d[id]=1;saveG();gcoach()}
+function gcheck(){let ch=false;for(const k in gDer)if(!G.d[k]&&gDer[k]()){G.d[k]=1;ch=true}if(ch){saveG();gcoach()}else gpulse()}
+const gDone=()=>LESSONS.filter(l=>G.d[l.id]).length;
+function gpulse(){document.querySelectorAll('.gp').forEach(e=>e.classList.remove('gp'));const L=LESSONS.find(l=>l.id===G.cur);if(!L||G.d[L.id]||!L.pt)return;const e=$(L.pt);if(e&&!e.hidden)e.classList.add('gp')}
+function gcoach(){
+  let c=$('#coach');
+  if(!G.cur){if(c)c.remove();gpulse();return}
+  const L=LESSONS.find(l=>l.id===G.cur),done=!!G.d[L.id],n=LESSONS.findIndex(l=>l.id===L.id)+1,nx=LESSONS.find(l=>!G.d[l.id]&&l.id!==L.id);
+  if(!c)c=h('div',{id:'coach',role:'status'});
+  const inForm=['add','line','suggest'].includes(L.id)&&!addForm.classList.contains('closed');
+  c.className=inForm?'cin':'cbot';(inForm?addForm:document.body).append(c);
+  c.replaceChildren(h('div',{class:'ct'},done?'Done: '+L.t:L.t),h('div',{class:'cd'},done?(nx?'Next: '+nx.t+'.':'That was the last lesson.'):L.d),
+    h('div',{class:'cb'},h('button',{type:'button',class:'ghost',onclick:()=>openGuide()},'Lessons'),h('span',{class:'cn'},gDone()+' of '+LESSONS.length),
+      done?(nx?h('button',{type:'button',class:'pill',onclick:()=>gstart(nx.id)},'Next'):h('button',{type:'button',class:'pill',onclick:()=>gstop()},'Close')):h('button',{type:'button',class:'ghost',onclick:()=>{const k=LESSONS.find(l=>!G.d[l.id]&&l.id!==L.id);k?gstart(k.id):gstop()}},'Skip'),
+      done?null:h('button',{type:'button',class:'ghost',style:'padding:0 12px','aria-label':'Close lessons',onclick:()=>gstop()},'\u2715')));
+  gpulse()}
+function gstop(){G.cur='';gcoach()}
+function gstart(id){
+  const dl=$('#dlg');if(dl.open)dl.close();
+  if(['details','store','aisle'].includes(id)&&!gLive().length&&!G.d.add)id='add';
+  if(id==='aisle'&&!G.d.store&&!view)id='store';
+  G.seen=1;G.cur=id;saveG();
+  if(!addForm.classList.contains('closed')&&!['add','line','suggest'].includes(id))closeAdd();
+  if(['add','line','suggest'].includes(id)){if(addForm.classList.contains('closed'))openAdd();else line.focus()}
+  gcoach()}
+function gtip(id){const L=LESSONS.find(l=>l.id===id);if(!L||G.cur!==id||G.d[id]||!L.tip)return;const d=$('#dlg');if(!d.open)return;d.querySelectorAll('.gtip').forEach(e=>e.remove());d.prepend(h('div',{class:'gtip'},h('div',{class:'gt'},L.t),h('div',{class:'gd'},L.tip)))}
+function openGuide(){
+  const d=gDone();
+  dlgShow(h('div',{class:'dh'},'Getting started'),h('div',{class:'hint',style:'margin:0 0 10px'},d+' of '+LESSONS.length+' done. Each lesson finishes when you do it. Use what you actually need, so nothing is wasted.'),
+    ...LESSONS.map((l,i)=>h('button',{type:'button',class:'ghost glr',onclick:e=>{e.stopPropagation();gstart(l.id)}},h('span',{class:'gk'},G.d[l.id]?'\u2713':String(i+1)),h('span',{},l.t))),
+    h('div',{class:'acts',style:'margin-top:10px'},h('span',{class:'sp'}),h('button',{type:'button',class:'ghost',onclick:()=>$('#dlg').close()},'Close')))}
+const gShow=()=>!G.seen&&!Object.keys(hist).length;
+function gCard(){return h('div',{class:'gcard'},h('div',{class:'ct'},'Getting started'),h('div',{class:'cd'},'Ten short lessons. Each one finishes when you do it, so add things you actually need.'),
+  h('div',{class:'cb'},h('button',{type:'button',class:'ghost',onclick:()=>{G.seen=1;saveG();draw()}},'Not now'),h('span',{class:'cn'}),h('button',{type:'button',class:'pill',onclick:()=>gstart(LESSONS.find(l=>!G.d[l.id]).id)},'Start')))}
 function openSettings(){
   const d=$('#dlg');
   const sect=(title,names,count,add,del,ord)=>{const box=h('div',{class:'ms'}),ls=h('div',{class:'msl'}),inp=h('input',{placeholder:'New '+title.toLowerCase().replace(/s$/,''),maxlength:30,'aria-label':'New '+title.toLowerCase().replace(/s$/,'')});
@@ -821,20 +831,20 @@ function openSettings(){
     const paint=()=>ls.replaceChildren(...(SLOG.length?SLOG.slice().reverse().map(e=>h('div',{},new Date(e[0]).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'})+'  '+e[1]+'  '+e[2]+'  ('+e[3]+', '+e[4]+')')):[h('div',{class:'hint'},'No sync problems recorded.')]));
     box.replaceChildren(h('div',{class:'hint'},'Last 20 events, newest first. Live: the instant-update connection dropped (normal, it reconnects). Send or check: a request to the sync service failed. Service: '+(TR==='cf'?'Cloudflare':'ntfy (fallback)')+'.'),ls,h('div',{class:'acts'},h('span',{class:'sp'}),h('button',{type:'button',class:'ghost',onclick:()=>{SLOG.length=0;try{localStorage.removeItem('gl-slog')}catch{}paint()}},'Clear')));paint();return box};
   const B={stores:['Stores',()=>sect('Stores',knownStores,nS,v=>setStore(knownStores().find(x=>low(x)===low(v))||v,0),v=>forgetStore(v),setStoreOrder),()=>knownStores().length],
-    groups:['Groups',()=>sect('Groups',orderedCats,nG,v=>setGroup(usedCats().find(x=>low(x)===low(v))||v,0),v=>dropGroup(v),setGroupOrder),()=>usedCats().length],
+    groups:['Groups',()=>sect('Groups',orderedCats,nG,v=>{gmark('groups');setGroup(usedCats().find(x=>low(x)===low(v))||v,0)},v=>dropGroup(v),n=>{gmark('groups');setGroupOrder(n)}),()=>usedCats().length],
     aisles:['Aisles',aislesB,()=>Object.values(am).filter(e=>!e.x).length],backup:['Backup & restore',backupB,()=>''],slog:['Sync log',slogB,()=>'']};
   const show=(...n)=>{d.replaceChildren(h('div',{class:'sset'},...n));if(!d.open){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();d.setAttribute('tabindex','-1');d.showModal();d.focus()}};
   const head=(t,back)=>h('div',{class:'sh'},back?h('button',{type:'button',class:'x','aria-label':'Back',onclick:e=>{e.stopPropagation();go('menu')}},'\u2039'):null,h('span',{class:'st'},t),h('button',{type:'button',class:'x cl','aria-label':'Close',onclick:()=>d.close()},'\u2715'));
   const row=(label,c,fn)=>h('button',{type:'button',class:'mm',onclick:e=>{e.stopPropagation();fn()}},h('span',{},label),h('span',{class:'mc'},(c?c+' ':'')+'\u203a'));
   const go=p=>{
-    dlgBack=null;if(p!=='menu'){show(head(B[p][0],true),B[p][1]());dlgBack=()=>go('menu');return}
+    dlgBack=null;if(p!=='menu'){show(head(B[p][0],true),B[p][1]());dlgBack=()=>go('menu');if(p==='groups')gtip('groups');return}
     show(head('Settings',false),
-      h('div',{class:'mg'},row('Share or join this list','',openShare)),
+      h('div',{class:'mg'},row('Getting started',gDone()+'/'+LESSONS.length,openGuide),row('Share or join this list','',openShare)),
       h('div',{class:'lbl2'},'Organize'),
       h('div',{class:'mg'},...['stores','groups','aisles'].map(k=>row(B[k][0],B[k][2](),()=>go(k)))),
       h('div',{class:'lbl2'},'Data'),
       h('div',{class:'mg'},row('Backup & restore','',()=>go('backup')),row('Sync log','',()=>go('slog'))),
-      h('button',{type:'button',class:'demo',onclick:()=>{location.href=location.pathname+(DEMO?'':'?demo&tour')}},DEMO?'Exit demo':'Take the tour'))};
+      h('button',{type:'button',class:'demo',onclick:()=>{location.href=location.pathname+(DEMO?'':'?demo')}},DEMO?'Exit demo':'See a demo'))};
   go('menu');
 }
 
@@ -880,6 +890,7 @@ function askStore(need,cb){
     ...knownStores().sort(nat).map(n=>h('button',{type:'button',class:'ghost',style:'width:100%;margin-bottom:6px',onclick:e=>{e.stopPropagation();pick(n)}},n)),
     h('div',{class:'srow'},inp,h('button',{type:'button',class:'ghost',onclick:e=>{e.stopPropagation();go()}},'Add')),
     h('div',{class:'acts',style:'margin-top:10px'},h('button',{type:'button',class:'ghost',style:'flex:1',onclick:()=>d.close()},'Cancel'))));
+  gtip('add');
 }
 function finishAdd(ids,quiet){const need=ids.filter(x=>x[1]&&items[x[0]]&&!items[x[0]].s.length);if(!need.length){showToast(ids,quiet);return}askStore(need,ok=>{if(ok)showToast(ids,quiet)})}
 function showToast(ids,quiet){
@@ -904,7 +915,7 @@ function suggest(){
     const on=act.has(kk(e));
     return h('div',{class:'r'},h('button',{type:'button',class:'m',onclick:()=>{
       if(on){sug.hidden=true;line.value=line.value.replace(/[^,\n]*$/,'');grow();openEdit(act.get(kk(e)).i);return}
-      const ids=[addItem(e.n,{q:e.q,b:e.b,s:e.s,c:e.c})];line.value=line.value.replace(/[^,\n]*$/,'');grow();sug.hidden=true;finishAdd(ids)}},
+      gmark('suggest');const ids=[addItem(e.n,{q:e.q,b:e.b,s:e.s,c:e.c})];line.value=line.value.replace(/[^,\n]*$/,'');grow();sug.hidden=true;finishAdd(ids)}},
       h('span',{class:'sn'},e.n+(e.b?': '+e.b:'')),h('span',{class:'sm'},on?'Already on your list':[e.q,...e.s.filter(p=>!isHidden(p[0])).map(p=>p[1]?p[0]+' · '+p[1]:p[0]),e.k?e.c:''].filter(Boolean).join(' · '))),
       !on&&h('button',{type:'button','aria-label':'Forget '+e.n,onclick:()=>{forgetItem(e.n);line.focus();suggest()}},'×'));
   }));
@@ -916,16 +927,16 @@ line.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDe
 line.addEventListener('beforeinput',e=>{if(e.inputType==='insertLineBreak'){e.preventDefault();$('#add').requestSubmit()}});
 const addForm=$('#add'),fab=$('#fab');
 const syncClr=()=>{const closed=addForm.classList.contains('closed');$('#shop').hidden=!closed;const cn=cartList().length,ct=$('#crt');ct.hidden=!closed;ct.querySelector('b').textContent=cn;ct.setAttribute('aria-label','Open cart, '+cn)};
-const closeAdd=()=>{popTrap();line.value='';grow();sug.hidden=true;addForm.classList.add('closed');fab.hidden=false;syncClr();if(document.activeElement===line)line.blur()};
+const closeAdd=()=>{popTrap();line.value='';grow();sug.hidden=true;addForm.classList.add('closed');fab.hidden=false;syncClr();if(document.activeElement===line)line.blur();try{gcoach()}catch(e){}};
 const EX=['e.g. Milk, eggs, bread','e.g. Cereal: Life','e.g. 2 lb chicken','e.g. Milk @Giant'];let exi=0;
-const openAdd=()=>{pushTrap(closeAdd);line.placeholder=EX[exi++%EX.length];addForm.classList.remove('closed');fab.hidden=true;syncClr();line.focus()};
+const openAdd=()=>{pushTrap(closeAdd);line.placeholder=EX[exi++%EX.length];addForm.classList.remove('closed');fab.hidden=true;syncClr();line.focus();try{gcoach()}catch(e){}};
 fab.addEventListener('click',openAdd);
 $('#xadd').addEventListener('click',closeAdd);
 $('#dlg').addEventListener('close',()=>{if(!addForm.classList.contains('closed')&&document.activeElement!==line&&!line.value.trim())closeAdd()});
 line.addEventListener('blur',()=>setTimeout(()=>{sug.hidden=true;if(document.activeElement!==line&&!line.value.trim()&&!$('#dlg').open)closeAdd()},250));
 $('#add').addEventListener('submit',e=>{
   e.preventDefault();const parts=line.value.split(/[,\n]+/).map(x=>x.trim()).filter(Boolean);if(!parts.length)return;line.value='';grow();sug.hidden=true;
-  const ids=parts.map(t=>{const p=parse(t);return addItem(p.n,{q:p.q,b:p.b,s:p.s})}).filter(Boolean);if(ids.length)finishAdd(ids);
+  const ids=parts.map(t=>{const p=parse(t);if(p.q||p.b||(p.s&&p.s.length))gmark('line');return addItem(p.n,{q:p.q,b:p.b,s:p.s})}).filter(Boolean);if(ids.length)finishAdd(ids);
 });
 const cartList=()=>Object.values(items).filter(r=>!r.x&&r.d&&(!view||r.s.some(p=>p[0]===view)||!r.s.length)).sort((a,b)=>a.n.localeCompare(b.n));
 function clearCart(){const t=Date.now(),ch=cartList();ch.forEach(r=>{r.x=1;r.m=Math.max(t,r.m+1)});if(ch.length){save();render();pub(ch).then(setStatus)}}
@@ -960,6 +971,7 @@ function openLibrary(pick){
   q.addEventListener('input',draw);draw();
   dlgShow(h('div',{class:'dh'},pick?'Add a recipe to the list':'Recipes'),recList().length>4?q:null,list,
     h('div',{class:'acts'},pick?null:h('button',{type:'button',class:'pill',onclick:()=>openImport()},'Import recipe'),h('span',{class:'sp'}),h('button',{type:'button',class:'ghost',onclick:()=>$('#dlg').close()},'Close')));
+  if(!pick)gtip('recipes');
 }
 function ingRows(rows,onchange,hints){
   return rows.flatMap(r=>[h('div',{class:'irow'},
@@ -1058,8 +1070,8 @@ function openShare(){dlgBack=null;
   d.replaceChildren(h('div',{},h('label',{},web?'Anyone with this link can read and edit the list. Send it only to the person you share with.':'Your list key. To use this list on another device, open the hosted app, tap the gear, then Share, then Join, and paste this key. Anyone with the key can read and edit the list.'),inp,
     h('label',{},'Join another list'),h('div',{class:'acts',style:'flex-wrap:nowrap'},jin,jb),
     h('div',{class:'acts'},nb,h('span',{class:'sp'}),h('button',{type:'button',class:'ghost',onclick:()=>d.close()},'Close'),
-    h('button',{type:'button',class:'pill',onclick:async e=>{try{if(navigator.share)await navigator.share(web?{title:'Groceries',url:link}:{title:'Groceries',text:link});else await navigator.clipboard.writeText(link);e.target.textContent='Done'}catch(x){inp.select();e.target.textContent='Copy it from the box'}}},'Send / copy'))));
-  if(!d.open)d.showModal();dlgBack=()=>openSettings();inp.select();
+    h('button',{type:'button',class:'pill',onclick:async e=>{gmark('share');try{if(navigator.share)await navigator.share(web?{title:'Groceries',url:link}:{title:'Groceries',text:link});else await navigator.clipboard.writeText(link);e.target.textContent='Done'}catch(x){inp.select();e.target.textContent='Copy it from the box'}}},'Send / copy'))));
+  if(!d.open)d.showModal();dlgBack=()=>openSettings();inp.select();gtip('share');
 }
 addEventListener('online',()=>{sync();if(TR==='cf')liveCF()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){sync();if(TR==='cf')liveCF()}});
@@ -1068,7 +1080,6 @@ draw();sync().then(live);bkNudge();
 {const q=new URLSearchParams(location.search);if(!DEMO&&(q.has('url')||q.has('text'))){const all=[q.get('url'),q.get('text'),q.get('title')].filter(Boolean).join(' '),m=all.match(/https?:\/\/[^\s<>"']{4,}/);
   try{history.replaceState(null,'',location.pathname+location.hash)}catch(e){}
   setTimeout(()=>openImport(m?{link:m[0]}:{text:(q.get('text')||q.get('title')||'').slice(0,20000)}),300)}}
-if(TOUR&&DEMO)setTimeout(startTour,350);
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))!DEMO&&navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>

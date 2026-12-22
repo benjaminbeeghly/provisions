@@ -260,6 +260,7 @@ h1{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Noto Seri
 #coach .cd,.gcard .cd,.gtip .gd{font-size:14px;color:var(--mut);line-height:1.4}
 #coach .cb,.gcard .cb{display:flex;align-items:center;gap:8px;margin-top:10px}#coach .cb button,.gcard .cb button{min-height:40px}#coach .cn,.gcard .cn{flex:1;text-align:center;color:var(--mut);font-size:13px}
 #dlg .gtip{background:color-mix(in srgb,var(--acc) 16%,var(--bg));border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);border-radius:14px;padding:10px 14px;margin-bottom:12px}
+#jn{margin:4px auto 12px}
 .gcard{text-align:left;margin:22px auto 0;max-width:360px;border:1px solid var(--line);border-radius:16px;padding:14px;color:var(--fg)}
 .glr{display:flex;align-items:center;gap:12px;width:100%;margin-bottom:6px;justify-content:flex-start;text-align:left}.glr .gk{width:24px;text-align:center;color:var(--acc);font-weight:600}
 .gp{outline:2px solid var(--acc);outline-offset:3px}
@@ -295,7 +296,7 @@ if(DEMO){const t=Date.now(),I=(n,q,b,c,s,d)=>{const i=('d'+n.toLowerCase().repla
   if(/[?&]shop\b/.test(location.search))DB['gl-sv']=SN[1];document.title='Provisions (demo)'}
 let key=DEMO?'demodemodemodemodemodemo':(location.hash.match(/k=([a-z0-9]{16,})/)||[])[1]||LS('gl-key');
 if(!key){key=[...crypto.getRandomValues(new Uint8Array(22))].map(x=>(x%36).toString(36)).join('')}
-if(!DEMO){LS('gl-key',key);try{history.replaceState(null,'','#k='+key)}catch(e){}}
+if(!DEMO){if(!LS('gl-key')&&(location.hash.match(/k=([a-z0-9]{16,})/)||[])[1])LS('gl-joined',1);LS('gl-key',key);try{history.replaceState(null,'','#k='+key)}catch(e){}}
 const BASE='https://ntfy.sh/glist-'+key,CFB='https://provisions-sync.benjamin-beeghly.workers.dev/l/'+key;
 // sync service: Cloudflare by default. Add ?sync=ntfy once to fall back to ntfy on this device, ?sync=cf to switch back.
 const TR=(()=>{try{if(/[?&]sync=ntfy\b/.test(location.search))LS('gl-tr','ntfy');else if(/[?&]sync=cf\b/.test(location.search))LS('gl-tr',null);return LS('gl-tr')==='ntfy'?'ntfy':'cf'}catch(e){return'cf'}})(),SVC=TR==='cf'?'sync service':'ntfy';
@@ -616,6 +617,7 @@ function draw(){
       ib('Edit '+r.n,'M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4',()=>openEdit(r.i)));
   })();return [...hd,el]}):[vis.length?h('div',{id:'empty'},'Everything is in your cart.',h('div',{},h('button',{type:'button',class:'pill',style:'margin-top:14px',onclick:clearCart},'Empty cart'))):h('div',{id:'empty'},'Nothing yet. Add an item below.',gShow()?gCard():null)]));
   try{gcheck()}catch(e){}
+  try{gjoin()}catch(e){}
 }
 const lastA={};
 function tickItem(id){const r=items[id];if(!r)return;const on=!r.d;ticks.push({id,prev:r.d?1:0});if(ticks.length>30)ticks.shift();edit(id,x=>x.d=x.d?0:1);
@@ -750,7 +752,7 @@ const LESSONS=[
  {id:'aisle',t:'Aisles',pos:'bot',pt:'#shop',d:'Tap a store, then tick an item. Type its aisle when asked. Next time the list sorts by aisle.',tip:'Type the aisle or section, or tap a chip. Skip is fine.'},
  {id:'groups',t:'Groups',pos:'bot',pt:'#settings',d:'Change an item\u2019s group in its pencil popup. Or tap the gear, then Groups, to add groups and drag them into the order you walk the store.',tip:'Add a group, or drag a handle to reorder. The All view follows this order.'},
  {id:'staples',t:'Staples',pos:'bot',pt:'#staples',d:'Staples are things you buy again and again. Tap the jar at the top, untick what you do not buy, and add the rest in one tap.',tip:'Untick what you do not buy, then tap Add.'},
- {id:'recipes',t:'Recipes',pos:'bot',pt:'#recipe',d:'Tap the pot at the top, then Import recipe. Paste a link and tap Fetch, or paste the ingredients and tap Preview, then Save.',tip:'Tap Import recipe. A link needs Fetch; pasted ingredients need Preview. Save keeps it here.'},
+ {id:'recipes',t:'Recipes',pos:'bot',pt:'#recipe',d:'Tap the pot at the top, then Import recipe. Paste a link and tap Fetch, or paste the ingredients and tap Preview, then Save. No recipe handy? Tap Try a sample.',tip:'A link needs Fetch; pasted ingredients need Preview. Save keeps it here. No recipe? Tap Try a sample, then delete it from Recipes when you are done.'},
  {id:'share',t:'Share the list',pos:'bot',pt:'#settings',d:'Tap the gear, then Share or join. Send the link to the person you share with. Opening it joins this list.',tip:'Tap Send / copy. Whoever opens the link joins this list.'}
 ];
 let G=LS('gl-guide')||{d:{}};if(!G.d)G.d={};
@@ -788,6 +790,9 @@ function openGuide(){
   dlgShow(h('div',{class:'dh'},'Getting started'),h('div',{class:'hint',style:'margin:0 0 10px'},d+' of '+LESSONS.length+' done. Each lesson finishes when you do it. Use what you actually need, so nothing is wasted.'),
     ...LESSONS.map((l,i)=>h('button',{type:'button',class:'ghost glr',onclick:e=>{e.stopPropagation();gstart(l.id)}},h('span',{class:'gk'},G.d[l.id]?'\u2713':String(i+1)),h('span',{},l.t))),
     h('div',{class:'acts',style:'margin-top:10px'},h('span',{class:'sp'}),h('button',{type:'button',class:'ghost',onclick:()=>$('#dlg').close()},'Close')))}
+function gjoin(){const m=$('main');let b=$('#jn');const on=!DEMO&&LS('gl-joined')&&!G.seen&&Object.keys(hist).length;if(!on){if(b)b.remove();return}if(b)return;
+  b=h('div',{id:'jn',class:'gcard'},h('div',{class:'ct'},'You joined a shared list'),h('div',{class:'cd'},'Everyone with the link sees changes right away. The lessons add real items to this list, so use things you need.'),
+    h('div',{class:'cb'},h('button',{type:'button',class:'ghost',onclick:()=>{G.seen=1;saveG();b.remove()}},'Not now'),h('span',{class:'cn'}),h('button',{type:'button',class:'pill',onclick:()=>{G.seen=1;saveG();b.remove();openGuide()}},'See lessons')));m.prepend(b)}
 const gShow=()=>!G.seen&&!Object.keys(hist).length;
 function gCard(){return h('div',{class:'gcard'},h('div',{class:'ct'},'Getting started'),h('div',{class:'cd'},'Ten short lessons. Each one finishes when you do it, so add things you actually need.'),
   h('div',{class:'cb'},h('button',{type:'button',class:'ghost',onclick:()=>{G.seen=1;saveG();draw()}},'Not now'),h('span',{class:'cn'}),h('button',{type:'button',class:'pill',onclick:()=>gstart(LESSONS.find(l=>!G.d[l.id]).id)},'Start')))}
@@ -1029,7 +1034,7 @@ function openImport(pre){
     go.disabled=false},go=h('button',{type:'button',class:'ghost',onclick:doGo},'Fetch');
   dlgShow(h('label',{},'Recipe link'),h('div',{class:'srow'},lk,go),lkMsg,
     h('label',{},'Or select all on a recipe page and paste it, or paste just the ingredients.'),ta,
-    h('div',{class:'acts'},h('button',{type:'button',class:'ghost',onclick:prev},'Preview')),
+    h('div',{class:'acts'},!recList().length?h('button',{type:'button',class:'ghost',onclick:()=>{ta.value='1 lb spaghetti\n1 jar pasta sauce\n3 cloves garlic\n1/2 cup grated Parmesan\n2 tbsp olive oil\n1 bunch basil\nSalt\nBlack pepper';name.value='Sample pasta night';sv.value='4';prev()}},'Try a sample'):null,h('span',{class:'sp'}),h('button',{type:'button',class:'ghost',onclick:prev},'Preview')),
     h('label',{},'Name'),name,h('div',{class:'srow'},sv,su),out,h('div',{class:'acts'},h('span',{class:'sp'}),h('button',{type:'button',class:'ghost',onclick:()=>openLibrary(false)},'Back'),save));
   if(pre&&pre.link){lk.value=pre.link;doGo()}else if(pre&&pre.text){ta.value=pre.text;prev()}
 }
@@ -1064,7 +1069,7 @@ function openShare(){dlgBack=null;
     if(!m){jb.textContent='Not a valid link or key';return}const k=m[1].toLowerCase();
     if(k===key){jb.textContent='Already on this list';return}
     if(Object.values(items).some(r=>!r.x)&&!jb.dataset.arm){jb.dataset.arm='1';jb.textContent='This replaces your list here. Tap again';return}
-    LS('gl-items',null);LS('gl-key',k);history.replaceState(null,'','#k='+k);location.reload()}},'Join');
+    LS('gl-items',null);LS('gl-key',k);LS('gl-joined',1);history.replaceState(null,'','#k='+k);location.reload()}},'Join');
   const nb=h('button',{type:'button',class:'ghost danger',onclick:()=>{if(!arm){arm=true;nb.textContent='Tap again to confirm';return}
     LS('gl-key',null);LS('gl-items',null);history.replaceState(null,'','#');location.reload()}},'Start a new list');
   d.replaceChildren(h('div',{},h('label',{},web?'Anyone with this link can read and edit the list. Send it only to the person you share with.':'Your list key. To use this list on another device, open the hosted app, tap the gear, then Share, then Join, and paste this key. Anyone with the key can read and edit the list.'),inp,

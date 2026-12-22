@@ -261,6 +261,7 @@ h1{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Noto Seri
 #coach .cb,.gcard .cb{display:flex;align-items:center;gap:8px;margin-top:10px}#coach .cb button,.gcard .cb button{min-height:40px}#coach .cn,.gcard .cn{flex:1;text-align:center;color:var(--mut);font-size:13px}
 #dlg .gtip{background:color-mix(in srgb,var(--acc) 16%,var(--bg));border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);border-radius:14px;padding:10px 14px;margin-bottom:12px}
 #jn{margin:4px auto 12px}
+#trip{min-height:30px!important;padding:0 10px;font-size:13px;font-weight:600;border-radius:999px;color:var(--acc);border:1px solid color-mix(in srgb,var(--acc) 55%,transparent)}
 .gcard{text-align:left;margin:22px auto 0;max-width:360px;border:1px solid var(--line);border-radius:16px;padding:14px;color:var(--fg)}
 .glr{display:flex;align-items:center;gap:12px;width:100%;margin-bottom:6px;justify-content:flex-start;text-align:left}.glr .gk{width:24px;text-align:center;color:var(--acc);font-weight:600}
 .gp{outline:2px solid var(--acc);outline-offset:3px}
@@ -306,7 +307,7 @@ const CATALOG=(c=>Object.entries(c).flatMap(([g,l])=>l.split(',').map(n=>({n,c:g
 const STAPLES=new Set('milk,eggs,butter,cheddar cheese,shredded cheese,yogurt,greek yogurt,sour cream,cream cheese,half and half,bananas,apples,oranges,grapes,strawberries,blueberries,lemons,avocados,lettuce,spinach,carrots,celery,cucumbers,tomatoes,bell peppers,broccoli,onions,garlic,potatoes,sweet potatoes,mushrooms,chicken breasts,chicken thighs,ground beef,bacon,sausage,hot dogs,salmon,shrimp,sliced turkey,sliced ham,bread,bagels,tortillas,hamburger buns,frozen vegetables,frozen pizza,ice cream,french fries,chicken nuggets,rice,pasta,flour,sugar,olive oil,vegetable oil,salt,pepper,ketchup,mustard,mayonnaise,peanut butter,jelly,honey,pasta sauce,salsa,chicken broth,soy sauce,canned tomatoes,black beans,canned tuna,canned soup,cereal,oatmeal,granola bars,pancake syrup,chips,crackers,cookies,popcorn,coffee,tea,orange juice,sparkling water,toilet paper,paper towels,tissues,napkins,dish soap,dishwasher pods,laundry detergent,trash bags,aluminum foil,zip bags,sponges,all-purpose cleaner,shampoo,conditioner,body wash,hand soap,toothpaste,deodorant'.split(','));
 const CATMAP=new Map(CATALOG.map(e=>[e.n.toLowerCase(),e]));
 CATALOG.forEach(e=>{if(STAPLES.has(e.n.toLowerCase()))e.st=1});
-let items=LS('gl-items')||{},view=LS('gl-sv')||'';
+let items=LS('gl-items')||{},view=LS('gl-sv')||'',TRIP=!!LS('gl-trip');
 const WEEK=7*864e5;
 for(const id in items){if(items[id].x&&items[id].m<Date.now()-WEEK){delete items[id]}}
 const save=()=>LS('gl-items',items);
@@ -587,7 +588,7 @@ addEventListener('resize',()=>pillEdges());
 function draw(){
   const all=Object.values(items).filter(r=>!r.x);
   const stores=[...new Set(all.flatMap(r=>r.s.map(p=>p[0])))].sort(stCmp);
-  if(view&&!stores.includes(view))view='';
+  if(view&&(TRIP||!stores.includes(view)))view='';
   $('#stores').replaceChildren(...knownStores().map(s=>h('option',{value:s})));
   $('#cats').replaceChildren(...knownCats().map(c=>h('option',{value:c})));
   $('#aisles').replaceChildren(...[...new Set(all.flatMap(r=>r.s.map(p=>p[1]).filter(Boolean)))].sort(nat).map(s=>h('option',{value:s})));
@@ -618,7 +619,12 @@ function draw(){
   })();return [...hd,el]}):[vis.length?h('div',{id:'empty'},'Everything is in your cart.',h('div',{},h('button',{type:'button',class:'pill',style:'margin-top:14px',onclick:clearCart},'Empty cart'))):h('div',{id:'empty'},'Nothing yet. Add an item below.',gShow()?gCard():null)]));
   try{gcheck()}catch(e){}
   try{gjoin()}catch(e){}
+  try{tripTag()}catch(e){}
 }
+function setTrip(on){TRIP=!!on;LS('gl-trip',TRIP?1:null);if(TRIP&&view){view='';LS('gl-sv','')}draw();keepAwake()}
+function tripTag(){let b=$('#trip');if(!TRIP){if(b)b.remove();return}if(b)return;
+  b=h('button',{type:'button',id:'trip',class:'ghost','aria-label':'Trip mode is on. Tap for options',onclick:openTrip},'Trip');$('#dot').after(b)}
+function openTrip(){dlgShow(h('div',{class:'dh'},'Trip mode is on'),h('div',{class:'hint',style:'margin:0 0 10px'},'Everything shows in one list. New items skip the store question and nothing asks for an aisle. Turning it off brings your stores back.'),h('div',{class:'acts'},h('button',{type:'button',class:'ghost',onclick:()=>$('#dlg').close()},'Keep it on'),h('span',{class:'sp'}),h('button',{type:'button',class:'pill',onclick:()=>{$('#dlg').close();setTrip(0)}},'Turn off')))}
 const lastA={};
 function tickItem(id){const r=items[id];if(!r)return;const on=!r.d;ticks.push({id,prev:r.d?1:0});if(ticks.length>30)ticks.shift();edit(id,x=>x.d=x.d?0:1);
   if(!on||!view)return;const p=r.s.find(p=>p[0]===view);if(!p)return;
@@ -844,7 +850,7 @@ function openSettings(){
   const go=p=>{
     dlgBack=null;if(p!=='menu'){show(head(B[p][0],true),B[p][1]());dlgBack=()=>go('menu');if(p==='groups')gtip('groups');return}
     show(head('Settings',false),
-      h('div',{class:'mg'},row('Getting started',gDone()+'/'+LESSONS.length,openGuide),row('Share or join this list','',openShare)),
+      h('div',{class:'mg'},row('Getting started',gDone()+'/'+LESSONS.length,openGuide),row('Share or join this list','',openShare),row('Trip mode',TRIP?'On':'Off',()=>{if(TRIP){$('#dlg').close();setTrip(0)}else{$('#dlg').close();setTrip(1);openTrip()}})),
       h('div',{class:'lbl2'},'Organize'),
       h('div',{class:'mg'},...['stores','groups','aisles'].map(k=>row(B[k][0],B[k][2](),()=>go(k)))),
       h('div',{class:'lbl2'},'Data'),
@@ -897,7 +903,7 @@ function askStore(need,cb){
     h('div',{class:'acts',style:'margin-top:10px'},h('button',{type:'button',class:'ghost',style:'flex:1',onclick:()=>d.close()},'Cancel'))));
   gtip('add');
 }
-function finishAdd(ids,quiet){const need=ids.filter(x=>x[1]&&items[x[0]]&&!items[x[0]].s.length);if(!need.length){showToast(ids,quiet);return}askStore(need,ok=>{if(ok)showToast(ids,quiet)})}
+function finishAdd(ids,quiet){const need=ids.filter(x=>x[1]&&items[x[0]]&&!items[x[0]].s.length);if(TRIP||!need.length){showToast(ids,quiet);return}askStore(need,ok=>{if(ok)showToast(ids,quiet)})}
 function showToast(ids,quiet){
   clearTimeout(tt);toast.hidden=true;if(ids.length===1&&!quiet){const r=items[ids[0][0]];if(r&&!(r.q&&r.s.length)){openEdit(r.i);return}}
   const fresh=ids.filter(x=>x[1]).map(x=>x[0]);
@@ -931,7 +937,7 @@ line.addEventListener('beforeinput',e=>{if(e.inputType==='insertLineBreak'){e.pr
 line.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#add').requestSubmit()}});
 line.addEventListener('beforeinput',e=>{if(e.inputType==='insertLineBreak'){e.preventDefault();$('#add').requestSubmit()}});
 const addForm=$('#add'),fab=$('#fab');
-const syncClr=()=>{const closed=addForm.classList.contains('closed');$('#shop').hidden=!closed;const cn=cartList().length,ct=$('#crt');ct.hidden=!closed;ct.querySelector('b').textContent=cn;ct.setAttribute('aria-label','Open cart, '+cn)};
+const syncClr=()=>{const closed=addForm.classList.contains('closed');$('#shop').hidden=!closed||TRIP;const cn=cartList().length,ct=$('#crt');ct.hidden=!closed;ct.querySelector('b').textContent=cn;ct.setAttribute('aria-label','Open cart, '+cn)};
 const closeAdd=()=>{popTrap();line.value='';grow();sug.hidden=true;addForm.classList.add('closed');fab.hidden=false;syncClr();if(document.activeElement===line)line.blur();try{gcoach()}catch(e){}};
 const EX=['e.g. Milk, eggs, bread','e.g. Cereal: Life','e.g. 2 lb chicken','e.g. Milk @Giant'];let exi=0;
 const openAdd=()=>{pushTrap(closeAdd);line.placeholder=EX[exi++%EX.length];addForm.classList.remove('closed');fab.hidden=true;syncClr();line.focus();try{gcoach()}catch(e){}};

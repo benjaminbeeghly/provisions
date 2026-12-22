@@ -261,7 +261,6 @@ h1{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Noto Seri
 #coach .cb,.gcard .cb{display:flex;align-items:center;gap:8px;margin-top:10px}#coach .cb button,.gcard .cb button{min-height:40px}#coach .cn,.gcard .cn{flex:1;text-align:center;color:var(--mut);font-size:13px}
 #dlg .gtip{background:color-mix(in srgb,var(--acc) 16%,var(--bg));border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);border-radius:14px;padding:10px 14px;margin-bottom:12px}
 #jn{margin:4px auto 12px}
-#trip{min-height:30px!important;padding:0 10px;font-size:13px;font-weight:600;border-radius:999px;color:var(--acc);border:1px solid color-mix(in srgb,var(--acc) 55%,transparent)}
 .gcard{text-align:left;margin:22px auto 0;max-width:360px;border:1px solid var(--line);border-radius:16px;padding:14px;color:var(--fg)}
 .glr{display:flex;align-items:center;gap:12px;width:100%;margin-bottom:6px;justify-content:flex-start;text-align:left}.glr .gk{width:24px;text-align:center;color:var(--acc);font-weight:600}
 .gp{outline:2px solid var(--acc);outline-offset:3px}
@@ -580,7 +579,7 @@ function setView(v){view=v;LS('gl-sv',v);draw();keepAwake()}
 function pillEdges(){const p=$('#shop'),c=p.firstChild;if(!c)return;p.classList.toggle('l',c.scrollLeft>2);p.classList.toggle('r',c.scrollLeft+c.clientWidth<c.scrollWidth-2)}
 function drawPill(stores){const ss=$('#shop'),old=ss.firstChild?ss.firstChild.scrollLeft:0;
   const seg=(label,v)=>h('button',{type:'button','aria-pressed':String(view===v),onclick:()=>setView(v)},label);
-  const c=h('div',{class:'ps'},seg('All',''),...stores.map(n=>seg(n,n)));ss.replaceChildren(c);c.scrollLeft=old;
+  const c=h('div',{class:'ps'},...(TRIP?[h('button',{type:'button','aria-pressed':'true','aria-label':'Trip mode is on. Tap for options',onclick:openTrip},'Trip mode')]:[seg('All',''),...stores.map(n=>seg(n,n))]));ss.replaceChildren(c);c.scrollLeft=old;
   const on=c.querySelector('[aria-pressed=true]');
   if(on&&(on.offsetLeft<c.scrollLeft||on.offsetLeft+on.offsetWidth>c.scrollLeft+c.clientWidth))c.scrollLeft=on.offsetLeft-(c.clientWidth-on.offsetWidth)/2;
   c.addEventListener('scroll',pillEdges,{passive:true});pillEdges()}
@@ -619,11 +618,8 @@ function draw(){
   })();return [...hd,el]}):[vis.length?h('div',{id:'empty'},'Everything is in your cart.',h('div',{},h('button',{type:'button',class:'pill',style:'margin-top:14px',onclick:clearCart},'Empty cart'))):h('div',{id:'empty'},'Nothing yet. Add an item below.',gShow()?gCard():null)]));
   try{gcheck()}catch(e){}
   try{gjoin()}catch(e){}
-  try{tripTag()}catch(e){}
 }
 function setTrip(on){TRIP=!!on;LS('gl-trip',TRIP?1:null);if(TRIP&&view){view='';LS('gl-sv','')}draw();keepAwake()}
-function tripTag(){let b=$('#trip');if(!TRIP){if(b)b.remove();return}if(b)return;
-  b=h('button',{type:'button',id:'trip',class:'ghost','aria-label':'Trip mode is on. Tap for options',onclick:openTrip},'Trip');$('#dot').after(b)}
 function openTrip(){dlgShow(h('div',{class:'dh'},'Trip mode is on'),h('div',{class:'hint',style:'margin:0 0 10px'},'Everything shows in one list. New items skip the store question and nothing asks for an aisle. Turning it off brings your stores back.'),h('div',{class:'acts'},h('button',{type:'button',class:'ghost',onclick:()=>$('#dlg').close()},'Keep it on'),h('span',{class:'sp'}),h('button',{type:'button',class:'pill',onclick:()=>{$('#dlg').close();setTrip(0)}},'Turn off')))}
 const lastA={};
 function tickItem(id){const r=items[id];if(!r)return;const on=!r.d;ticks.push({id,prev:r.d?1:0});if(ticks.length>30)ticks.shift();edit(id,x=>x.d=x.d?0:1);
@@ -937,7 +933,7 @@ line.addEventListener('beforeinput',e=>{if(e.inputType==='insertLineBreak'){e.pr
 line.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#add').requestSubmit()}});
 line.addEventListener('beforeinput',e=>{if(e.inputType==='insertLineBreak'){e.preventDefault();$('#add').requestSubmit()}});
 const addForm=$('#add'),fab=$('#fab');
-const syncClr=()=>{const closed=addForm.classList.contains('closed');$('#shop').hidden=!closed||TRIP;const cn=cartList().length,ct=$('#crt');ct.hidden=!closed;ct.querySelector('b').textContent=cn;ct.setAttribute('aria-label','Open cart, '+cn)};
+const syncClr=()=>{const closed=addForm.classList.contains('closed');$('#shop').hidden=!closed;const cn=cartList().length,ct=$('#crt');ct.hidden=!closed;ct.querySelector('b').textContent=cn;ct.setAttribute('aria-label','Open cart, '+cn)};
 const closeAdd=()=>{popTrap();line.value='';grow();sug.hidden=true;addForm.classList.add('closed');fab.hidden=false;syncClr();if(document.activeElement===line)line.blur();try{gcoach()}catch(e){}};
 const EX=['e.g. Milk, eggs, bread','e.g. Cereal: Life','e.g. 2 lb chicken','e.g. Milk @Giant'];let exi=0;
 const openAdd=()=>{pushTrap(closeAdd);line.placeholder=EX[exi++%EX.length];addForm.classList.remove('closed');fab.hidden=true;syncClr();line.focus();try{gcoach()}catch(e){}};

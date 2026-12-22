@@ -709,9 +709,9 @@ function openEdit(id,sd){
   d.setAttribute('tabindex','-1');if(!d.open)d.showModal();dlgBack=sd?()=>{d.close();openStaples()}:null;d.focus();if(sd&&!sd.n)nm.focus();if(!sd)gtip('details');
 }
 function openStaples(){
-  const on=new Map(Object.values(items).filter(r=>!r.x).map(r=>[r.n.toLowerCase(),r]));
+  const on=new Map(Object.values(items).filter(r=>!r.x).map(r=>[r.n.toLowerCase(),r])),fresh=!Object.values(hist).some(e=>e.p&&!e.x);
   const rows=[...Object.values(hist).filter(e=>e.p&&!e.x),...CATALOG.filter(e=>e.st&&!hist[e.n.toLowerCase()])].filter(e=>!view||!e.s.length||e.s.some(p=>p[0]===view)).sort((a,b)=>nat(a.n,b.n))
-    .map(e=>{const o=on.get(e.n.toLowerCase())||null;return{n:e.n,q:e.q||'',c:!o,on:o,g:e.c||''}});
+    .map(e=>{const o=on.get(e.n.toLowerCase())||null;return{n:e.n,q:e.q||'',c:!fresh&&!o,on:o,g:e.c||''}});
   const GO=['Produce','Dairy','Meat','Seafood','Deli','Bakery','Frozen','Pantry','Canned goods','Breakfast','Snacks','Beverages','Household','Personal care'],gi=g=>{const i=GO.indexOf(g);return i<0?99:i};
   rows.sort((a,b)=>gi(a.g)-gi(b.g)||nat(a.g,b.g)||nat(a.n,b.n));
   const out=h('div'),add=h('button',{type:'button',class:'pill'},'Add'),all=h('button',{type:'button',class:'ghost'},'Select none');
@@ -746,12 +746,12 @@ function bkNudge(){
 const LESSONS=[
  {id:'add',t:'Add an item',pos:'top',pt:'#fab',d:'Tap + and type something you need, then press Enter. It asks which store: type one you shop at.',tip:'Type the name of a store you shop at, then tap Add. Items remember their stores.'},
  {id:'details',t:'Fill in the details',pos:'bot',pt:'#list .item .tick',d:'Tap the pencil beside an item. Set a quantity, brand, store, aisle or group, then tap Done.',tip:'Fill in what you know: quantity, brand, store, aisle, group. The jar marks a staple. Tap Done when finished.'},
- {id:'line',t:'One-line shortcut',pos:'top',pt:'#fab',d:'Skip the popup. Type it all at once, like 2 lb chicken @Market, Cereal: Life. @ sets a store, a colon adds a brand, commas separate items.'},
+ {id:'line',t:'One-line shortcut',pos:'top',pt:'#fab',d:()=>'Skip the popup. Type it all at once, like 2 lb chicken @'+((()=>{try{return storeList()[0]}catch(e){}})()||'Market')+'. A colon adds a brand (Cereal: Life), and commas separate items.'},
  {id:'suggest',t:'Suggestions',pos:'top',pt:'#fab',d:'Type 4 letters of an item, like milk or bana, and tap a suggestion. Items you added before come first, then a built-in catalog.'},
  {id:'store',t:'Switch stores',pos:'bot',pt:'#shop',d:'Tap a store at the bottom to see only its items. Tap All to see everything.'},
  {id:'aisle',t:'Aisles',pos:'bot',pt:'#shop',d:'Tap a store, then tick an item. Type its aisle when asked. Next time the list sorts by aisle.',tip:'Type the aisle or section, or tap a chip. Skip is fine.'},
  {id:'groups',t:'Groups',pos:'bot',pt:'#settings',d:'Change an item\u2019s group in its pencil popup. Or tap the gear, then Groups, to add groups and drag them into the order you walk the store.',tip:'Add a group, or drag a handle to reorder. The All view follows this order.'},
- {id:'staples',t:'Staples',pos:'bot',pt:'#staples',d:'Staples are things you buy again and again. Tap the jar at the top, untick what you do not buy, and add the rest in one tap.',tip:'Untick what you do not buy, then tap Add.'},
+ {id:'staples',t:'Staples',pos:'bot',pt:'#staples',d:'Staples are things you buy again and again. Tap the jar at the top, tick a few you buy often, then tap Add.',tip:'Tick a few you buy often, then tap Add. On a list with no staples yet, nothing starts ticked.'},
  {id:'recipes',t:'Recipes',pos:'bot',pt:'#recipe',d:'Tap the pot at the top, then Import recipe. Paste a link and tap Fetch, or paste the ingredients and tap Preview, then Save. No recipe handy? Tap Try a sample.',tip:'A link needs Fetch; pasted ingredients need Preview. Save keeps it here. No recipe? Tap Try a sample, then delete it from Recipes when you are done.'},
  {id:'share',t:'Share the list',pos:'bot',pt:'#settings',d:'Tap the gear, then Share or join. Send the link to the person you share with. Opening it joins this list.',tip:'Tap Send / copy. Whoever opens the link joins this list.'}
 ];
@@ -770,7 +770,7 @@ function gcoach(){
   if(!c)c=h('div',{id:'coach',role:'status'});
   const inForm=['add','line','suggest'].includes(L.id)&&!addForm.classList.contains('closed');
   c.className=inForm?'cin':'cbot';(inForm?addForm:document.body).append(c);
-  c.replaceChildren(h('div',{class:'ct'},done?'Done: '+L.t:L.t),h('div',{class:'cd'},done?(nx?'Next: '+nx.t+'.':'That was the last lesson.'):L.d),
+  c.replaceChildren(h('div',{class:'ct'},done?'Done: '+L.t:L.t),h('div',{class:'cd'},done?(nx?'Next: '+nx.t+'.':'That was the last lesson. Swipe an item left or right to remove test items.'):(typeof L.d==='function'?L.d():L.d)),
     h('div',{class:'cb'},h('button',{type:'button',class:'ghost',onclick:()=>openGuide()},'Lessons'),h('span',{class:'cn'},gDone()+' of '+LESSONS.length),
       done?(nx?h('button',{type:'button',class:'pill',onclick:()=>gstart(nx.id)},'Next'):h('button',{type:'button',class:'pill',onclick:()=>gstop()},'Close')):h('button',{type:'button',class:'ghost',onclick:()=>{const k=LESSONS.find(l=>!G.d[l.id]&&l.id!==L.id);k?gstart(k.id):gstop()}},'Skip'),
       done?null:h('button',{type:'button',class:'ghost',style:'padding:0 12px','aria-label':'Close lessons',onclick:()=>gstop()},'\u2715')));

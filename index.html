@@ -265,6 +265,10 @@ h1{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Noto Seri
 .glr{display:flex;align-items:center;gap:12px;width:100%;margin-bottom:6px;justify-content:flex-start;text-align:left}.glr .gk{width:24px;text-align:center;color:var(--acc);font-weight:600}
 .gp{outline:2px solid var(--acc);outline-offset:3px}
 @media(prefers-reduced-motion:no-preference){.gp{animation:gp 1.6s ease-in-out infinite}}@keyframes gp{50%{outline-offset:6px}}
+.srt{display:flex;justify-content:flex-end;gap:2px;margin:0 0 4px}
+.srt button{border:0;background:transparent;color:inherit;opacity:.6;font:inherit;font-size:13px;padding:6px 14px;border-radius:999px;min-height:32px}
+.srt.pick{justify-content:flex-start;flex-wrap:wrap;margin:0 0 8px}
+.srt button[aria-pressed=true]{opacity:1;font-weight:600;background:color-mix(in srgb,var(--acc) 18%,transparent)}
 </style>
 </head>
 <body>
@@ -341,6 +345,10 @@ const skey=(n,b)=>low(n)+'\u0001'+low(b),hasBrandStaple=n=>Object.values(hist).s
 const skeyFor=(n,b)=>{const k=low(n);if(!b)return k;const s=skey(n,b);if(hist[s])return s;const o=hist[k];return o&&o.p&&!o.x&&low(o.b)===low(b)?k:s};
 const hrec=e=>({i:'h'+H(e.sb?skey(e.n,e.b):e.n.toLowerCase()),t:'h',n:e.n,q:e.q||'',b:e.b||'',c:e.c||'',s:e.s||[],m:e.m,x:e.x?1:0,d:e.p?1:0,bl:uniqB([e.b,...(e.bl||[])])});
 const akey=(s,g)=>String(s).trim().toLowerCase()+'|'+String(g).trim().toLowerCase();
+// a store's own group order. Sent as a group record with no name, which older copies of the app ignore
+let gso=LS('gl-gso')||{};
+const gorec=e=>({i:'o'+H(akey(e.s,e.g)),t:'g',n:'',c:e.g,b:e.s,q:String(e.o),s:[],m:e.m,x:e.x?1:0,d:0});
+const hasStoreOrder=st=>Object.values(gso).some(e=>!e.x&&low(e.s)===low(st));
 const arec=e=>({i:'a'+H(akey(e.s,e.g)),t:'a',n:e.s,c:e.g,b:e.a,q:'',s:[],m:e.m,x:e.x?1:0,d:0});
 const mapAisle=(s,g)=>{const e=g&&s?am[akey(s,g)]:null;return e&&!e.x?e.a:''};
 const effAisle=(r,p)=>p[1]||mapAisle(p[0],r.c);
@@ -366,11 +374,12 @@ function dropGroup(n){setGroup(n,1);const ch=[];for(const e of Object.values(his
   if(ch.length){saveHist();pub(ch).then(setStatus)}}
 function unhide(s){for(const p of s)if(isHidden(p[0]))setStore(p[0],0)}
 function saveHist(){const ks=Object.keys(hist);if(ks.length>600)ks.filter(k=>!hist[k].p).sort((a,b)=>hist[a].m-hist[b].m).slice(0,Math.max(0,ks.length-600)).forEach(k=>delete hist[k]);LS('gl-hist',hist)}
-function allRecs(){return[...Object.values(items),...Object.values(hist).sort((a,b)=>b.m-a.m).filter((e,i)=>i<300||e.p).map(hrec),...Object.values(hs).map(srec),...Object.values(gr).map(grec),...Object.values(am).map(arec),...Object.values(rc).map(rrec)]}
+function allRecs(){return[...Object.values(items),...Object.values(hist).sort((a,b)=>b.m-a.m).filter((e,i)=>i<300||e.p).map(hrec),...Object.values(hs).map(srec),...Object.values(gr).map(grec),...Object.values(gso).map(gorec),...Object.values(am).map(arec),...Object.values(rc).map(rrec)]}
 function merge(recs){let ch=false;for(const r of recs){
   if(r.t==='h'){const sb=!!r.b&&r.i==='h'+H(skey(r.n,r.b)),k=sb?skey(r.n,r.b):r.n.toLowerCase(),o=hist[k];if(r.n&&(!o||r.m>o.m)){hist[k]={...(sb?{sb:1}:{}),n:r.n,q:r.q,b:r.b,c:r.c||'',s:r.s,m:r.m,x:r.x,p:r.d?1:0,bl:uniqB([...(r.bl||[]),r.b,...(o&&o.bl||[])])};ch=true}}
   else if(r.t==='r'){const o=rc[r.i];if(r.n&&(!o||r.m>o.m)){rc[r.i]={i:r.i,n:r.n,ing:(r.l||[]).map(p=>({n:p[0],q:p[1]})),sv:r.v||0,u:r.u||'',m:r.m,x:r.x};LS('gl-rc',rc);ch=true}}
   else if(r.t==='a'){const k=akey(r.n,r.c),o=am[k];if(r.n&&r.c&&(!o||r.m>o.m)){am[k]={s:r.n,g:r.c,a:r.b,m:r.m,x:r.x};LS('gl-am',am);ch=true}}
+  else if(r.t==='g'&&!r.n){const k=akey(r.b,r.c),o=gso[k];if(r.b&&r.c&&(!o||r.m>o.m)){gso[k]={s:r.b,g:r.c,o:+r.q||0,m:r.m,x:r.x};LS('gl-gso',gso);ch=true}}
   else if(r.t==='g'){const k=r.n.toLowerCase(),o=gr[k];if(k&&(!o||r.m>o.m)){gr[k]={n:r.n,m:r.m,x:r.x,o:r.q!==''&&r.q!=null&&!isNaN(+r.q)?+r.q:undefined};LS('gl-gr',gr);ch=true}}
   else if(r.t==='s'){const k=r.n.toLowerCase(),o=hs[k];if(k&&(!o||r.m>o.m)){hs[k]={n:r.n,m:r.m,x:r.x,o:r.q!==''&&r.q!=null&&!isNaN(+r.q)?+r.q:undefined};LS('gl-hs',hs);ch=true}}
   else{const o=items[r.i];if(!o||r.m>o.m){items[r.i]=r;remember(r);ch=true}}}
@@ -583,7 +592,11 @@ function edit(id,fn){const r=items[id];fn(r);r.m=Math.max(Date.now(),r.m+1);unhi
 let rq;const render=()=>{cancelAnimationFrame(rq);rq=requestAnimationFrame(draw)};
 const nat=(a,b)=>a.localeCompare(b,undefined,{numeric:true,sensitivity:'base'});
 let showDone=false;const shop=true,ticks=[];
-const effMode=()=>view?'aisle':'grp';
+// each store remembers how it is sorted on this phone: aisle (default) or group
+let SRT=LS('gl-srt')||{};
+const effMode=()=>view&&!SRT[view.toLowerCase()]?'aisle':'grp';
+function setSort(g){const k=view.toLowerCase();if(g)SRT[k]=1;else delete SRT[k];LS('gl-srt',SRT);draw()}
+const sortSw=()=>{const g=effMode()==='grp',b=(t,v)=>h('button',{type:'button','aria-pressed':String(g===v),onclick:()=>setSort(v)},t);return h('div',{class:'srt',role:'group','aria-label':'Sort '+view+' by'},b('Aisle',false),b('Group',true))};
 function setView(v){view=v;LS('gl-sv',v);draw();keepAwake()}
 function pillEdges(){const p=$('#shop'),c=p.firstChild;if(!c)return;p.classList.toggle('l',c.scrollLeft>2);p.classList.toggle('r',c.scrollLeft+c.clientWidth<c.scrollWidth-2)}
 function drawPill(stores){const ss=$('#shop'),old=ss.firstChild?ss.firstChild.scrollLeft:0;
@@ -607,7 +620,7 @@ function draw(){
   const cmap=new Map(usedCats().map(c=>[c.toLowerCase(),c])),cat=r=>{const c=(r.c||'').trim();return c?cmap.get(c.toLowerCase())||c:''};
   const sk=r=>{const p=view?r.s.find(p=>p[0]===view):r.s[0];return{st:view||!p?'':p[0],ai:p?effAisle(r,p):''}};
   const cmpE=(x,y)=>(!!x-!!y)||nat(x,y);
-  const gOrd=new Map(orderedCats().map((c,i)=>[c.toLowerCase(),i])),rkG=r=>{const c=cat(r);return c?(gOrd.has(c.toLowerCase())?gOrd.get(c.toLowerCase()):1e5):1e6};
+  const gOrd=new Map(orderedCats(view).map((c,i)=>[c.toLowerCase(),i])),rkG=r=>{const c=cat(r);return c?(gOrd.has(c.toLowerCase())?gOrd.get(c.toLowerCase()):1e5):1e6};
   vis.sort((a,b)=>{if(a.d-b.d)return a.d-b.d;
     if(mode==='grp'){const c=rkG(a)-rkG(b);if(c)return c;return nat(a.n,b.n)||nat(a.b||'',b.b||'')}
     if(mode==='cat'){const c=cmpE(cat(a),cat(b));if(c)return c;return nat(a.n,b.n)}
@@ -615,10 +628,10 @@ function draw(){
     return nat(a.n,b.n)||nat(a.b||'',b.b||'')});
   document.body.classList.toggle('shop',shop);syncClr();
   const todo=vis.filter(r=>!r.d),anyCat=todo.some(r=>cat(r));
-  $('#list').replaceChildren(...(todo.length?todo.flatMap((r,ix)=>{
+  $('#list').replaceChildren(...(view&&todo.length?[sortSw()]:[]),...(todo.length?todo.flatMap((r,ix)=>{
     const k=sk(r),pv=ix?sk(todo[ix-1]):null,hd=[];
-    if(!view&&anyCat){const g=cat(r)||'Other',pg=ix?(cat(todo[ix-1])||'Other'):null;if(g!==pg)hd.push(h('div',{class:'grp ais'},g))}
-    if(view&&k.ai&&(!pv||k.ai!==pv.ai))hd.push(h('div',{class:'grp ais'},/^\d+[a-z]?$/i.test(k.ai)?'Aisle '+k.ai:k.ai));
+    if(mode==='grp'&&anyCat){const g=cat(r)||'Other',pg=ix?(cat(todo[ix-1])||'Other'):null;if(g!==pg)hd.push(h('div',{class:'grp ais'},g))}
+    if(mode==='aisle'&&k.ai&&(!pv||k.ai!==pv.ai))hd.push(h('div',{class:'grp ais'},/^\d+[a-z]?$/i.test(k.ai)?'Aisle '+k.ai:k.ai));
     const el=(()=>{
     const meta=r.q;
     return h('div',{class:'item'+(r.d?' done':''),'data-i':r.i},
@@ -632,7 +645,7 @@ function setTrip(on){TRIP=!!on;LS('gl-trip',TRIP?1:null);if(TRIP&&view){view='';
 function openTrip(){dlgShow(h('div',{class:'dh'},'Trip mode is on'),h('div',{class:'hint',style:'margin:0 0 10px'},'Everything shows in one list. New items skip the store question and nothing asks for an aisle. Turning it off brings your stores back.'),h('div',{class:'acts'},h('button',{type:'button',class:'ghost',onclick:()=>$('#dlg').close()},'Keep it on'),h('span',{class:'sp'}),h('button',{type:'button',class:'pill',onclick:()=>{$('#dlg').close();setTrip(0)}},'Turn off')))}
 const lastA={};
 function tickItem(id){const r=items[id];if(!r)return;const on=!r.d;ticks.push({id,prev:r.d?1:0});if(ticks.length>30)ticks.shift();edit(id,x=>x.d=x.d?0:1);
-  if(!on||!view)return;const p=r.s.find(p=>p[0]===view);if(!p)return;
+  if(!on||!view||effMode()!=='aisle')return;const p=r.s.find(p=>p[0]===view);if(!p)return;
   const a=effAisle(r,p);if(a){lastA[view]=a;return}askAisle(id,view)}
 function askAisle(id,store){const r=items[id],d=$('#dlg');
   const inp=h('input',{placeholder:lastA[store]||'Aisle or section',maxlength:20,autocomplete:'off','aria-label':'Aisle or section at '+store});
@@ -651,7 +664,10 @@ function delItem(id){const it=items[id];if(!it)return;const nm=it.n;edit(id,x=>x
 function usedCats(){const m=new Map();const add=c=>{c=(c||'').trim();if(!c)return;const k=c.toLowerCase(),o=m.get(k);if(!o||(o[0]!==o[0].toUpperCase()&&c[0]===c[0].toUpperCase()))m.set(k,c)};
   for(const r of Object.values(items))if(!r.x)add(r.c);for(const e of Object.values(gr))if(!e.x)add(e.n);return[...m.values()].sort(nat)}
 const knownCats=usedCats;
-function orderedCats(){const rk=c=>{const e=gr[c.toLowerCase()];return e&&e.o!=null?e.o:1e6};return usedCats().sort((a,b)=>rk(a)-rk(b)||nat(a,b))}
+function orderedCats(st){const def=c=>{const e=gr[c.toLowerCase()];return e&&e.o!=null?e.o:1e6},rk=c=>{const o=st?gso[akey(st,c)]:null;return o&&!o.x?o.o:st?1000+def(c):def(c)};return usedCats().sort((a,b)=>rk(a)-rk(b)||def(a)-def(b)||nat(a,b))}
+function putStoreGroups(st,list){if(list.length){LS('gl-gso',gso);pub(list.map(gorec)).then(setStatus)}}
+function setStoreGroupOrder(st,names){const ch=[];names.forEach((g,ix)=>{const k=akey(st,g),o=gso[k];if(!o||o.x||o.o!==ix){gso[k]={s:st,g,o:ix,x:0,m:Math.max(Date.now(),(o?o.m:0)+1)};ch.push(gso[k])}});putStoreGroups(st,ch)}
+function resetStoreGroupOrder(st){const ch=Object.values(gso).filter(e=>!e.x&&low(e.s)===low(st));ch.forEach(e=>{e.x=1;e.m=Math.max(Date.now(),e.m+1)});putStoreGroups(st,ch)}
 const usedG=c=>Object.values(items).some(r=>!r.x&&low(r.c)===low(c));
 function setGroupOrder(names){const l=names,ch=[];
   l.forEach((c,ix)=>{const k=c.toLowerCase(),o=gr[k];if(!o||o.o!==ix){gr[k]={n:o?o.n:c,m:Math.max(Date.now(),(o?o.m:0)+1),x:o?o.x:0,o:ix};ch.push(grec(gr[k]))}});
@@ -751,7 +767,7 @@ function openStaples(keep){
     h('div',{class:'srow'},h('button',{type:'button',class:'ghost',style:'width:100%',onclick:e=>{e.stopPropagation();openEdit(null,{})}},'+ New staple'))),out,h('div',{class:'acts stk'},all,add));
   gtip('staples');
 }
-function saveBackup(done){const recs=[...Object.values(items),...Object.values(hist).map(hrec),...Object.values(hs).map(srec),...Object.values(gr).map(grec),...Object.values(am).map(arec),...Object.values(rc).map(rrec)];
+function saveBackup(done){const recs=[...Object.values(items),...Object.values(hist).map(hrec),...Object.values(hs).map(srec),...Object.values(gr).map(grec),...Object.values(gso).map(gorec),...Object.values(am).map(arec),...Object.values(rc).map(rrec)];
   const nm='provisions-backup-'+new Date().toISOString().slice(0,10)+'.json',blob=new Blob([JSON.stringify({app:'provisions',v:1,saved:new Date().toISOString(),recs})],{type:'application/json'}),file=new File([blob],nm,{type:'application/json'});
   const ok=()=>{LS('gl-bk',Date.now());done&&done()};
   const dl=()=>{const u=URL.createObjectURL(blob),a=h('a',{href:u,download:nm});document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)};
@@ -771,8 +787,8 @@ const LESSONS=[
  {id:'line',t:'One-line shortcut',pos:'top',pt:'#fab',d:()=>'Skip the popup. Type it all at once, like 2 lb chicken @'+((()=>{try{return storeList()[0]}catch(e){}})()||'Market')+'. A colon adds a brand (Cereal: Life), and commas separate items.'},
  {id:'suggest',t:'Suggestions',pos:'top',pt:'#fab',d:'Type 4 letters of an item, like milk or bana, and tap a suggestion. Items you added before come first, then a built-in catalog.'},
  {id:'store',t:'Switch stores',pos:'bot',pt:'#shop',d:'Tap a store at the bottom to see only its items. Tap All to see everything.'},
- {id:'aisle',t:'Aisles',pos:'bot',pt:'#shop',d:'Tap a store, then tick an item. Type its aisle when asked. Next time the list sorts by aisle.',tip:'Type the aisle or section, or tap a chip. Skip is fine.'},
- {id:'groups',t:'Groups',pos:'bot',pt:'#settings',d:'Change an item\u2019s group in its pencil popup. Or tap the gear, then Groups, to add groups and drag them into the order you walk the store.',tip:'Add a group, or drag a handle to reorder. The All view follows this order.'},
+ {id:'aisle',t:'Aisles',pos:'bot',pt:'#shop',d:'Tap a store, then tick an item. Type its aisle when asked. Next time the list sorts by aisle. To see a store by group instead, tap Group at the top of its list.',tip:'Type the aisle or section, or tap a chip. Skip is fine.'},
+ {id:'groups',t:'Groups',pos:'bot',pt:'#settings',d:'Change an item\u2019s group in its pencil popup. Or tap the gear, then Groups, to add groups and drag them into the order you walk the store. Pick a store there to give it its own order.',tip:'Add a group, or drag a handle to reorder. All follows the Default order.'},
  {id:'staples',t:'Staples',pos:'bot',pt:'#staples',d:'Staples are things you buy again and again. Tap the jar at the top, tick a few you buy often, then tap Add. To save new ones, type them in the box the same way as on the list.',tip:'Tick a few you buy often, then tap Add. Nothing starts ticked.'},
  {id:'recipes',t:'Recipes',pos:'bot',pt:'#recipe',d:'Tap the pot at the top, then Import recipe. Paste a link and tap Fetch, or paste the ingredients and tap Preview, then Save. No recipe handy? Tap Try a sample.',tip:'A link needs Fetch; pasted ingredients need Preview. Save keeps it here. No recipe? Tap Try a sample, then delete it from Recipes when you are done.'},
  {id:'share',t:'Share the list',pos:'bot',pt:'#settings',d:'Tap the gear, then Share or join. Send the link to the person you share with. Opening it joins this list.',tip:'Tap Send / copy. Whoever opens the link joins this list.'}
@@ -830,14 +846,24 @@ function openSettings(){
       up=()=>{hd.removeEventListener('pointermove',mvf);hd.removeEventListener('pointerup',up);hd.removeEventListener('pointercancel',up);row.style.transform='';row.classList.remove('lift');commit()};
       hd.addEventListener('pointermove',mvf);hd.addEventListener('pointerup',up);hd.addEventListener('pointercancel',up)};
     const key=(row,e)=>{const d=e.key==='ArrowUp'?-1:e.key==='ArrowDown'?1:0;if(!d)return;e.preventDefault();const o=drags(),i=o.indexOf(row),t=o[i+d];if(!t)return;d<0?ls.insertBefore(row,t):ls.insertBefore(t,row);ord(drags().map(x=>x.dataset.n));paint();render();const nb=[...ls.querySelectorAll('.hd')].find(b=>b.dataset.n===row.dataset.n);if(nb)nb.focus()};
-    const paint=()=>ls.replaceChildren(...(names().length?names().map(n=>{const c=count(n),can=!!ord,row=h('div',{class:'mrow'+(can?' dr':''),'data-n':n},h('span',{class:'mn'},n),
-      c?h('span',{class:'mc'},c+(c===1?' item':' items')):h('button',{type:'button',class:'x ghost','aria-label':'Remove '+n,onclick:()=>{del(n);paint();render()}},'Remove'));
+    const paint=()=>ls.replaceChildren(...(names().length?names().map(n=>{const c=count?count(n):0,can=!!ord,row=h('div',{class:'mrow'+(can?' dr':''),'data-n':n},h('span',{class:'mn'},n),
+      !count?null:c?h('span',{class:'mc'},c+(c===1?' item':' items')):h('button',{type:'button',class:'x ghost','aria-label':'Remove '+n,onclick:()=>{del(n);paint();render()}},'Remove'));
       if(can){const hd=h('button',{type:'button',class:'hd','aria-label':'Reorder '+n+'. Drag, or use up and down arrows.','data-n':n});hd.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9h14M5 15h14"/></svg>';
         hd.addEventListener('pointerdown',e=>grab(row,e));hd.addEventListener('keydown',e=>key(row,e));row.append(hd)}
       return row}):[h('div',{class:'hint'},'None yet.')]));
     const go=()=>{const v=inp.value.trim();if(!v)return;add(v);inp.value='';paint();render()};
     inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go()}});
-    box.replaceChildren(h('div',{class:'srow'},inp,h('button',{type:'button',class:'ghost',onclick:go},'Add')),ls);paint();return box};
+    box.replaceChildren(...(add?[h('div',{class:'srow'},inp,h('button',{type:'button',class:'ghost',onclick:go},'Add'))]:[]),ls);paint();return box};
+  let gsel='';
+  const groupsB=()=>{const wrap=h('div'),paintG=()=>{const stores=knownStores();if(gsel&&!stores.includes(gsel))gsel='';
+      const pick=(t,v)=>h('button',{type:'button','aria-pressed':String(gsel===v),onclick:e=>{e.stopPropagation();gsel=v;paintG()}},t);
+      const body=gsel
+        ?sect('Groups',()=>orderedCats(gsel),null,null,null,n=>{gmark('groups');setStoreGroupOrder(gsel,n);paintG()})
+        :sect('Groups',()=>orderedCats(),nG,v=>{gmark('groups');setGroup(usedCats().find(x=>low(x)===low(v))||v,0)},v=>dropGroup(v),n=>{gmark('groups');setGroupOrder(n)});
+      wrap.replaceChildren(...[stores.length?h('div',{class:'srt pick',role:'group','aria-label':'Group order for'},pick('Default',''),...stores.map(n=>pick(n,n))):null,
+        gsel?h('div',{class:'hint'},'Drag into the order you walk '+gsel+'. Used when its list is sorted by Group.'):null,body,
+        gsel&&hasStoreOrder(gsel)?h('button',{type:'button',class:'ghost',style:'width:100%;margin-top:8px',onclick:e=>{e.stopPropagation();resetStoreGroupOrder(gsel);paintG();render()}},'Use the default order'):null].filter(Boolean))};
+    paintG();return wrap};
   const nS=n=>Object.values(items).filter(r=>!r.x&&r.s.some(p=>low(p[0])===low(n))).length,nG=n=>Object.values(items).filter(r=>!r.x&&low(r.c)===low(n)).length;
   const aislesB=()=>{const box=h('div',{class:'ms'}),ls=h('div',{class:'msl'});
       const paint=()=>{const es=Object.values(am).filter(e=>!e.x).sort((a,b)=>nat(a.s,b.s)||nat(a.g,b.g));
@@ -858,7 +884,7 @@ function openSettings(){
     const paint=()=>ls.replaceChildren(...(SLOG.length?SLOG.slice().reverse().map(e=>h('div',{},new Date(e[0]).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',second:'2-digit'})+'  '+e[1]+'  '+e[2]+'  ('+e[3]+', '+e[4]+')')):[h('div',{class:'hint'},'No sync problems recorded.')]));
     box.replaceChildren(h('div',{class:'hint'},'Last 20 events, newest first. Live: the instant-update connection dropped (normal, it reconnects). Send or check: a request to the sync service failed. Service: '+(TR==='cf'?'Cloudflare':'ntfy (fallback)')+'.'),ls,h('div',{class:'acts'},h('span',{class:'sp'}),h('button',{type:'button',class:'ghost',onclick:()=>{SLOG.length=0;try{localStorage.removeItem('gl-slog')}catch{}paint()}},'Clear')));paint();return box};
   const B={stores:['Stores',()=>sect('Stores',knownStores,nS,v=>setStore(knownStores().find(x=>low(x)===low(v))||v,0),v=>forgetStore(v),setStoreOrder),()=>knownStores().length],
-    groups:['Groups',()=>sect('Groups',orderedCats,nG,v=>{gmark('groups');setGroup(usedCats().find(x=>low(x)===low(v))||v,0)},v=>dropGroup(v),n=>{gmark('groups');setGroupOrder(n)}),()=>usedCats().length],
+    groups:['Groups',groupsB,()=>usedCats().length],
     aisles:['Aisles',aislesB,()=>Object.values(am).filter(e=>!e.x).length],backup:['Backup & restore',backupB,()=>''],slog:['Sync log',slogB,()=>'']};
   const show=(...n)=>{d.replaceChildren(h('div',{class:'sset'},...n));if(!d.open){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();d.setAttribute('tabindex','-1');d.showModal();d.focus()}};
   const head=(t,back)=>h('div',{class:'sh'},back?h('button',{type:'button',class:'x','aria-label':'Back',onclick:e=>{e.stopPropagation();go('menu')}},'\u2039'):null,h('span',{class:'st'},t),h('button',{type:'button',class:'x cl','aria-label':'Close',onclick:()=>d.close()},'\u2715'));

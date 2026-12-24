@@ -357,6 +357,8 @@ function setStaple(n,on,b){if(on)gmark('staples');const k=skeyFor(n,b),sb=k.incl
 function forgetItem(n){const k=low(n);if(!hist[k])hist[k]={n,q:'',b:'',s:[],m:0};const ch=[];
   for(const[key,o]of Object.entries(hist))if(key===k||(o.sb&&low(o.n)===k)){hist[key]={...o,m:Math.max(Date.now(),o.m+1),x:1};ch.push(hrec(hist[key]))}
   saveHist();pub(ch).then(setStatus)}
+// saving "Item: Brand" replaces an older name-only staple that was holding that same brand
+function retire(n,b){const o=hist[low(n)];if(b&&o&&o.p&&!o.x&&low(o.b)===low(b))setStaple(n,0)}
 function setStore(n,x){const k=n.toLowerCase(),o=hs[k];hs[k]={n,m:Math.max(Date.now(),(o?o.m:0)+1),x,o:o?o.o:undefined};LS('gl-hs',hs);pub([srec(hs[k])]).then(setStatus)}
 function forgetStore(n){setStore(n,1)}
 function setGroup(n,x){const k=n.toLowerCase(),o=gr[k];gr[k]={n,m:Math.max(Date.now(),(o?o.m:0)+1),x,o:o?o.o:undefined};LS('gl-gr',gr);pub([grec(gr[k])]).then(setStatus)}
@@ -704,10 +706,10 @@ function openEdit(id,sd){
   const se=h('div',{class:'hint',style:'color:#d9776e;margin:-4px 0 6px',hidden:true},'Choose a store');
   const done=()=>{d.close();if(again){again=false;if(sd){openEdit(null,{})}else{line.value='';openAdd()}}else if(sd)openStaples()};
   d.replaceChildren(h('form',{onsubmit:e=>{e.preventDefault();
-      if(sd){const nb=splitNB(nm.value),N0=nb.n;if(!N0)return;const N=N0[0].toUpperCase()+N0.slice(1,80),br=cl(nb.b,40).trim(),k=br?skeyFor(N,br):N.toLowerCase(),sv=rows.filter(p=>p[0].trim()).map(p=>[canon(p[0].trim()),p[1].trim()]);
+      if(sd){const nb=splitNB(nm.value),N0=nb.n;if(!N0)return;const N=N0[0].toUpperCase()+N0.slice(1,80),br=cl(nb.b,40).trim(),k=br?skey(N,br):N.toLowerCase(),sv=rows.filter(p=>p[0].trim()).map(p=>[canon(p[0].trim()),p[1].trim()]);
         if(!sv.length){se.hidden=false;again=false;return}
         if(sd.n&&(sd.sb?skey(sd.n,sd.b):sd.n.toLowerCase())!==k)setStaple(sd.n,0,sd.sb?sd.b:'');
-        const o=hist[k],rec={n:N,q:cl(qf.get(),20),b:br,c:grp.trim(),s:sv};
+        retire(N,br);const o=hist[k],rec={n:N,q:cl(qf.get(),20),b:br,c:grp.trim(),s:sv};
         hist[k]={...(o||{}),...rec,...(k.includes('\u0001')?{sb:1}:{}),m:Math.max(Date.now(),(o?o.m:0)+1),p:stp?1:0,x:0,bl:uniqB([rec.b,...(o&&(o.bl||[o.b])||[])])};unhide(sv);learn(rec);saveHist();pub([hrec(hist[k])]).then(setStatus);done();return}
       if(!rows.some(p=>p[0].trim())){se.hidden=false;again=false;return}
       const nb=splitNB(nm.value),c0=items[id].c||'';edit(id,x=>{x.n=nb.n||x.n;x.q=cl(qf.get(),20);x.b=nb.n?nb.b:x.b;x.c=grp.trim();x.s=rows.filter(p=>p[0].trim()).map(p=>[canon(p[0].trim()),p[1].trim()])});learn(items[id]);{const nn=items[id].n,bb=items[id].b;if(stp!==stp0)setStaple(nn,stp,bb)}gmark('details');if(c0!==grp.trim())gmark('groups');done()}},
@@ -719,7 +721,7 @@ function openEdit(id,sd){
 }
 // quick entry in the Staples popup: same syntax as the list line
 function saveStaple(t){const p=parse(t),N0=p.n.trim();if(!N0)return false;
-  const N=N0[0].toUpperCase()+N0.slice(1,80),br=cl(p.b,40).trim(),k=br?skeyFor(N,br):N.toLowerCase(),o=hist[k],base=o||hist[N.toLowerCase()]||CATMAP.get(N.toLowerCase())||{},
+  const N=N0[0].toUpperCase()+N0.slice(1,80),br=cl(p.b,40).trim(),k=br?skey(N,br):N.toLowerCase();retire(N,br);const o=hist[k],base=o||hist[N.toLowerCase()]||CATMAP.get(N.toLowerCase())||{},
     sv=p.s.length?p.s.map(x=>[canon(x[0]),x[1]]):(base.s||[]).map(x=>[...x]),rec={n:N,q:cl(p.q||(o&&o.q)||'',20),b:br,c:base.c||'',s:sv};
   hist[k]={...(o||{}),...rec,m:Math.max(Date.now(),(o?o.m:0)+1),p:1,x:0,bl:uniqB([br,...(o&&(o.bl||[o.b])||[])]),...(k.includes('\u0001')?{sb:1}:{})};
   unhide(sv);learn(rec);saveHist();pub([hrec(hist[k])]).then(setStatus);return true}

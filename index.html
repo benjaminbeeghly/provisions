@@ -80,6 +80,7 @@ dialog{border:1px solid var(--line);border-radius:16px;background:var(--bg);colo
 dialog::backdrop{background:#0008}
 dialog label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 .srow{display:flex;gap:6px;margin:6px 0}
+.srow .sf{flex:1;min-width:0}
 .col{display:grid;gap:6px;margin:6px 0}
 .col:empty{display:none}
 .lf{display:flex!important;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 12px;min-height:44px;margin:0 0 6px!important;font-size:16px!important;color:var(--mut)!important}
@@ -749,22 +750,25 @@ function openStaples(keep){
   const GO=['Produce','Dairy','Meat','Seafood','Deli','Bakery','Frozen','Pantry','Canned goods','Breakfast','Snacks','Beverages','Household','Personal care'],gi=g=>{const i=GO.indexOf(g);return i<0?99:i};
   rows.sort((a,b)=>gi(a.g)-gi(b.g)||nat(a.g,b.g)||nat(a.l,b.l));
   const out=h('div'),add=h('button',{type:'button',class:'pill'},'Add'),all=h('button',{type:'button',class:'ghost'},'Select none');
-  const draw=()=>{const n=rows.filter(r=>r.c).length;add.textContent=n?'Add '+n+(n===1?' item':' items'):'Add';add.disabled=!n;add.hidden=!rows.length;all.textContent=n?'Select none':'Select all';all.hidden=!rows.length;
-    out.replaceChildren(...(rows.length?rows.flatMap((r,i)=>[i&&rows[i-1].g===r.g?null:h('div',{class:'grp'},r.g||'No group'),h('div',{class:'irow'},
+  let term='';
+  const vis=()=>term?rows.filter(r=>low(r.l+' '+(r.g||'No group')).includes(term)):rows;
+  const find=h('input',{class:'sf',type:'search',placeholder:'Search staples','aria-label':'Search staples',autocomplete:'off',enterkeyhint:'search',oninput:e=>{if(!out.style.minHeight)out.style.minHeight=out.offsetHeight+'px';term=low(e.target.value);draw();$('#dlg').scrollTop=0},onkeydown:e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}}});
+  const draw=()=>{const n=rows.filter(r=>r.c).length,v=vis();add.textContent=n?'Add '+n+(n===1?' item':' items'):'Add';add.disabled=!n;add.hidden=!rows.length;all.textContent=v.some(r=>r.c)?'Select none':'Select all';all.hidden=!v.length;
+    out.replaceChildren(...(v.length?v.flatMap((r,i)=>[i&&v[i-1].g===r.g?null:h('div',{class:'grp'},r.g||'No group'),h('div',{class:'irow'},
       h('input',{type:'checkbox',checked:r.c,'aria-label':'Include '+r.l,onchange:e=>{r.c=e.target.checked;draw()}}),
       h('button',{type:'button',class:'sn lnk','aria-label':'Edit '+r.l,onclick:e=>{e.stopPropagation();openEdit(null,r.e)}},r.l),
       (()=>{const f=qfield(r.q,'Quantity of '+r.l,v=>r.q=v);f.el.classList.add('iq');return f.el})(),
       h('button',{type:'button',class:'x ghost','aria-label':'Remove '+r.l+' from staples',onclick:()=>{setStaple(r.n,0,r.b);rows.splice(rows.indexOf(r),1);draw()}},'\u2715')),
       r.on?h('div',{class:'hint'},r.on.d?'In your cart; will be added back':r.on.q?'On your list: '+r.on.q+'. Quantity will be added.':'Already on your list'):null]).filter(Boolean)
-      :[]))};
+      :term?[h('div',{class:'hint'},'No staples match.')]:[]))};
   add.onclick=()=>{const ids=rows.filter(r=>r.c).map(r=>addItem(r.n,{q:r.q.trim(),b:r.b,add:true})).filter(Boolean);if(ids.length)gmark('staples');$('#dlg').close();if(ids.length)finishAdd(ids,true)};
-  all.onclick=()=>{const v=!rows.every(r=>!r.c);rows.forEach(r=>r.c=!v);draw()};
+  all.onclick=()=>{const l=vis(),on=l.some(r=>r.c);l.forEach(r=>r.c=!on);draw()};
   draw();
   dlgShow(h('div',{class:'hd stk'},h('div',{class:'dtop'},h('span',{},'Staples'+(view?' at '+view:'')),h('button',{type:'button',class:'x','aria-label':'Close',onclick:()=>$('#dlg').close()},'\u2715')),h('form',{class:'srow',onsubmit:e=>{e.preventDefault();const f=e.target.querySelector('input'),n=f.value.split(/[,\n]+/).map(x=>x.trim()).filter(Boolean).filter(saveStaple).length;if(!n)return;
       gmark('staples');openStaples({ticked:new Set(rows.filter(r=>r.c).map(r=>skey(r.n,r.b))),n});$('#dlg input.sq').focus()}},
     h('input',{class:'sq',style:'flex:1;min-width:0',placeholder:'e.g. Crackers: Goldfish, Milk','aria-label':'Type new staples, separated by commas',maxlength:500,enterkeyhint:'done',autocomplete:'off'}),h('button',{type:'submit',class:'ghost','aria-label':'Save typed staples'},'Save')),
     keep&&keep.n?h('div',{class:'hint'},'Saved '+keep.n+(keep.n===1?' staple.':' staples.')):null,
-    h('div',{class:'srow'},h('button',{type:'button',class:'ghost',style:'width:100%',onclick:e=>{e.stopPropagation();openEdit(null,{})}},'+ New staple'))),out,h('div',{class:'acts stk'},all,add));
+    h('div',{class:'srow'},find,h('button',{type:'button',class:'ghost',style:'flex:none;white-space:nowrap',onclick:e=>{e.stopPropagation();openEdit(null,{})}},'+ New staple'))),out,h('div',{class:'acts stk'},all,add));
   gtip('staples');
 }
 function saveBackup(done){const recs=[...Object.values(items),...Object.values(hist).map(hrec),...Object.values(hs).map(srec),...Object.values(gr).map(grec),...Object.values(gso).map(gorec),...Object.values(am).map(arec),...Object.values(rc).map(rrec)];
@@ -789,7 +793,7 @@ const LESSONS=[
  {id:'store',t:'Switch stores',pos:'bot',pt:'#shop',d:'Tap a store at the bottom to see only its items. Tap All to see everything.'},
  {id:'aisle',t:'Aisles',pos:'bot',pt:'#shop',d:'Tap a store, then tick an item. Type its aisle when asked. Next time the list sorts by aisle. To see a store by group instead, tap Group at the top of its list.',tip:'Type the aisle or section, or tap a chip. Skip is fine.'},
  {id:'groups',t:'Groups',pos:'bot',pt:'#settings',d:'Change an item\u2019s group in its pencil popup. Or tap the gear, then Groups, to add groups and drag them into the order you walk the store. Pick a store there to give it its own order.',tip:'Add a group, or drag a handle to reorder. All follows the Default order.'},
- {id:'staples',t:'Staples',pos:'bot',pt:'#staples',d:'Staples are things you buy again and again. Tap the jar at the top, tick a few you buy often, then tap Add. To save new ones, type them in the box the same way as on the list.',tip:'Tick a few you buy often, then tap Add. Nothing starts ticked.'},
+ {id:'staples',t:'Staples',pos:'bot',pt:'#staples',d:'Staples are things you buy again and again. Tap the jar at the top, tick a few you buy often, then tap Add. To save new ones, type them in the box the same way as on the list. Use Search to find one.',tip:'Tick a few you buy often, then tap Add. Nothing starts ticked.'},
  {id:'recipes',t:'Recipes',pos:'bot',pt:'#recipe',d:'Tap the pot at the top, then Import recipe. Paste a link and tap Fetch, or paste the ingredients and tap Preview, then Save. No recipe handy? Tap Try a sample.',tip:'A link needs Fetch; pasted ingredients need Preview. Save keeps it here. No recipe? Tap Try a sample, then delete it from Recipes when you are done.'},
  {id:'share',t:'Share the list',pos:'bot',pt:'#settings',d:'Tap the gear, then Share or join. Send the link to the person you share with. Opening it joins this list.',tip:'Tap Send / copy. Whoever opens the link joins this list.'}
 ];

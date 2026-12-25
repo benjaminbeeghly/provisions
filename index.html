@@ -395,6 +395,14 @@ for(const r of Object.values(items))remember(r);
 
 // ---- parsing: "Ground beef 2 lb (Brand) @Wegmans/Meat @Costco/12" ----
 function splitNB(v){const i=v.indexOf(':'),r=i>0?v.slice(i+1).trim():'';return r?{n:v.slice(0,i).trim(),b:r}:{n:v.trim(),b:''}}
+const VARS={Apples:'Cosmic Crisp|Honeycrisp|Gala|Fuji|Granny Smith|Pink Lady|Golden Delicious|Red Delicious|McIntosh|Envy|Braeburn',Potatoes:'Russet|Yukon Gold|Red|Fingerling|Baby',Onions:'Yellow|Red|White|Vidalia',Tomatoes:'Roma|Cherry|Grape|Beefsteak|Heirloom',Grapes:'Red|Green|Cotton Candy|Concord',Peppers:'Bell|Jalapeno|Poblano|Serrano|Banana',Lettuce:'Romaine|Iceberg|Butter',Pears:'Bartlett|Anjou|Bosc',Oranges:'Navel|Cara Cara|Mandarin|Blood',Cheese:'Cheddar|Mozzarella|Parmesan|Provolone|Swiss|American|Feta|Pepper Jack'};
+function variety(n){const k=low(n).replace(/\s+/g,' '),one=w=>w.replace(/(tomato|potato)es$/,'$1').replace(/s$/,'');
+  for(const e of Object.values(hist)){if(!e.b)continue;const t=low(e.b+' '+e.n);const all=x=>x.split(' ').map(one).join(' ');if(k===t||all(k)===all(t))return{n:e.n,b:e.b}}
+  // A brand on its own counts only if it belongs to one item and isn't itself an item ("carrot" stays Carrot, not Cake: Carrot)
+  const own=Object.values(hist).filter(e=>e.b&&one(low(e.b))===one(k)),plain=x=>one(x)===one(k);
+  if(own.length&&new Set(own.map(e=>low(e.n))).size===1&&![...CATMAP.keys()].some(plain)&&!Object.values(hist).some(e=>!e.b&&plain(low(e.n))))return{n:own[0].n,b:own[0].b};
+  for(const[base,list]of Object.entries(VARS))for(const v of list.split('|')){const t=low(v+' '+base);if(one(k)===one(t)&&base!=='Peppers')return{n:base,b:v}}
+  return null}
 function parse(line){
   let s=' '+line+' ',b='',st=[];
   s=s.replace(/\(([^)]*)\)/,(_,x)=>{b=x.trim();return' '});
@@ -418,6 +426,7 @@ function parse(line){
   q=q.replace(/(\d)([a-z])/i,'$1 $2');
   if(/(?:lb|oz|kg|g|L|ml|gal|qt|pt)$/.test(q))n=n.replace(/^(?:bags?|sacks?|boxe?s?|containers?|cartons?|jars?|bottles?|cans?|tubs?|jugs?|packs?|packages?)(?:\s+of)?\s+(?=\S)/i,'').replace(/\s+(?:bags?|sacks?|boxe?s?|containers?|cartons?|jugs?|tubs?)$/i,'')||n;
   if(!b)({n,b}=splitNB(n));
+  if(!b){const v=variety(n);if(v)({n,b}=v)}
   if(b&&!/^[a-z][A-Z]/.test(b))b=b.charAt(0).toUpperCase()+b.slice(1);
   return{n,q,b,s:st.filter(p=>p[0])};
 }
@@ -802,7 +811,7 @@ function bkNudge(){
 const LESSONS=[
  {id:'add',t:'Add an item',pos:'top',pt:'#fab',d:'Tap + and type something you need. Add @ and a store you shop at, like milk @Market, then press Enter. The box stays open for the next one.'},
  {id:'details',t:'Fill in the details',pos:'bot',pt:'#list .item .tick',d:'Tap the pencil beside an item. Set a quantity, brand, store, aisle or group, then tap Done.',tip:'Fill in what you know: quantity, brand, store, aisle, group. The jar marks a staple. Tap Done when finished.'},
- {id:'line',t:'One-line shortcut',pos:'top',pt:'#fab',d:()=>'As you type, each item shows how it will be added. Try 2 lb chicken @'+((()=>{try{return storeList()[0]}catch(e){}})()||'Market')+'. A colon adds a brand (Cereal: Life), and commas separate items.'},
+ {id:'line',t:'One-line shortcut',pos:'top',pt:'#fab',d:()=>'As you type, each item shows how it will be added. Try 2 lb chicken @'+((()=>{try{return storeList()[0]}catch(e){}})()||'Market')+'. A colon adds a brand (Cereal: Life), and commas separate items. Save a brand once, like Cookies: Oreos, and typing oreos fills it in.'},
  {id:'suggest',t:'Suggestions',pos:'top',pt:'#fab',d:'Type 4 letters of an item, like milk or bana, and tap a suggestion. Items you added before come first, then a built-in catalog.'},
  {id:'store',t:'Switch stores',pos:'bot',pt:'#shop',d:'Tap a store at the bottom to see only its items. Tap All to see everything. No stores yet? Add an item ending in @ and the store name, like eggs @Market.'},
  {id:'aisle',t:'Aisles',pos:'bot',pt:'#shop',d:'Tap a store, then tick an item. Type its aisle when asked. Next time the list sorts by aisle. To see a store by group instead, tap Group at the top of its list.',tip:'Type the aisle or section, or tap a chip. Skip is fine.'},

@@ -80,7 +80,6 @@ dialog{border:1px solid var(--line);border-radius:16px;background:var(--bg);colo
 dialog::backdrop{background:#0008}
 dialog label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 .srow{display:flex;gap:6px;margin:6px 0}
-.srow .sf{flex:1;min-width:0}
 .col{display:grid;gap:6px;margin:6px 0}
 .col:empty{display:none}
 .lf{display:flex!important;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 12px;min-height:44px;margin:0 0 6px!important;font-size:16px!important;color:var(--mut)!important}
@@ -270,6 +269,8 @@ h1{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Noto Seri
 .srt button{border:0;background:transparent;color:inherit;opacity:.6;font:inherit;font-size:13px;padding:6px 14px;border-radius:999px;min-height:32px}
 .srt.pick{justify-content:flex-start;flex-wrap:wrap;margin:0 0 8px}
 .srt button[aria-pressed=true]{opacity:1;font-weight:600;background:color-mix(in srgb,var(--acc) 18%,transparent)}
+.irow .tick{flex:none}
+.irow .sn{min-height:44px}
 </style>
 </head>
 <body>
@@ -637,7 +638,7 @@ function draw(){
     const meta=r.q;
     return h('div',{class:'item'+(r.d?' done':''),'data-i':r.i},
       h('button',{class:'body',type:'button','aria-label':'Tick off '+r.n,onclick:()=>tickItem(r.i)},h('div',{class:'nm2'},h('div',{class:'nm'},r.n,r.b&&h('span',{class:'brand'},': '+r.b))),meta&&h('div',{class:'meta'},meta)),
-      ib('Edit '+r.n,'M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4',()=>openEdit(r.i)));
+      ib('Edit '+r.n,'M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4',()=>openEdit(r.i,null,true)));
   })();return [...hd,el]}):[vis.length?h('div',{id:'empty'},'Everything is in your cart.',h('div',{},h('button',{type:'button',class:'pill',style:'margin-top:14px',onclick:clearCart},'Empty cart'))):h('div',{id:'empty'},'Nothing yet. Add an item below.',gShow()?gCard():null)]));
   try{gcheck()}catch(e){}
   try{gjoin()}catch(e){}
@@ -705,7 +706,7 @@ function qfield(val,label,onchange){
   ui.onblur=()=>{const t=ui.value.trim();if(!ui.hidden){u=t;ui.hidden=true;us.hidden=false;fillSel();fire()}};
   ui.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ui.blur()}};
   return{el:h('div',{class:'qf'},ni,us,ui),get,ni}}
-function openEdit(id,sd){
+function openEdit(id,sd,ex){
   const r=sd?{n:sd.n||'',q:sd.q||'',b:sd.b||'',c:sd.c||'',s:(sd.s||[]).map(p=>[...p])}:items[id],d=$('#dlg');let rows=r.s.map(p=>[...p]),grp=r.c||'';const reg=[];
   const nm=h('input',{value:r.n+(r.b?': '+r.b:''),maxlength:120,required:true,placeholder:'Item or Item: Brand','aria-label':'Item, optionally followed by a colon and brand'}),qf=qfield(r.q,'Quantity'),q=qf.ni;
   let again=false,stp=sd?true:isStaple(r.n,r.b);const stp0=stp;const ar=h('div',{class:'col'}),ac=h('div',{class:'ac'}),trio=h('div',{class:'trio'});
@@ -721,18 +722,19 @@ function openEdit(id,sd){
   const gp=picker('Group',knownCats,n=>low(grp)===low(n),n=>{grp=low(grp)===low(n)?'':n},()=>{fill();da()},reg);
   trio.append(sp.el,gp.el,ac);fill();da();
   const se=h('div',{class:'hint',style:'color:#d9776e;margin:-4px 0 6px',hidden:true},'Choose a store');
-  const done=()=>{d.close();if(again){again=false;if(sd){openEdit(null,{})}else{line.value='';openAdd()}}else if(sd)openStaples()};
+  const done=()=>{d.close();if(again){again=false;line.value='';openAdd()}else if(sd)openStaples()};
   d.replaceChildren(h('form',{onsubmit:e=>{e.preventDefault();
       if(sd){const nb=splitNB(nm.value),N0=nb.n;if(!N0)return;const N=N0[0].toUpperCase()+N0.slice(1,80),br=cl(nb.b,40).trim(),k=br?skey(N,br):N.toLowerCase(),sv=rows.filter(p=>p[0].trim()).map(p=>[canon(p[0].trim()),p[1].trim()]);
-        if(!sv.length){se.hidden=false;again=false;return}
-        if(sd.n&&(sd.sb?skey(sd.n,sd.b):sd.n.toLowerCase())!==k)setStaple(sd.n,0,sd.sb?sd.b:'');
+                if(sd.n&&(sd.sb?skey(sd.n,sd.b):sd.n.toLowerCase())!==k)setStaple(sd.n,0,sd.sb?sd.b:'');
         retire(N,br);const o=hist[k],rec={n:N,q:cl(qf.get(),20),b:br,c:grp.trim(),s:sv};
         hist[k]={...(o||{}),...rec,...(k.includes('\u0001')?{sb:1}:{}),m:Math.max(Date.now(),(o?o.m:0)+1),p:stp?1:0,x:0,bl:uniqB([rec.b,...(o&&(o.bl||[o.b])||[])])};unhide(sv);learn(rec);saveHist();pub([hrec(hist[k])]).then(setStatus);done();return}
       if(!rows.some(p=>p[0].trim())){se.hidden=false;again=false;return}
       const nb=splitNB(nm.value),c0=items[id].c||'';edit(id,x=>{x.n=nb.n||x.n;x.q=cl(qf.get(),20);x.b=nb.n?nb.b:x.b;x.c=grp.trim();x.s=rows.filter(p=>p[0].trim()).map(p=>[canon(p[0].trim()),p[1].trim()])});learn(items[id]);{const nn=items[id].n,bb=items[id].b;if(stp!==stp0)setStaple(nn,stp,bb)}gmark('details');if(c0!==grp.trim())gmark('groups');done()}},
-    h('div',{class:'dtop'},h('span',{},'Item details'),h('div',{class:'dtr'},sb,h('button',{type:'button',class:'x','aria-label':'Close without saving',onclick:()=>{d.close();if(sd)openStaples()}},'✕'))),
+    h('div',{class:'dtop'},h('span',{},'Item details'),h('div',{class:'dtr'},sd?null:sb,h('button',{type:'button',class:'x','aria-label':'Close without saving',onclick:()=>{d.close();if(sd)openStaples()}},'✕'))),
     h('div',{class:'r1'},nm,qf.el),trio,se,ar,
-    h('div',{class:'acts two'},h('button',{type:'submit',class:'ghost'},'Done'),h('button',{type:'submit',class:'pill',onclick:()=>{again=true}},'Add another'))));
+    sd?h('div',{class:'acts two'},h('button',{type:'button',class:'ghost',onclick:e=>{e.stopPropagation();setStaple(sd.n,0,sd.sb?sd.b:'');d.close();openStaples()}},'Remove staple'),h('button',{type:'submit',class:'pill'},'Done'))
+    :ex?h('div',{class:'acts two'},h('button',{type:'submit',class:'pill',style:'grid-column:1/-1;width:100%'},'Done'))
+    :h('div',{class:'acts two'},h('button',{type:'submit',class:'ghost'},'Done'),h('button',{type:'submit',class:'pill',onclick:()=>{again=true}},'Add another'))));
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   d.setAttribute('tabindex','-1');if(!d.open)d.showModal();dlgBack=sd?()=>{d.close();openStaples()}:null;d.focus();if(sd&&!sd.n)nm.focus();if(!sd)gtip('details');
 }
@@ -752,23 +754,28 @@ function openStaples(keep){
   const out=h('div'),add=h('button',{type:'button',class:'pill'},'Add'),all=h('button',{type:'button',class:'ghost'},'Select none');
   let term='';
   const vis=()=>term?rows.filter(r=>low(r.l+' '+(r.g||'No group')).includes(term)):rows;
-  const find=h('input',{class:'sf',type:'search',placeholder:'Search staples','aria-label':'Search staples',autocomplete:'off',enterkeyhint:'search',oninput:e=>{if(!out.style.minHeight)out.style.minHeight=out.offsetHeight+'px';term=low(e.target.value);draw();$('#dlg').scrollTop=0},onkeydown:e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}}});
   const draw=()=>{const n=rows.filter(r=>r.c).length,v=vis();add.textContent=n?'Add '+n+(n===1?' item':' items'):'Add';add.disabled=!n;add.hidden=!rows.length;all.textContent=v.some(r=>r.c)?'Select none':'Select all';all.hidden=!v.length;
     out.replaceChildren(...(v.length?v.flatMap((r,i)=>[i&&v[i-1].g===r.g?null:h('div',{class:'grp'},r.g||'No group'),h('div',{class:'irow'},
       h('input',{type:'checkbox',checked:r.c,'aria-label':'Include '+r.l,onchange:e=>{r.c=e.target.checked;draw()}}),
-      h('button',{type:'button',class:'sn lnk','aria-label':'Edit '+r.l,onclick:e=>{e.stopPropagation();openEdit(null,r.e)}},r.l),
-      (()=>{const f=qfield(r.q,'Quantity of '+r.l,v=>r.q=v);f.el.classList.add('iq');return f.el})(),
-      h('button',{type:'button',class:'x ghost','aria-label':'Remove '+r.l+' from staples',onclick:()=>{setStaple(r.n,0,r.b);rows.splice(rows.indexOf(r),1);draw()}},'\u2715')),
+      h('button',{type:'button',class:'sn lnk',onclick:e=>{e.stopPropagation();r.c=!r.c;draw()}},r.l),
+      r.c?(()=>{const f=qfield(r.q,'Quantity of '+r.l,v=>r.q=v);f.el.classList.add('iq');return f.el})():null,
+      ib('Edit '+r.l,'M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4',()=>openEdit(null,r.e))),
       r.on?h('div',{class:'hint'},r.on.d?'In your cart; will be added back':r.on.q?'On your list: '+r.on.q+'. Quantity will be added.':'Already on your list'):null]).filter(Boolean)
       :term?[h('div',{class:'hint'},'No staples match.')]:[]))};
   add.onclick=()=>{const ids=rows.filter(r=>r.c).map(r=>addItem(r.n,{q:r.q.trim(),b:r.b,add:true})).filter(Boolean);if(ids.length)gmark('staples');$('#dlg').close();if(ids.length)finishAdd(ids,true)};
   all.onclick=()=>{const l=vis(),on=l.some(r=>r.c);l.forEach(r=>r.c=!on);draw()};
+  let typed='',msg=null;
+  const parts=()=>typed.split(/[,\n]+/).map(x=>x.trim()).filter(Boolean);
+  const save=()=>{const n=parts().filter(saveStaple).length;if(!n)return;gmark('staples');openStaples({ticked:new Set(rows.filter(r=>r.c).map(r=>skey(r.n,r.b))),n});$('#dlg input.sq').focus()};
+  const sv=h('button',{type:'button',class:'ghost',style:'width:100%;margin:0 0 6px',hidden:true,onclick:e=>{e.stopPropagation();save()}});
+  const find=h('input',{class:'sq',type:'search',style:'flex:1;min-width:0',placeholder:'Search or add staples','aria-label':'Search staples, or type new ones separated by commas',maxlength:500,autocomplete:'off',enterkeyhint:'done',
+    oninput:e=>{if(!out.style.minHeight)out.style.minHeight=out.offsetHeight+'px';typed=e.target.value;if(msg)msg.hidden=true;
+      const list=parts(),last=typed.split(/[,\n]+/).pop().trim(),p=parse(last),q=low(p.n?p.n+(p.b?': '+p.b:''):last);term=q;
+      sv.hidden=!list.length||(list.length===1&&!typed.includes(',')&&!p.q&&!p.s.length&&rows.some(r=>low(r.l)===q));
+      sv.textContent=list.length>1?'Save '+list.length+' staples':'Save \u201c'+(list[0]||'')+'\u201d as a staple';draw();$('#dlg').scrollTop=0}});
   draw();
-  dlgShow(h('div',{class:'hd stk'},h('div',{class:'dtop'},h('span',{},'Staples'+(view?' at '+view:'')),h('button',{type:'button',class:'x','aria-label':'Close',onclick:()=>$('#dlg').close()},'\u2715')),h('form',{class:'srow',onsubmit:e=>{e.preventDefault();const f=e.target.querySelector('input'),n=f.value.split(/[,\n]+/).map(x=>x.trim()).filter(Boolean).filter(saveStaple).length;if(!n)return;
-      gmark('staples');openStaples({ticked:new Set(rows.filter(r=>r.c).map(r=>skey(r.n,r.b))),n});$('#dlg input.sq').focus()}},
-    h('input',{class:'sq',style:'flex:1;min-width:0',placeholder:'e.g. Crackers: Goldfish, Milk','aria-label':'Type new staples, separated by commas',maxlength:500,enterkeyhint:'done',autocomplete:'off'}),h('button',{type:'submit',class:'ghost','aria-label':'Save typed staples'},'Save')),
-    keep&&keep.n?h('div',{class:'hint'},'Saved '+keep.n+(keep.n===1?' staple.':' staples.')):null,
-    h('div',{class:'srow'},find,h('button',{type:'button',class:'ghost',style:'flex:none;white-space:nowrap',onclick:e=>{e.stopPropagation();openEdit(null,{})}},'+ New staple'))),out,h('div',{class:'acts stk'},all,add));
+  dlgShow(h('div',{class:'hd stk'},h('div',{class:'dtop'},h('span',{},'Staples'+(view?' at '+view:'')),h('button',{type:'button',class:'x','aria-label':'Close',onclick:()=>$('#dlg').close()},'\u2715')),h('form',{class:'srow',onsubmit:e=>{e.preventDefault();if(typed.includes(',')||!vis().length)save();else find.blur()}},find),sv,
+    keep&&keep.n?msg=h('div',{class:'hint'},'Saved '+keep.n+(keep.n===1?' staple.':' staples.')):null),out,h('div',{class:'acts stk'},all,add));
   gtip('staples');
 }
 function saveBackup(done){const recs=[...Object.values(items),...Object.values(hist).map(hrec),...Object.values(hs).map(srec),...Object.values(gr).map(grec),...Object.values(gso).map(gorec),...Object.values(am).map(arec),...Object.values(rc).map(rrec)];
@@ -793,7 +800,7 @@ const LESSONS=[
  {id:'store',t:'Switch stores',pos:'bot',pt:'#shop',d:'Tap a store at the bottom to see only its items. Tap All to see everything.'},
  {id:'aisle',t:'Aisles',pos:'bot',pt:'#shop',d:'Tap a store, then tick an item. Type its aisle when asked. Next time the list sorts by aisle. To see a store by group instead, tap Group at the top of its list.',tip:'Type the aisle or section, or tap a chip. Skip is fine.'},
  {id:'groups',t:'Groups',pos:'bot',pt:'#settings',d:'Change an item\u2019s group in its pencil popup. Or tap the gear, then Groups, to add groups and drag them into the order you walk the store. Pick a store there to give it its own order.',tip:'Add a group, or drag a handle to reorder. All follows the Default order.'},
- {id:'staples',t:'Staples',pos:'bot',pt:'#staples',d:'Staples are things you buy again and again. Tap the jar at the top, tick a few you buy often, then tap Add. To save new ones, type them in the box the same way as on the list. Use Search to find one.',tip:'Tick a few you buy often, then tap Add. Nothing starts ticked.'},
+ {id:'staples',t:'Staples',pos:'bot',pt:'#staples',d:'Staples are things you buy again and again. Tap the jar at the top, tick a few you buy often, then tap Add. Type in the box to find one, or to save new ones the same way as on the list.',tip:'Tick a few you buy often, then tap Add. Nothing starts ticked.'},
  {id:'recipes',t:'Recipes',pos:'bot',pt:'#recipe',d:'Tap the pot at the top, then Import recipe. Paste a link and tap Fetch, or paste the ingredients and tap Preview, then Save. No recipe handy? Tap Try a sample.',tip:'A link needs Fetch; pasted ingredients need Preview. Save keeps it here. No recipe? Tap Try a sample, then delete it from Recipes when you are done.'},
  {id:'share',t:'Share the list',pos:'bot',pt:'#settings',d:'Tap the gear, then Share or join. Send the link to the person you share with. Opening it joins this list.',tip:'Tap Send / copy. Whoever opens the link joins this list.'}
 ];

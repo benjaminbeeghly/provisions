@@ -276,8 +276,7 @@ form#add.closed #pv{display:none}
 form#add:not(.closed) #pv{order:2}
 .pvr{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:5px 12px;border-left:3px solid var(--acc);margin:0 0 5px;font-size:15px}
 .pvm,.pvo{font-size:13px;color:var(--mut)}
-#line::placeholder{font-size:.85em}.again .chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}.again .hint{margin:6px 2px}.chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:9px 14px;color:inherit;font:inherit}
-.qb{background:none;border:0;color:var(--mut,#8a938e);font:inherit;font-size:.85em;padding:12px 8px}.step{display:flex;align-items:center;gap:6px;white-space:nowrap}.step button{width:34px;height:34px;border-radius:17px;border:1px solid var(--line);background:var(--card);color:inherit;font-size:20px}.grp.yours{font-weight:700}
+#line::placeholder{font-size:.85em}.qb{background:none;border:0;color:var(--mut,#8a938e);font:inherit;font-size:.85em;padding:12px 8px}.step{display:flex;align-items:center;gap:6px;white-space:nowrap}.step button{width:34px;height:34px;border-radius:17px;border:1px solid var(--line);background:var(--card);color:inherit;font-size:20px}.grp.yours{font-weight:700}
 </style>
 </head>
 <body>
@@ -816,7 +815,7 @@ function bkNudge(){
   m.hidden=false}
 // ---- getting started: short lessons that finish when the person does the thing ----
 const LESSONS=[
- {id:'add',t:'Add an item',pos:'top',pt:'#fab',d:'Tap + and type something you need. Add @ and a store you shop at, like milk @Market, then press Enter. The box stays open for the next one. Things you\u2019ve had before show under Buy again.'},
+ {id:'add',t:'Add an item',pos:'top',pt:'#fab',d:'Tap + and type something you need. Add @ and a store you shop at, like milk @Market, then press Enter. The box stays open for the next one.'},
  {id:'details',t:'Fill in the details',pos:'bot',pt:'#list .item .tick',d:'Tap the pencil beside an item. Set a quantity, brand, store, aisle or group, then tap Done. To change just the amount, tap it on the list.',tip:'Fill in what you know: quantity, brand, store, aisle, group. The jar marks a staple. Tap Done when finished.'},
  {id:'line',t:'One-line shortcut',pos:'top',pt:'#fab',d:()=>'As you type, each item shows how it will be added. Try 2 lb chicken @'+((()=>{try{return storeList()[0]}catch(e){}})()||'Market')+'. A colon adds a brand (Cereal: Life), and commas separate items. Save a brand once, like Cookies: Oreos, and typing oreos fills it in.'},
  {id:'suggest',t:'Suggestions',pos:'top',pt:'#fab',d:'Type 4 letters of an item, like milk or bana, and tap a suggestion. Items you added before come first, then a built-in catalog.'},
@@ -987,17 +986,7 @@ function showToast(ids,quiet){
     fresh.length>0?h('button',{type:'button',onclick:()=>{fresh.forEach(i=>edit(i,x=>x.x=1));toast.hidden=true}},'Undo'):null].filter(Boolean));
   toast.hidden=false;tt=setTimeout(()=>toast.hidden=true,5000);
 }
-function againBox(){
-  const kk=e=>low(e.n)+'|'+low(e.b||''),act=new Set(Object.values(items).filter(r=>!r.x&&!r.d).flatMap(r=>[kk(r),low(r.n)+'|']));
-  const c=Object.values(hist).filter(e=>!e.x&&!act.has(kk(e))).sort((a,b)=>(b.p||0)-(a.p||0)||b.m-a.m).slice(0,4);
-  sug.hidden=!c.length||document.activeElement!==line;if(!sug.hidden)toast.hidden=true;
-  sug.replaceChildren(h('div',{class:'again'},h('div',{class:'hint'},'Buy again'),
-    h('div',{class:'chips'},...c.map(e=>h('button',{type:'button',class:'chip',onpointerdown:v=>v.preventDefault(),onclick:()=>{const before=new Map(Object.values(items).map(r=>[r.i,{d:r.d,q:r.q,x:r.x}])),id=addItem(e.n,{q:e.q,b:e.b,s:e.s,c:e.c});againBox();showToast([id],true);line.focus();
-      // most of these come back from the cart, so Undo has to put them back there
-      const was=before.get(id[0]),u=h('button',{type:'button',onclick:()=>{edit(id[0],x=>{if(was){x.d=was.d;x.q=was.q;x.x=was.x}else x.x=1});toast.hidden=true;againBox()}},'Undo');toast.replaceChildren(toast.firstChild,u)}},'+ '+e.n+(e.b?': '+e.b:''))))));
-}
 function suggest(){
-  if(!line.value.trim()){againBox();return}
   const t=line.value.split(/[,\n]/).pop().trim().toLowerCase();
   const l=e=>e.n.toLowerCase(),lb=e=>(e.n+(e.b?': '+e.b:'')).toLowerCase(),kk=e=>l(e)+'|'+(e.b||'').toLowerCase();
   const act=new Map(Object.values(items).filter(r=>!r.x&&!r.d).map(r=>[kk(r),r])),known=new Set(Object.values(hist).map(l));

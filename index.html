@@ -276,7 +276,7 @@ form#add.closed #pv{display:none}
 form#add:not(.closed) #pv{order:2}
 .pvr{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:5px 12px;border-left:3px solid var(--acc);margin:0 0 5px;font-size:15px}
 .pvm,.pvo{font-size:13px;color:var(--mut)}
-</style>
+#line::placeholder{font-size:.85em}</style>
 </head>
 <body>
 <header>
@@ -404,6 +404,7 @@ function variety(n){const k=low(n).replace(/\s+/g,' '),one=w=>w.replace(/(tomato
   for(const[base,list]of Object.entries(VARS))for(const v of list.split('|')){const t=low(v+' '+base);if(one(k)===one(t)&&base!=='Peppers')return{n:base,b:v}}
   return null}
 function parse(line){
+  line=line.replace(/^(\s*)(box|bag|can|jar|bottle|pack|carton|case|loaf|bunch) of /i,'$1'+'1 $2 of ');
   let s=' '+line+' ',b='',st=[];
   s=s.replace(/\(([^)]*)\)/,(_,x)=>{b=x.trim();return' '});
   s=s.replace(/\s@(\S+)/g,(_,x)=>{const[a,...r]=x.split('/');st.push([a.replace(/_/g,' '),r.join('/').replace(/_/g,' ')]);return' '});
@@ -418,7 +419,7 @@ function parse(line){
   const re=new RegExp('(?:^|\\s)('+NUM+'(?:\\s*(?:-|–|to)\\s*'+NUM+')?(?:\\s*(?:'+UN+')\\b\\.?)?|[x×]\\d+|\\d+x)(?=\\s|$)','gi');
   let q='',hasU=false;const ms=[...s.matchAll(re)],withU=ms.filter(m=>new RegExp('(?:'+UN+')\\.?$','i').test(m[1])&&!/^\d*\.?\d+$/.test(m[1]));
   const pick=withU.length?withU[withU.length-1]:ms[ms.length-1];
-  if(pick){const m=pick;hasU=withU.includes(m);q=m[1].replace(/^[x×](\d+)$/i,'×$1').replace(/^(\d+)x$/i,'×$1').replace(/\s*(?:–|to)\s*/i,'-').replace(/\.$/,'').replace(/\s+/g,' ').trim();
+  if(pick){const m=pick;hasU=withU.includes(m);q=m[1].replace(/^[x×](\d+)$/i,'×$1').replace(/^(\d+)x$/i,'×$1').replace(/\s*–\s*|(?<=\d)\s*to\s*(?=\d)/i,'-').replace(/\.$/,'').replace(/\s+/g,' ').trim();
     const SH={pounds:'lb',pound:'lb',lbs:'lb',ounces:'oz',ounce:'oz',gallons:'gal',gallon:'gal',quarts:'qt',quart:'qt',pints:'pt',pint:'pt',tablespoons:'tbsp',tablespoon:'tbsp',tbs:'tbsp',teaspoons:'tsp',teaspoon:'tsp',grams:'g',gram:'g',kilos:'kg',kilo:'kg',kgs:'kg',liters:'L',liter:'L',litres:'L',l:'L',doz:'dozen',packages:'pack',package:'pack',pkgs:'pack',pkg:'pack',packs:'pack',cups:'cup',ea:'each'};
     q=q.replace(/([a-z]+)$/i,u=>SH[u.toLowerCase()]||u.toLowerCase());
     s=s.slice(0,m.index)+' '+s.slice(m.index+m[0].length);if(hasU)s=s.replace(/^\s*of\s+/i,' ')}
@@ -1022,8 +1023,9 @@ line.addEventListener('beforeinput',e=>{if(e.inputType==='insertLineBreak'){e.pr
 const addForm=$('#add'),fab=$('#fab');
 const syncClr=()=>{const closed=addForm.classList.contains('closed');$('#shop').hidden=!closed;const cn=cartList().length,ct=$('#crt');ct.hidden=!closed;ct.querySelector('b').textContent=cn;ct.setAttribute('aria-label','Open cart, '+cn)};
 const closeAdd=()=>{popTrap();line.value='';grow();sug.hidden=true;addForm.classList.add('closed');fab.hidden=false;syncClr();if(document.activeElement===line)line.blur();try{gcoach()}catch(e){}};
-const EX=['e.g. Milk, eggs, bread','e.g. Cereal: Life','e.g. 2 lb chicken','e.g. Milk @Giant'];let exi=0;
-const openAdd=()=>{pushTrap(closeAdd);line.placeholder=EX[exi++%EX.length];addForm.classList.remove('closed');fab.hidden=true;syncClr();line.focus();try{gcoach()}catch(e){}};
+const EX=['2 lb chicken breast @S','Box of cookies: Oreos','32 oz crushed tomatoes: Cento','Four Honeycrisp apples','1 dozen eggs, 2 gal milk','3 cans black beans: Goya','Loaf of sourdough @S','Toothpaste: Crest, paper towels','2 bags spinach','Coffee: Lavazza @S','1 lb ground turkey @S','Bag of chips: Doritos','6 bananas, 2 avocados','Jar of peanut butter: Jif','2 boxes pasta: Barilla','Ice cream: Breyers @S','3 Roma tomatoes, 1 red onion','Dish soap: Dawn','Case of seltzer @S','8 oz cream cheese','2 packs tortillas','Carton of oat milk','Butter: Kerrygold','5 lb Russet potatoes','Cheddar cheese, crackers','Bottle of olive oil @S','Cereal: Cheerios, granola bars','1 bunch cilantro','Laundry detergent: Tide','12 oz bacon @S','4 cans chicken broth','Frozen peas, frozen pizza','2 pt blueberries','Yogurt: Chobani'];let exi=-1;
+function hint(){let i;do i=Math.floor(Math.random()*EX.length);while(i===exi);exi=i;const st=storeList();return 'e.g. '+EX[i].replace('@S','@'+(st.length?st[Math.floor(Math.random()*st.length)]:'Market'))}
+const openAdd=()=>{pushTrap(closeAdd);line.placeholder=hint();addForm.classList.remove('closed');fab.hidden=true;syncClr();line.focus();try{gcoach()}catch(e){}};
 fab.addEventListener('click',openAdd);
 $('#xadd').addEventListener('click',closeAdd);
 $('#dlg').addEventListener('close',()=>{if(!addForm.classList.contains('closed')&&document.activeElement!==line&&!line.value.trim())closeAdd()});

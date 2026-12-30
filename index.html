@@ -277,6 +277,10 @@ form#add:not(.closed) #pv{order:2}
 .pvr{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:5px 12px;border-left:3px solid var(--acc);margin:0 0 5px;font-size:15px}
 .pvm,.pvo{font-size:13px;color:var(--mut)}
 #line::placeholder{font-size:.85em}.qb{background:none;border:0;color:var(--mut,#8a938e);font:inherit;font-size:.85em;padding:12px 8px}.step{display:flex;align-items:center;gap:6px;white-space:nowrap}.step button{width:34px;height:34px;border-radius:17px;border:1px solid var(--line);background:var(--card);color:inherit;font-size:20px}.grp.yours{font-weight:700}
+@media(max-width:380px){form#add #line::placeholder{font-size:12px}}
+#ask{flex:none;align-self:center;width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;border:0;border-radius:22px;background:none;color:var(--mut)}
+#ask[aria-checked=true]{background:color-mix(in srgb,var(--acc) 16%,var(--bg));color:var(--acc)}
+form#add.closed #ask{display:none}form#add:not(.closed) #ask{order:0}form#add:not(.closed) #xadd{align-self:center}
 </style>
 </head>
 <body>
@@ -290,7 +294,7 @@ form#add:not(.closed) #pv{order:2}
 <div id="shop" role="group" aria-label="Store"></div>
 <button id="crt" type="button" aria-label="Open cart" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.200l2.300 10.500h9.300L19.500 7H6"/><circle cx="9.500" cy="19" r="1.200"/><circle cx="16.500" cy="19" r="1.200"/></svg><b></b></button>
 <main><div id="list"></div></main>
-<form id="add" class="closed"><div id="pv" hidden aria-live="polite"></div><div id="sug" hidden></div><div id="toast" hidden role="status"></div><textarea id="line" rows="1" placeholder="Add an item (press Enter)" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" aria-label="Add item"></textarea><button id="xadd" type="button" aria-label="Close">✕</button></form>
+<form id="add" class="closed"><div id="pv" hidden aria-live="polite"></div><div id="sug" hidden></div><div id="toast" hidden role="status"></div><textarea id="line" rows="1" placeholder="Add an item (press Enter)" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" aria-label="Add item"></textarea><button id="ask" type="button" role="switch" aria-label="Ask for details"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M9.8 8.6a2.3 2.3 0 1 1 3.3 2.1c-.8.4-1.1.8-1.1 1.5M12 14.4v.1"/></svg></button><button id="xadd" type="button" aria-label="Close">✕</button></form>
 <datalist id="stores"></datalist><datalist id="aisles"></datalist><datalist id="cats"></datalist>
 <dialog id="dlg"></dialog>
 <script>
@@ -748,12 +752,13 @@ function openEdit(id,sd,ex){
                 if(sd.n&&(sd.sb?skey(sd.n,sd.b):sd.n.toLowerCase())!==k)setStaple(sd.n,0,sd.sb?sd.b:'');
         retire(N,br);const o=hist[k],rec={n:N,q:cl(qf.get(),20),b:br,c:grp.trim(),s:sv};
         hist[k]={...(o||{}),...rec,...(k.includes('\u0001')?{sb:1}:{}),m:Math.max(Date.now(),(o?o.m:0)+1),p:stp?1:0,x:0,bl:uniqB([rec.b,...(o&&(o.bl||[o.b])||[])])};unhide(sv);learn(rec);saveHist();pub([hrec(hist[k])]).then(setStatus);done();return}
-      if(!rows.some(p=>p[0].trim())){se.hidden=false;again=false;return}
+      if(!TRIP&&!rows.some(p=>p[0].trim())){se.hidden=false;again=false;return}
       const nb=splitNB(nm.value),c0=items[id].c||'';edit(id,x=>{x.n=nb.n||x.n;x.q=cl(qf.get(),20);x.b=nb.n?nb.b:x.b;x.c=grp.trim();x.s=rows.filter(p=>p[0].trim()).map(p=>[canon(p[0].trim()),p[1].trim()])});learn(items[id]);{const nn=items[id].n,bb=items[id].b;if(stp!==stp0)setStaple(nn,stp,bb)}gmark('details');if(c0!==grp.trim())gmark('groups');done()}},
     h('div',{class:'dtop'},h('span',{},'Item details'),h('div',{class:'dtr'},sd?null:sb,h('button',{type:'button',class:'x','aria-label':'Close without saving',onclick:()=>{d.close();if(sd)openStaples()}},'✕'))),
     h('div',{class:'r1'},nm,qf.el),trio,se,ar,
     sd?h('div',{class:'acts two'},h('button',{type:'button',class:'ghost',onclick:e=>{e.stopPropagation();setStaple(sd.n,0,sd.sb?sd.b:'');d.close();openStaples()}},'Remove staple'),h('button',{type:'submit',class:'pill'},'Done'))
     :ex?h('div',{class:'acts two'},h('button',{type:'submit',class:'pill',style:'grid-column:1/-1;width:100%'},'Done'))
+    :askQ.length?h('div',{class:'acts two'},h('button',{type:'submit',class:'pill',style:'grid-column:1/-1;width:100%'},'Next'))
     :h('div',{class:'acts two'},h('button',{type:'submit',class:'ghost'},'Done'),h('button',{type:'submit',class:'pill',onclick:()=>{again=true}},'Add another'))));
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   d.setAttribute('tabindex','-1');if(!d.open)d.showModal();dlgBack=sd?()=>{d.close();openStaples()}:null;d.focus();if(sd&&!sd.n)nm.focus();if(!sd)gtip('details');
@@ -816,7 +821,7 @@ function bkNudge(){
 // ---- getting started: short lessons that finish when the person does the thing ----
 const LESSONS=[
  {id:'add',t:'Add an item',pos:'top',pt:'#fab',d:'Tap + and type something you need. Add @ and a store you shop at, like milk @Market, then press Enter. The box stays open for the next one.'},
- {id:'details',t:'Fill in the details',pos:'bot',pt:'#list .item .tick',d:'Tap the pencil beside an item. Set a quantity, brand, store, aisle or group, then tap Done. To change just the amount, tap it on the list.',tip:'Fill in what you know: quantity, brand, store, aisle, group. The jar marks a staple. Tap Done when finished.'},
+ {id:'details',t:'Fill in the details',pos:'bot',pt:'#list .item .tick',d:'Tap the pencil beside an item. Set a quantity, brand, store, aisle or group, then tap Done. To change just the amount, tap it on the list. To be asked for details as you add, tap the question bubble beside the add box.',tip:'Fill in what you know: quantity, brand, store, aisle, group. The jar marks a staple. Tap Done when finished.'},
  {id:'line',t:'One-line shortcut',pos:'top',pt:'#fab',d:()=>'As you type, each item shows how it will be added. Try 2 lb chicken @'+((()=>{try{return storeList()[0]}catch(e){}})()||'Market')+'. A colon adds a brand (Cereal: Life), and commas separate items. Save a brand once, like Cookies: Oreos, and typing oreos fills it in.'},
  {id:'suggest',t:'Suggestions',pos:'top',pt:'#fab',d:'Type 4 letters of an item, like milk or bana, and tap a suggestion. Items you added before come first, then a built-in catalog.'},
  {id:'store',t:'Switch stores',pos:'bot',pt:'#shop',d:'Tap a store at the bottom to see only its items. Tap All to see everything. No stores yet? Add an item ending in @ and the store name, like eggs @Market.'},
@@ -979,8 +984,14 @@ function askStore(need,cb){
   gtip('add');
 }
 function finishAdd(ids,quiet){const need=ids.filter(x=>x[1]&&items[x[0]]&&!items[x[0]].s.length);if(TRIP||!need.length){showToast(ids,quiet);return}askStore(need,ok=>{if(ok)showToast(ids,quiet)})}
+let askQ=[];
+function askNext(){let id;while((id=askQ.shift())&&(!items[id]||items[id].x));if(id)openEdit(id)}
+$('#dlg').addEventListener('close',()=>{if(askQ.length)setTimeout(()=>{if(!$('#dlg').open)askNext()},60)});
+function askAll(ids){askQ=[...new Set(ids.map(x=>x[0]))];
+  if(!TRIP&&!knownStores().length){const need=ids.filter(x=>items[x[0]]&&!items[x[0]].s.length);if(need.length){const q=askQ;askQ=[];askStore(need,ok=>{if(ok){askQ=q;askNext()}});return}}
+  askNext()}
 function showToast(ids,quiet){
-  clearTimeout(tt);toast.hidden=true;if(ids.length===1&&!quiet){const r=items[ids[0][0]];if(r&&!(r.q&&r.s.length)){openEdit(r.i);return}}
+  clearTimeout(tt);toast.hidden=true;if(LS('gl-ask')&&(!quiet||ids.typed)){askAll(ids);return}if(ids.length===1&&!quiet){const r=items[ids[0][0]];if(r&&!(r.q&&r.s.length)){openEdit(r.i);return}}
   const fresh=ids.filter(x=>x[1]).map(x=>x[0]);
   toast.replaceChildren(...[h('span',{},'Added '+ids.length+(ids.length===1?' item':' items')),
     fresh.length>0?h('button',{type:'button',onclick:()=>{fresh.forEach(i=>edit(i,x=>x.x=1));toast.hidden=true}},'Undo'):null].filter(Boolean));
@@ -1026,6 +1037,9 @@ line.addEventListener('beforeinput',e=>{if(e.inputType==='insertLineBreak'){e.pr
 line.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#add').requestSubmit()}});
 line.addEventListener('beforeinput',e=>{if(e.inputType==='insertLineBreak'){e.preventDefault();$('#add').requestSubmit()}});
 const addForm=$('#add'),fab=$('#fab');
+const askBtn=$('#ask'),askPaint=()=>askBtn.setAttribute('aria-checked',String(!!LS('gl-ask')));
+askBtn.addEventListener('pointerdown',e=>e.preventDefault());
+askBtn.addEventListener('click',()=>{const on=!LS('gl-ask');LS('gl-ask',on?1:null);askPaint();line.focus();clearTimeout(tt);toast.replaceChildren(h('span',{},'Asks for details: '+(on?'on':'off')));toast.hidden=false;tt=setTimeout(()=>toast.hidden=true,2000)});askPaint();
 const syncClr=()=>{const closed=addForm.classList.contains('closed');$('#shop').hidden=!closed;const cn=cartList().length,ct=$('#crt');ct.hidden=!closed;ct.querySelector('b').textContent=cn;ct.setAttribute('aria-label','Open cart, '+cn)};
 const closeAdd=()=>{popTrap();line.value='';grow();sug.hidden=true;addForm.classList.add('closed');fab.hidden=false;syncClr();if(document.activeElement===line)line.blur();try{gcoach()}catch(e){}};
 const EX=['2 lb chicken breast @S','Box of cookies: Oreos','32 oz crushed tomatoes: Cento','Four Honeycrisp apples','1 dozen eggs, 2 gal milk','3 cans black beans: Goya','Loaf of sourdough @S','Toothpaste: Crest, paper towels','2 bags spinach','Coffee: Lavazza @S','1 lb ground turkey @S','Bag of chips: Doritos','6 bananas, 2 avocados','Jar of peanut butter: Jif','2 boxes pasta: Barilla','Ice cream: Breyers @S','3 Roma tomatoes, 1 red onion','Dish soap: Dawn','Case of seltzer @S','8 oz cream cheese','2 packs tortillas','Carton of oat milk','Butter: Kerrygold','5 lb Russet potatoes','Cheddar cheese, crackers','Bottle of olive oil @S','Cereal: Cheerios, granola bars','1 bunch cilantro','Laundry detergent: Tide','12 oz bacon @S','4 cans chicken broth','Frozen peas, frozen pizza','2 pt blueberries','Yogurt: Chobani','Hot sauce: Cholula','2 lb ground beef @S','Salsa: Tostitos','1 gal orange juice','Diapers: Pampers @S','Paper plates, napkins','Cat food @S','3 limes, 1 bunch mint','Frozen waffles: Eggo','Sparkling water @S','1 bag ice, hot dog buns','Sunscreen @S'];
@@ -1038,7 +1052,7 @@ $('#dlg').addEventListener('close',()=>{if(!addForm.classList.contains('closed')
 line.addEventListener('blur',()=>setTimeout(()=>{sug.hidden=true;$('#pv').hidden=true;if(document.activeElement!==line&&!line.value.trim()&&!$('#dlg').open)closeAdd()},250));
 $('#add').addEventListener('submit',e=>{
   e.preventDefault();const parts=line.value.split(/[,\n]+/).map(x=>x.trim()).filter(Boolean);if(!parts.length)return;line.value='';grow();sug.hidden=true;$('#pv').hidden=true;
-  const ids=parts.map(t=>{const p=parse(t);if(p.q||p.b)gmark('line');return addItem(p.n,{q:p.q,b:p.b,s:p.s})}).filter(Boolean);if(ids.length)showToast(ids,true);line.focus();
+  const ids=parts.map(t=>{const p=parse(t);if(p.q||p.b)gmark('line');return addItem(p.n,{q:p.q,b:p.b,s:p.s})}).filter(Boolean);ids.typed=1;line.focus();if(ids.length)showToast(ids,true);
 });
 const cartList=()=>Object.values(items).filter(r=>!r.x&&r.d&&(!view||r.s.some(p=>p[0]===view)||!r.s.length)).sort((a,b)=>a.n.localeCompare(b.n));
 function clearCart(){const t=Date.now(),ch=cartList();ch.forEach(r=>{r.x=1;r.m=Math.max(t,r.m+1)});if(ch.length){save();render();pub(ch).then(setStatus)}}

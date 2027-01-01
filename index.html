@@ -278,6 +278,9 @@ form#add:not(.closed) #pv{order:2}
 .pvm,.pvo{font-size:13px;color:var(--mut)}
 #line::placeholder{font-size:.85em}.qb{background:none;border:0;color:var(--mut,#8a938e);font:inherit;font-size:.85em;padding:12px 8px}.step{display:flex;align-items:center;gap:6px;white-space:nowrap}.step button{width:34px;height:34px;border-radius:17px;border:1px solid var(--line);background:var(--card);color:inherit;font-size:20px}.grp.yours{font-weight:700}
 .trio.nog.two{grid-template-columns:1fr!important}
+body.plain header .top button,body.plain header .top #dot,body.plain #shop,body.plain #list .item .meta~button,body.plain #list .item button[aria-label^="Edit "],body.plain #pv,body.plain #sug,body.plain #bkmsg{display:none!important}
+#store{display:none}body.plain #store{display:block;aspect-ratio:900/248;margin:8px auto 0;max-width:520px;background:var(--acc);-webkit-mask:url(store.png) center/contain no-repeat;mask:url(store.png) center/contain no-repeat}
+body.plain #coach,body.plain .gcard{display:none!important}
 </style>
 </head>
 <body>
@@ -285,7 +288,7 @@ form#add:not(.closed) #pv{order:2}
   <div class="top"><h1>Provisions</h1><span id="dot" role="img" aria-label="Sync status"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V9"/><path d="M12 9c-2.5 0-3.5-2-3.5-4 2.2 0 3.5 1.5 3.5 4z"/><path d="M12 9c2.5 0 3.5-2 3.5-4-2.2 0-3.5 1.5-3.5 4z"/><path d="M12 14c-2.5 0-3.5-2-3.5-4M12 14c2.5 0 3.5-2 3.5-4"/><path d="M12 19c-2.5 0-3.5-2-3.5-4M12 19c2.5 0 3.5-2 3.5-4"/><path d="M12 5V2.5"/></svg></span><button class="ghost" id="recipe" type="button" aria-label="Fare"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h16v6a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M2 10h2M20 10h2"/><path d="M9 7c0-1.5 1-1.5 1-3M14 7c0-1.5 1-1.5 1-3"/></svg></button><button class="ghost" id="staples" type="button" aria-label="Larder"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8"/><path d="M7 6h10v2l1 2v9a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-9l1-2z"/><path d="M6 13h12"/></svg></button><button class="ghost" id="settings" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></div>
 <div id="bkmsg" role="status" hidden><span></span><button type="button" id="bkgo">Back up</button><button type="button" id="bklater">Later</button></div>
 <div id="syncmsg" role="status" hidden><span>Sync isn't working. Changes are saved on this device.</span><button type="button">Retry</button></div>
-</header>
+<div id="store" aria-hidden="true"></div></header>
 <div id="dock" aria-hidden="true"></div>
 <button id="fab" type="button" aria-label="Add item">+</button>
 <div id="shop" role="group" aria-label="Store"></div>
@@ -614,8 +617,9 @@ const nat=(a,b)=>a.localeCompare(b,undefined,{numeric:true,sensitivity:'base'});
 let showDone=false;const shop=true,ticks=[];
 // each store remembers how it is sorted on this phone: aisle (default) or group
 let SRT=LS('gl-srt')||{};
+const PLAIN=()=>!!LS('gl-plain');
 const useA=()=>!LS('gl-noa'),useG=()=>!LS('gl-nog');
-const effMode=()=>view&&useA()&&(!useG()||!SRT[view.toLowerCase()])?'aisle':useG()?'grp':'az';
+const effMode=()=>PLAIN()?'az':view&&useA()&&(!useG()||!SRT[view.toLowerCase()])?'aisle':useG()?'grp':'az';
 function setSort(g){const k=view.toLowerCase();if(g)SRT[k]=1;else delete SRT[k];LS('gl-srt',SRT);draw()}
 const sortSw=()=>{const g=effMode()==='grp',b=(t,v)=>h('button',{type:'button','aria-pressed':String(g===v),onclick:()=>setSort(v)},t);return h('div',{class:'srt',role:'group','aria-label':'Sort '+view+' by'},b('Aisle',false),b('Group',true))};
 function setView(v){view=v;LS('gl-sv',v);draw();keepAwake()}
@@ -628,6 +632,7 @@ function drawPill(stores){const ss=$('#shop'),old=ss.firstChild?ss.firstChild.sc
   c.addEventListener('scroll',pillEdges,{passive:true});pillEdges()}
 addEventListener('resize',()=>pillEdges());
 function draw(){
+  document.body.classList.toggle('plain',PLAIN());if(PLAIN())view='';
   const all=Object.values(items).filter(r=>!r.x);
   const stores=[...new Set(all.flatMap(r=>r.s.map(p=>p[0])))].sort(stCmp);
   if(view&&(TRIP||!stores.includes(view)))view='';
@@ -984,9 +989,9 @@ function askStore(need,cb){
     h('div',{class:'acts',style:'margin-top:10px'},h('button',{type:'button',class:'ghost',style:'flex:1',onclick:()=>d.close()},'Cancel'))));
   gtip('add');
 }
-function finishAdd(ids,quiet){const need=ids.filter(x=>x[1]&&items[x[0]]&&!items[x[0]].s.length);if(TRIP||!need.length){showToast(ids,quiet);return}askStore(need,ok=>{if(ok)showToast(ids,quiet)})}
+function finishAdd(ids,quiet){const need=ids.filter(x=>x[1]&&items[x[0]]&&!items[x[0]].s.length);if(TRIP||PLAIN()||!need.length){showToast(ids,quiet||PLAIN());return}askStore(need,ok=>{if(ok)showToast(ids,quiet)})}
 // a single entry (no comma) opens its details
-function askOne(ids){const id=ids[0][0],go=()=>openEdit(id);clearTimeout(tt);toast.hidden=true;
+function askOne(ids){if(PLAIN()){showToast(ids,true);return}const id=ids[0][0],go=()=>openEdit(id);clearTimeout(tt);toast.hidden=true;
   if(!TRIP&&!knownStores().length&&!items[id].s.length){askStore(ids,ok=>{if(ok)go()});return}go()}
 function showToast(ids,quiet){
   clearTimeout(tt);toast.hidden=true;if(ids.length===1&&!quiet){const r=items[ids[0][0]];if(r&&!(r.q&&r.s.length)){openEdit(r.i);return}}
@@ -1040,12 +1045,14 @@ const closeAdd=()=>{popTrap();line.value='';grow();sug.hidden=true;addForm.class
 const EX=['2 lb chicken breast @S','Box of cookies: Oreos','32 oz crushed tomatoes: Cento','Four Honeycrisp apples','1 dozen eggs, 2 gal milk','3 cans black beans: Goya','Loaf of sourdough @S','Toothpaste: Crest, paper towels','2 bags spinach','Coffee: Lavazza @S','1 lb ground turkey @S','Bag of chips: Doritos','6 bananas, 2 avocados','Jar of peanut butter: Jif','2 boxes pasta: Barilla','Ice cream: Breyers @S','3 Roma tomatoes, 1 red onion','Dish soap: Dawn','Case of seltzer @S','8 oz cream cheese','2 packs tortillas','Carton of oat milk','Butter: Kerrygold','5 lb Russet potatoes','Cheddar cheese, crackers','Bottle of olive oil @S','Cereal: Cheerios, granola bars','1 bunch cilantro','Laundry detergent: Tide','12 oz bacon @S','4 cans chicken broth','Frozen peas, frozen pizza','2 pt blueberries','Yogurt: Chobani','Hot sauce: Cholula','2 lb ground beef @S','Salsa: Tostitos','1 gal orange juice','Diapers: Pampers @S','Paper plates, napkins','Cat food @S','3 limes, 1 bunch mint','Frozen waffles: Eggo','Sparkling water @S','1 bag ice, hot dog buns','Sunscreen @S'];
 const EXST=['Aldi','Costco','Target','Walmart','Wegmans','Kroger','Safeway','Publix','Giant','ShopRite','Meijer','Whole Foods','H-E-B',"Trader Joe's"];let exi=-1;
 function hint(){let i;do i=Math.floor(Math.random()*EX.length);while(i===exi);exi=i;const st=[...new Set([...EXST,...storeList()])],fit=st.filter(x=>EX[i].length+x.length<=31),pool=fit.length?fit:['Aldi'];return 'e.g. '+EX[i].replace('@S','@'+pool[Math.floor(Math.random()*pool.length)])}
-const openAdd=()=>{pushTrap(closeAdd);line.placeholder=hint();addForm.classList.remove('closed');fab.hidden=true;syncClr();line.focus();try{gcoach()}catch(e){}};
+const openAdd=()=>{pushTrap(closeAdd);line.placeholder=PLAIN()?'Add an item':hint();addForm.classList.remove('closed');fab.hidden=true;syncClr();line.focus();try{gcoach()}catch(e){}};
 fab.addEventListener('click',openAdd);
 $('#xadd').addEventListener('click',closeAdd);
 $('#dlg').addEventListener('close',()=>{if(!addForm.classList.contains('closed')&&document.activeElement!==line&&!line.value.trim())closeAdd()});
 line.addEventListener('blur',()=>setTimeout(()=>{sug.hidden=true;$('#pv').hidden=true;if(document.activeElement!==line&&!line.value.trim()&&!$('#dlg').open)closeAdd()},250));
-$('#add').addEventListener('submit',e=>{
+const secret=v=>/^\s*keep it simple[\s.!,]*$/i.test(v);
+$('#add').addEventListener('submit',e=>{if(secret(line.value)){e.preventDefault();const on=!PLAIN();LS('gl-plain',on?1:null);closeAdd();draw();
+    clearTimeout(tt);toast.replaceChildren(h('span',{},on?'Keeping it simple.':'Everything is back.'));toast.hidden=false;tt=setTimeout(()=>toast.hidden=true,2500);return}
   e.preventDefault();const list=/[,\n]/.test(line.value),parts=line.value.split(/[,\n]+/).map(x=>x.trim()).filter(Boolean);if(!parts.length)return;line.value='';grow();sug.hidden=true;$('#pv').hidden=true;
   const ids=parts.map(t=>{const p=parse(t);if(p.q||p.b)gmark('line');return addItem(p.n,{q:p.q,b:p.b,s:p.s})}).filter(Boolean);line.focus();if(ids.length){if(list)showToast(ids,true);else askOne(ids)}
 });

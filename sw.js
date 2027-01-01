@@ -1,4 +1,4 @@
-const C='provisions-v2',FILES=['./','index.html','manifest.webmanifest','wheat-192.png'];
+const C='provisions-v3',FILES=['./','index.html','manifest.webmanifest','wheat-192.png','store.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(FILES)).catch(()=>{}))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('provisions-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
